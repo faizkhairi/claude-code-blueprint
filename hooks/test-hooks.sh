@@ -43,7 +43,9 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # LAST_SECTION is the highest section number. A new section raises it, and its
 # "# N." header goes on the line right after its own "if section_selected N; then".
 # Until the headers, the wrappers and LAST_SECTION agree, every run exits 2, so a
-# section left outside the filter cannot run on every partial run unnoticed.
+# new section whose header is not right inside its wrapper fails at once. The check
+# reads lines, not structure: it cannot tell that a section's cases end before its
+# "fi", so keep each section's cases between its wrapper and that "fi".
 LAST_SECTION=11
 
 usage() {
@@ -65,13 +67,20 @@ add_sections() {
     part=$(printf '%s' "$part" | tr -d '[:space:]')
     [ -n "$part" ] || continue
     n=$((n + 1))
-    # A section number has no leading zero and at most two digits.
+    # A section number has no leading zero and no more digits than LAST_SECTION,
+    # so the numeric test below never sees an oversized number.
     case "$part" in
-      0*|*[!0-9]*|???*) part_ok=no ;;
-      *) if [ "$part" -le "$LAST_SECTION" ]; then part_ok=yes; else part_ok=no; fi ;;
+      0*|*[!0-9]*) part_ok=no ;;
+      *)
+        if [ "${#part}" -le "${#LAST_SECTION}" ] && [ "$part" -le "$LAST_SECTION" ]; then
+          part_ok=yes
+        else
+          part_ok=no
+        fi
+        ;;
     esac
     if [ "$part_ok" = no ]; then
-      echo "hooks/test-hooks.sh: no section $part (sections are 1 to $LAST_SECTION)" >&2
+      echo "hooks/test-hooks.sh: no section $part (sections are 1 to $LAST_SECTION, no leading zero)" >&2
       exit 2
     fi
     case ",${TEST_SECTION_FILTER}," in
@@ -155,21 +164,28 @@ section_selected() {
 # Section numbering check (see LAST_SECTION above). _want is "1 2 ... LAST_SECTION ".
 # _heads lists every "# N." header line. _wraps lists N for each
 # "if section_selected N; then" whose next line is that section's "# N." header,
-# and "badN" when the next line is anything else.
+# and "badN" when the next line is anything else. The check reads the script file,
+# so it is skipped (with a note) when the script came on stdin and $0 is not a file.
 _want=
 _n=1
 while [ "$_n" -le "$LAST_SECTION" ]; do
   _want="$_want$_n "
   _n=$((_n + 1))
 done
-_heads=$(sed -n 's/^# \([0-9][0-9]*\)\. .*/\1/p' "$0" | tr '\n' ' ')
-_wraps=$(awk '
-  /^if section_selected [0-9]+; then$/ {
-    w = $3
-    sub(/;$/, "", w)
-    if ((getline line) > 0 && index(line, "# " w ". ") == 1) printf "%s ", w
-    else printf "bad%s ", w
-  }' "$0")
+if [ ! -f "$0" ] || [ ! -r "$0" ]; then
+  echo "hooks/test-hooks.sh: cannot read the script as '$0', section numbering check skipped" >&2
+  _heads=$_want
+  _wraps=$_want
+else
+  _heads=$(sed -n 's/^# \([0-9][0-9]*\)\. .*/\1/p' "$0" | tr '\n' ' ')
+  _wraps=$(awk '
+    /^if section_selected [0-9]+; then$/ {
+      w = $3
+      sub(/;$/, "", w)
+      if ((getline line) > 0 && index(line, "# " w ". ") == 1) printf "%s ", w
+      else printf "bad%s ", w
+    }' "$0")
+fi
 if [ "$_heads" != "$_want" ] || [ "$_wraps" != "$_want" ]; then
   echo "hooks/test-hooks.sh: section numbering is out of step (LAST_SECTION=$LAST_SECTION)" >&2
   echo "  expected:      $_want" >&2
@@ -251,6 +267,40 @@ for f in "$HOOKS_DIR"/*.sh; do
     fail "$name syntax"
   fi
 done
+# The section filter itself. Each run below exits during argument parsing or the
+# section numbering check, before any case, except the control, which runs
+# section 2 only (one case).
+T1=$(mktemp -d)
+sel_run() {  # sel_run <script> [args...]: prints "<exit code> <first stderr line>"
+  local s=$1 rc; shift
+  bash "$s" "$@" >"$T1/out" 2>"$T1/err"; rc=$?
+  printf '%s %s' "$rc" "$(head -n 1 "$T1/err")"
+}
+expect_sel() {  # expect_sel <name> <expected exit code> <stderr substring> <actual>
+  case "$4" in
+    "$2 "*"$3"*) pass "$1" ;;
+    *) fail "$1 (expected exit $2 and '$3', got '$4')" ;;
+  esac
+}
+expect_sel "section filter: --section $((LAST_SECTION + 1)) is rejected" 2 "no section $((LAST_SECTION + 1))" \
+  "$(sel_run "$HOOKS_DIR/test-hooks.sh" --section $((LAST_SECTION + 1)))"
+expect_sel "section filter: a leading zero is rejected" 2 "no section 02" \
+  "$(sel_run "$HOOKS_DIR/test-hooks.sh" --section 02)"
+sed 's/^if section_selected 11; then$/if true; then/' "$HOOKS_DIR/test-hooks.sh" > "$T1/unwrapped.sh"
+expect_sel "section filter: a section outside its wrapper stops the run" 2 "out of step" \
+  "$(sel_run "$T1/unwrapped.sh" --section 2)"
+sed "s/^LAST_SECTION=$LAST_SECTION\$/LAST_SECTION=$((LAST_SECTION + 1))/" "$HOOKS_DIR/test-hooks.sh" > "$T1/last.sh"
+expect_sel "section filter: LAST_SECTION above the last header stops the run" 2 "out of step" \
+  "$(sel_run "$T1/last.sh" --section 2)"
+cp "$HOOKS_DIR/test-hooks.sh" "$T1/copy.sh"
+expect_sel "section filter: an unchanged copy runs one section (control)" 0 "" \
+  "$(sel_run "$T1/copy.sh" --section 2)"
+if grep -q '^Sections run: 2$' "$T1/out"; then
+  pass "section filter: a one-section run names it in the summary (control)"
+else
+  fail "section filter: a one-section run names it in the summary (control)"
+fi
+rm -rf "$T1"
 echo ""
 fi
 
