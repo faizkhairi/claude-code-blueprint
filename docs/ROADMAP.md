@@ -14,7 +14,7 @@ The Claude Code Blueprint is a reference architecture for configuring Claude Cod
 - **Beginner accessibility**: Persona table above the fold, Level 1/2/3 progression, "Got This Link from a Colleague?" flow
 - **Framework-agnostic signaling**: Hero subtitle, comparison table, GitHub topics and description updated
 - **Cross-tool guide**: 10 other tools mapped (Copilot, Cursor, Cline, Roo Code, OpenCode, Codex CLI, Gemini CLI, Amazon Q, Windsurf, Aider)
-- **Hook smoke tests**: 161 automated tests in `hooks/test-hooks.sh` (run locally)
+- **Hook smoke tests**: over 1,000 automated checks in `hooks/test-hooks.sh` (run locally)
 - **Translation parity check**: `tests/count-check.sh` fails CI when a translated README's hooks or skills table drifts from the English one (added after the translations fell six hook rows behind)
 - **First case study**: the maintainer's own setup in [CASE-STUDIES.md](CASE-STUDIES.md), labelled as not independent
 - **3 localized READMEs**: Japanese, Korean, Simplified Chinese landing pages (English root + 3 translations = 4 README files total)
