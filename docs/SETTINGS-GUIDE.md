@@ -316,6 +316,7 @@ The template configures hooks across 8 lifecycle events. For the full lifecycle 
 | **PreToolUse** (Write/Edit) | `protect-config.sh` | Prevents modifying linter/build configs |
 | **PostToolUse** (Write/Edit) | `notify-file-changed.sh` | Reminds Claude to verify after file changes |
 | **PostToolUse** (Bash) | `post-commit-review.sh` | Auto-reviews commits for risk flags |
+| **PostToolUse** (all tools, async) | `context-budget.sh` | Warns once at 60% and once at 85% of `CONTEXT_BUDGET_TOKENS` (default 200000), read from the transcript |
 | **PostToolUseFailure** (MCP) | `mcp-failure-hint.sh` | Guides fallback when MCP tools fail |
 | **PreCompact** | `precompact-state.sh` | Saves a working-state snapshot and prints instructions for the compaction summary |
 | **SessionStart** (`compact` matcher) | Inline command | Recovery steps after compaction |

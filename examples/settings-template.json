@@ -267,6 +267,16 @@
             "command": "bash \"$HOME/.claude/hooks/verify-subagent-findings.sh\""
           }
         ]
+      },
+      {
+        "__budget_note": "Full preset. No matcher, so it runs after every tool call. Warns once at 60% and once at 85% of CONTEXT_BUDGET_TOKENS (default 200000), read from the transcript's last assistant usage.",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/context-budget.sh\"",
+            "async": true
+          }
+        ]
       }
     ],
 

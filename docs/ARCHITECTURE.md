@@ -18,7 +18,8 @@ Active Session
   │
   ├─ PostToolUse hooks
   │   ├─ Write|Edit ──→ notify-file-changed.sh (verify reminder)
-  │   └─ Bash ──→ post-commit-review.sh (review + risk flags)
+  │   ├─ Bash ──→ post-commit-review.sh (review + risk flags)
+  │   └─ (all tools, async) ──→ context-budget.sh (warn at 60% and 85% of the context budget)
   │
   ├─ PostToolUseFailure hooks
   │   └─ mcp__* ──→ mcp-failure-hint.sh (fallback guidance)

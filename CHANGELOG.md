@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+### Added
+- `hooks/context-budget.sh`, a PostToolUse hook (async, full preset) that warns before the context window fills. It reads the last assistant `usage` from the transcript (input + cache read + cache creation tokens, the real context size, not a count of file reads) and compares it to `CONTEXT_BUDGET_TOKENS` (default 200000; a non-numeric value falls back to the default). It warns once at 60% and once at 85% per session, through `systemMessage`, and keeps the warned levels in `~/.claude/context-budget/<session_id>`. It reads only the newest 1 MB of the transcript and exits 0 on any error. Wired in `examples/settings-template.json` and the full preset in `setup.sh`: 19 hooks (17 lifecycle + 2 utility), full preset 60 files. Cases in `hooks/test-hooks.sh`.
+
 ## [1.3.2] - 2026-11-14
 
 ### Added
