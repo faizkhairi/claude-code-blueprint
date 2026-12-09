@@ -8,8 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ### Added
 - `hooks/context-budget.sh`, a PostToolUse hook (async, full preset) that warns before the context window fills. It reads the last assistant `usage` from the transcript (input + cache read + cache creation tokens: the prompt size of the latest turn, slightly under the true context, and not a count of file reads) and compares it to `CONTEXT_BUDGET_TOKENS` (default 200000; set it for a 1M-window model; a non-numeric value falls back to the default). It warns once per climb at 60% and at 85%, through a `systemMessage` worded for Claude (async output reaches only Claude), telling it to tell you and suggest `/compact`. The warned levels live in `~/.claude/context-budget/<session_id>` and are cleared when the size falls below 40%, so the levels re-arm after `/compact`. It reads the newest 64 KB of the transcript (up to 1 MB) and exits 0 on any error. Wired in `examples/settings-template.json` (timeout 10) and the full preset in `setup.sh`: 19 hooks (17 lifecycle + 2 utility), full preset 60 files. Cases in `hooks/test-hooks.sh`.
+- `hooks/test-hooks.sh --section N` (repeatable, or a comma list) and `TEST_SECTIONS=N,N` run chosen sections; when both are set the run is their union. With no selector every section runs as before. A partial run adds a `Sections run:` line to the summary, and an unknown section exits 2 before any case runs. Documented in `CONTRIBUTING.md`.
 
 ### Changed
+- Section 11 of `hooks/test-hooks.sh` (context-budget) is now inside the section filter, so `--section 11` works and other partial runs no longer run it. The highest section number lives in one variable, `LAST_SECTION`, and every run exits 2 when a `# N.` section header, its `if section_selected N` wrapper and `LAST_SECTION` disagree. Six cases in section 1 cover the filter itself.
 - The README, `docs/ROADMAP.md` and the three translated READMEs no longer quote a fixed count of `hooks/test-hooks.sh` tests (it read 161 while the harness reports over 1,000 passing checks and grows with every case). They say "over 1,000 automated checks".
 
 ## [1.3.2] - 2026-11-14
