@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **20 skills** · **18 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
+**12 agents** · **20 skills** · **19 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
 
 [English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md)
 
@@ -104,7 +104,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | AI 코딩 실수를 방지하는 [4개의 행동 규칙](../CLAUDE.md) | 복사할 설정 목록 |
 | Copilot, Cursor, Cline, Roo Code, OpenCode 등 10개 도구를 위한 [교차 도구 가이드](../docs/CROSS-TOOL-GUIDE.md) | 단일 도구만 |
 | [초보자 친화적](../GETTING-STARTED.md) 6개의 도입 페르소나 | 전문성 가정 |
-| [스모크 테스트를 거친 hooks](../hooks/test-hooks.sh): 161개 자동 테스트 | 테스트되지 않은 스크립트 |
+| [스모크 테스트를 거친 hooks](../hooks/test-hooks.sh): 1,000개가 넘는 자동 검사 | 테스트되지 않은 스크립트 |
 | 안전 우선: [설정 배치 가이드](../GETTING-STARTED.md#where-config-belongs-project-vs-personal), 개인정보 경고, [우아한 성능 저하](../agents/README.md#agents-are-not-infallible) | 안전 지침 없음 |
 | [프레임워크 비의존적](../FAQ.md#what-framework-or-language-does-this-work-with): 모든 언어와 스택에서 동작 | 특정 언어/프레임워크를 가정 |
 
@@ -159,7 +159,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 </details>
 
 <details>
-<summary><strong>18 Hooks</strong>: 결정적인 라이프사이클 자동화(100% 준수, CLAUDE.md 규칙은 항상 따르지 않는 것과 달리)</summary>
+<summary><strong>19 Hooks</strong>: 결정적인 라이프사이클 자동화(100% 준수, CLAUDE.md 규칙은 항상 따르지 않는 것과 달리)</summary>
 
 &nbsp;
 
@@ -177,14 +177,15 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | PostToolUse (Write/Edit) | no-dash-check.sh | 문체 위반(예: em-dash)을 경고 |
 | PostToolUse (Bash) | post-commit-review.sh | 커밋 후 검토 |
 | PostToolUse (Agent/Task) | verify-subagent-findings.sh | sub-agent의 발견을 검증해야 할 가설로 취급 |
+| PostToolUse (all tools) | context-budget.sh | 컨텍스트가 예산의 60%와 85%에 도달하면 각각 한 번만 경고 (transcript에서 읽음) |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 도구가 실패할 때의 대체 안내 |
 | PreCompact | precompact-state.sh | 상태를 디스크에 직렬화 + 압축 요약에 무엇을 남길지 알림 |
 | Stop | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | 최후 방어 + 메트릭 |
 | SessionEnd | session-checkpoint.sh | 보장된 최종 저장 |
 
-추가 2개 유틸리티 스크립트: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 컴패니언 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 프로즈 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "18 hooks" 총합에도 포함되지 않습니다.
+추가 2개 유틸리티 스크립트: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 컴패니언 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 프로즈 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "19 hooks" 총합에도 포함되지 않습니다.
 
-`bash hooks/test-hooks.sh`를 실행하여 모든 hooks가 통과하는지 확인하세요 (161개 자동 테스트).
+`bash hooks/test-hooks.sh`를 실행하여 모든 hooks가 통과하는지 확인하세요 (1,000개가 넘는 자동 검사).
 
 [hooks/README.md](../hooks/README.md)에서 전체 라이프사이클, 테스트 가이드, 설계 원칙을 참조하세요.
 

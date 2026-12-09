@@ -36,7 +36,7 @@ CORE_RULES=(testing.md database-schema.md)
 FULL_HOOKS=(session-start.sh precompact-state.sh status-line.sh verify-mcp-sync.sh
             instructions-loaded.sh pre-commit-secret-scan.sh protect-claude-settings.sh
             verify-subagent-findings.sh no-dash-check.sh check-no-dash-file.py
-            agent-write-guard.sh guard-exit-plan.sh)
+            agent-write-guard.sh guard-exit-plan.sh context-budget.sh)
 FULL_AGENTS=(architecture-reviewer.md backend-specialist.md db-analyst.md
              devops-engineer.md docs-writer.md frontend-specialist.md project-architect.md
              qa-tester.md security-reviewer.md memory-curator.md)
@@ -73,7 +73,7 @@ print_usage() {
   echo "  minimal   4 files   CLAUDE.md + 2 hooks + settings.json (60 seconds)"
   echo "  standard  11 files  + 5 hooks, 2 agents, settings.json (5 minutes)"
   echo "  core      21 files  + 2 review agents, 6 skills, 2 rules (curated, broadly useful)"
-  echo "  full      59 files  + all agents, skills, rules (30 minutes)"
+  echo "  full      60 files  + all agents, skills, rules (30 minutes)"
   echo ""
   echo "Examples:"
   echo "  ./setup.sh                          Interactive preset selection"

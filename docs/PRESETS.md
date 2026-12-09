@@ -164,6 +164,7 @@ Use the full [`settings-template.json`](../examples/settings-template.json) as y
 
 - 12 specialized agents (architecture, backend, frontend, DB, DevOps, security, QA, docs)
 - 20 natural-language skills (review-full, pr-review, deploy-check, test-check, sprint-plan, diagnose-before-finding, etc.)
+- `context-budget.sh` warns once at 60% and once at 85% of a context budget (`CONTEXT_BUDGET_TOKENS`, default 200000)
 - Two guards: `agent-write-guard.sh` keeps the read-only agents read-only in every permission mode, and `guard-exit-plan.sh` holds `ExitPlanMode` until the plan carries its self-audit
 - Path-scoped rules (database conventions load only when editing schema files)
 - Cross-session memory persistence via git-backed memory system

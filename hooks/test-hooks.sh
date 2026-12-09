@@ -18,8 +18,9 @@
 # and path-normaliser blocks, and a twice-run setup.sh merge into a temp HOME. Section 10
 # holds the agent-write-guard read-only gaps (GIT_ variables, fetch and grep options,
 # backticks, package runners, download tools, Monitor, PowerShell .NET writes) and its false
-# positives (heredoc bodies, $HOME in a path, own-memory-dir rm, cp, touch and mkdir). A
-# case labelled "control" passes before and after its fix. The dash-checker fixtures contain
+# positives (heredoc bodies, $HOME in a path, own-memory-dir rm, cp, touch and mkdir).
+# Section 11 holds context-budget (warn once at 60% and 85%, run against a throwaway HOME).
+# A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
 PASS=0
@@ -2396,6 +2397,197 @@ sys.stdout.buffer.write(json.dumps({"agent_type":"code-reviewer","tool_name":sys
 fi
 echo ""
 fi
+
+# 11. context-budget.sh: warns once at 60% and once at 85% of CONTEXT_BUDGET_TOKENS, read from
+# the last assistant usage in the transcript. Every case runs against a throwaway HOME, so
+# the warned-level state file never touches the real ~/.claude. A "control" case pins
+# behaviour that must stay as it is.
+echo "--- context-budget: warn once at 60% and 85% of the context budget ---"
+if [ -z "$PYTHON" ]; then
+  skip "context-budget checks need Python"
+else
+  T11=$(mktemp -d)
+  CB_HOME="$T11/home"; mkdir -p "$CB_HOME"
+  CB_STATE="$CB_HOME/.claude/context-budget"
+  # cb_line <input> <cache_read> <cache_creation>: one assistant transcript entry.
+  cb_line() {
+    printf '{"type":"assistant","message":{"role":"assistant","model":"m","usage":{"input_tokens":%s,"cache_read_input_tokens":%s,"cache_creation_input_tokens":%s,"output_tokens":9}}}\n' "$1" "$2" "$3"
+  }
+  # cb_run <session_id> <transcript> [VAR=value ...]: stdout of one hook call, CR removed.
+  # Its exit status goes to a file, because callers run it in a command substitution;
+  # cb_rc prints it.
+  cb_run() {
+    local sid="$1" tr="$2"; shift 2
+    local out
+    out=$(printf '{"hook_event_name":"PostToolUse","session_id":"%s","transcript_path":"%s"}' "$sid" "$(winpath "$tr")" \
+      | env HOME="$CB_HOME" "$@" bash "$HOOKS_DIR/context-budget.sh" 2>/dev/null)
+    echo $? > "$T11/rc"
+    printf '%s' "$out" | tr -d '\r'
+  }
+  cb_rc() { cat "$T11/rc" 2>/dev/null; }
+  # cb_say <hook stdout>: the systemMessage text, or "silent".
+  cb_say() { if [ -z "$1" ]; then echo silent; else json_field "$1" systemMessage | tr -d '\r'; fi; }
+  # cb_has <name> <needle> <hook stdout>: the message must contain the needle.
+  cb_has() {
+    case "$(cb_say "$3")" in
+      *"$2"*) pass "$1" ;;
+      *) fail "$1 (got: $(cb_say "$3"))" ;;
+    esac
+  }
+
+  # No transcript: nothing to read, so silent, exit 0, and no state written.
+  out=$(printf '{"session_id":"cb-none"}' | env HOME="$CB_HOME" bash "$HOOKS_DIR/context-budget.sh" 2>/dev/null); rc=$?
+  expect "context-budget: no transcript_path is silent" silent "$(cb_say "$out")"
+  expect "context-budget: no transcript_path exits 0" 0 "$rc"
+  out=$(cb_run cb-missing "$T11/does-not-exist.jsonl")
+  expect "context-budget: a missing transcript file is silent" silent "$(cb_say "$out")"
+  expect "context-budget: a missing transcript file exits 0" 0 "$(cb_rc)"
+  : > "$T11/empty.jsonl"
+  expect "context-budget: an empty transcript is silent" silent "$(cb_say "$(cb_run cb-empty "$T11/empty.jsonl")")"
+  expect "context-budget: no state file is written when nothing was warned" none \
+    "$([ -e "$CB_STATE" ] && echo present || echo none)"
+
+  # Below 60%: 100000 of 200000 is 50%.
+  cb_line 5 98000 2000 > "$T11/low.jsonl"
+  expect "context-budget: below 60% is silent" silent "$(cb_say "$(cb_run cb-low "$T11/low.jsonl")")"
+
+  # Crossing 60%: input + cache read + cache creation = 130000 is 65%.
+  cb_line 10 125000 4990 > "$T11/mid.jsonl"
+  out=$(cb_run cb-mid "$T11/mid.jsonl")
+  # The cache fields count: input_tokens alone (10) is far below 60%, so this warning
+  # proves cache read and cache creation tokens are added in.
+  cb_has "context-budget: crossing 60% warns, which proves the cache fields count" "65% of" "$out"
+  cb_has "context-budget: the warning gives the token count and the budget" "130000 of 200000 tokens" "$out"
+  expect "context-budget: the warning exits 0" 0 "$(cb_rc)"
+  expect "context-budget: a repeat call at the same level is silent" silent "$(cb_say "$(cb_run cb-mid "$T11/mid.jsonl")")"
+  expect "context-budget: control, another session warns for the same transcript" warn \
+    "$(case "$(cb_say "$(cb_run cb-mid-other "$T11/mid.jsonl")")" in *"65% of"*) echo warn ;; *) echo no ;; esac)"
+
+  # Crossing 85%: 175000 is 87%. Same session as the 60% warning above.
+  cb_line 10 170000 4990 > "$T11/high.jsonl"
+  out=$(cb_run cb-mid "$T11/high.jsonl")
+  cb_has "context-budget: crossing 85% warns after the 60% warning" "87% of" "$out"
+  cb_has "context-budget: the 85% warning says to compact right away" "/compact right away" "$out"
+  expect "context-budget: a repeat call at 85% is silent" silent "$(cb_say "$(cb_run cb-mid "$T11/high.jsonl")")"
+  # The next two are controls on silence after a drop to 50%, not coverage of the state file.
+  expect "context-budget: control, a later drop below 60% stays silent" silent "$(cb_say "$(cb_run cb-mid "$T11/low.jsonl")")"
+  expect "context-budget: control, climbing back to the 60% level stays silent" silent "$(cb_say "$(cb_run cb-mid "$T11/mid.jsonl")")"
+
+  # Re-arm after /compact: the session id survives it, so the levels must come back.
+  # A drop below 40% starts a new climb; a dip to 45% does not.
+  cb_line 5 59995 0 > "$T11/p30.jsonl"
+  cb_line 5 89995 0 > "$T11/p45.jsonl"
+  out=$(cb_run cb-rearm "$T11/mid.jsonl")
+  cb_has "context-budget: re-arm setup, the first climb warns at 60%" "65% of" "$out"
+  expect "context-budget: re-arm control, a dip to 45% is silent" silent "$(cb_say "$(cb_run cb-rearm "$T11/p45.jsonl")")"
+  expect "context-budget: re-arm control, climbing back after a dip to 45% stays silent" silent "$(cb_say "$(cb_run cb-rearm "$T11/mid.jsonl")")"
+  expect "context-budget: a drop to 30% (after /compact) is silent" silent "$(cb_say "$(cb_run cb-rearm "$T11/p30.jsonl")")"
+  cb_has "context-budget: the next climb after a drop below 40% warns again" "65% of" "$(cb_run cb-rearm "$T11/mid.jsonl")"
+  expect "context-budget: ... and only once per climb" silent "$(cb_say "$(cb_run cb-rearm "$T11/mid.jsonl")")"
+
+  # The warning is addressed to Claude (an async systemMessage reaches only Claude).
+  out=$(cb_run cb-voice "$T11/mid.jsonl")
+  cb_has "context-budget: the 60% text tells Claude to tell the user" "Tell the user" "$out"
+  cb_has "context-budget: the 60% text suggests /compact" "/compact" "$out"
+  cb_has "context-budget: the 60% text names the budget variable" "CONTEXT_BUDGET_TOKENS" "$out"
+  cb_has "context-budget: the 85% text tells Claude to tell the user" "Tell the user" "$(cb_run cb-voice "$T11/high.jsonl")"
+
+  # Non-ASCII in transcript_path: stdin is decoded as UTF-8 whatever the locale.
+  U8DIR="$T11/dossi$(printf '\xc3\xa9')-$(printf '\xe6\x97\xa5')"
+  mkdir -p "$U8DIR"
+  cb_line 10 125000 4990 > "$U8DIR/t.jsonl"
+  cb_has "context-budget: a non-ASCII directory in transcript_path is read" "65% of" "$(cb_run cb-utf8 "$U8DIR/t.jsonl")"
+
+  # U+2028 inside the newest entry must not split it into two broken lines.
+  { cb_line 10 20000 0
+    printf '{"type":"assistant","message":{"role":"assistant","content":"a%sb","usage":{"input_tokens":10,"cache_read_input_tokens":130000,"cache_creation_input_tokens":0}}}\n' "$(printf '\xe2\x80\xa8')"
+  } > "$T11/u2028.jsonl"
+  cb_has "context-budget: a raw U+2028 in the newest entry does not hide it" "65% of" "$(cb_run cb-2028 "$T11/u2028.jsonl")"
+
+  # CRLF line endings: the trailing CR is whitespace to the JSON parser, so the entry still reads.
+  { cb_line 10 20000 0; cb_line 10 130000 0; } | awk '{ printf "%s\r\n", $0 }' > "$T11/crlf.jsonl"
+  cb_has "context-budget: a CRLF transcript is read" "65% of" "$(cb_run cb-crlf "$T11/crlf.jsonl")"
+
+  # The newest assistant entry sits behind a tool result larger than the first 64 KB read.
+  "$PYTHON" -c "
+import sys
+a = '{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":%d,\"cache_creation_input_tokens\":0}}}\n'
+with open(sys.argv[1], 'w') as f:
+    f.write(a % 20000)
+    f.write(a % 130000)
+    f.write('{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"' + 'y' * 200000 + '\"}}\n')
+" "$(winpath "$T11/behind.jsonl")"
+  cb_has "context-budget: the newest assistant entry behind a 200 KB tool result is found, not an older one" "65% of" \
+    "$(cb_run cb-behind "$T11/behind.jsonl")"
+
+  # A transcript of subagent entries only has no main-thread reading.
+  printf '%s\n' '{"type":"assistant","isSidechain":true,"message":{"role":"assistant","usage":{"input_tokens":190000,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}' > "$T11/sideonly.jsonl"
+  expect "context-budget: a sidechain-only transcript is silent" silent "$(cb_say "$(cb_run cb-sideonly "$T11/sideonly.jsonl")")"
+
+  # State problems never block and never repeat the warning on every call.
+  CB_HOME_FILE="$T11/home-file"; mkdir -p "$CB_HOME_FILE/.claude"; : > "$CB_HOME_FILE/.claude/context-budget"
+  out=$(printf '{"session_id":"cb-nostate","transcript_path":"%s"}' "$(winpath "$T11/mid.jsonl")" | env HOME="$CB_HOME_FILE" bash "$HOOKS_DIR/context-budget.sh" 2>/dev/null); rc=$?
+  expect "context-budget: a state dir that is a regular file is silent" silent "$(cb_say "$out")"
+  expect "context-budget: a state dir that is a regular file exits 0" 0 "$rc"
+  mkdir -p "$CB_STATE"; printf 'garbage {{{ \377\n' > "$CB_STATE/cb-corrupt"
+  cb_has "context-budget: a corrupt state file is treated as empty and the warning still comes" "65% of" "$(cb_run cb-corrupt "$T11/mid.jsonl")"
+  expect "context-budget: ... and the state file is rewritten, so the next call is silent" silent "$(cb_say "$(cb_run cb-corrupt "$T11/mid.jsonl")")"
+
+  # A first reading already past 85% gives one warning, not two.
+  cb_line 10 190000 4990 > "$T11/over.jsonl"
+  out=$(cb_run cb-over "$T11/over.jsonl")
+  cb_has "context-budget: a first reading past 85% warns at the 85% level" "97% of" "$out"
+  expect "context-budget: ... and does not warn again for the 60% level" silent "$(cb_say "$(cb_run cb-over "$T11/mid.jsonl")")"
+
+  # The LAST assistant entry decides, not an earlier one.
+  { cb_line 10 190000 4990; cb_line 10 20000 0; } > "$T11/last.jsonl"
+  expect "context-budget: the last assistant entry decides (an older high one is ignored)" silent \
+    "$(cb_say "$(cb_run cb-last "$T11/last.jsonl")")"
+
+  # Malformed lines.
+  printf '%s\n' 'not json {{{' '{"type":"assistant","message":{"role":"assistant","usage":{"input_tokens":"130000","cache_read_input_tokens":null}}}' \
+    '{"type":"assistant","message":{"role":"assistant","usage":"x"}}' '[1,2,3]' '{"truncated":' > "$T11/bad.jsonl"
+  out=$(cb_run cb-bad "$T11/bad.jsonl")
+  expect "context-budget: malformed and non-numeric usage lines are ignored" silent "$(cb_say "$out")"
+  expect "context-budget: malformed usage lines exit 0" 0 "$(cb_rc)"
+  { cb_line 10 130000 0; printf '%s\n' 'not json {{{' '{"type":"assistant","message":{"role":"assistant","usage":{"input_tokens":"1"}}}' '{"truncated":'; } > "$T11/badtail.jsonl"
+  cb_has "context-budget: a malformed line after a good one falls back to the good one" "65% of" "$(cb_run cb-badtail "$T11/badtail.jsonl")"
+  # A subagent's entry is another context window: skipped for the main thread's own.
+  { cb_line 10 20000 0; printf '%s\n' '{"type":"assistant","isSidechain":true,"message":{"role":"assistant","usage":{"input_tokens":190000,"cache_read_input_tokens":0,"cache_creation_input_tokens":0}}}'; } > "$T11/side.jsonl"
+  expect "context-budget: control, a sidechain (subagent) entry is skipped" silent "$(cb_say "$(cb_run cb-side "$T11/side.jsonl")")"
+  # A transcript of 1.3 MB: only the newest 1 MB is read, and the last entry is still found.
+  "$PYTHON" -c "
+import sys
+with open(sys.argv[1], 'w') as f:
+    f.write('{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":\"' + 'x' * 1300000 + '\"}}\n')
+    f.write('{\"type\":\"assistant\",\"message\":{\"role\":\"assistant\",\"usage\":{\"input_tokens\":1,\"cache_read_input_tokens\":130000,\"cache_creation_input_tokens\":0}}}\n')
+" "$(winpath "$T11/big.jsonl")"
+  cb_has "context-budget: control, a transcript over 1 MB still reads its last entry" "65% of" "$(cb_run cb-big "$T11/big.jsonl")"
+
+  # CONTEXT_BUDGET_TOKENS: a number is honoured, anything else falls back to 200000.
+  cb_line 0 130000 0 > "$T11/b.jsonl"
+  expect "context-budget: control, a larger CONTEXT_BUDGET_TOKENS is honoured (13%)" silent \
+    "$(cb_say "$(cb_run cb-bud1 "$T11/b.jsonl" CONTEXT_BUDGET_TOKENS=1000000)")"
+  cb_has "context-budget: a smaller CONTEXT_BUDGET_TOKENS is honoured (130000 of 150000)" "130000 of 150000 tokens" \
+    "$(cb_run cb-bud2 "$T11/b.jsonl" CONTEXT_BUDGET_TOKENS=150000)"
+  for bad in abc 12abc -5 0 1e6 "" " "; do
+    cb_has "context-budget: CONTEXT_BUDGET_TOKENS='$bad' falls back to 200000" "130000 of 200000 tokens" \
+      "$(cb_run "cb-bad-${#bad}-$RANDOM" "$T11/b.jsonl" "CONTEXT_BUDGET_TOKENS=$bad")"
+  done
+
+  # No session id: no key for the state, so no warning.
+  out=$(printf '{"transcript_path":"%s"}' "$(winpath "$T11/b.jsonl")" | env HOME="$CB_HOME" bash "$HOOKS_DIR/context-budget.sh" 2>/dev/null)
+  expect "context-budget: no session_id is silent" silent "$(cb_say "$out")"
+  # A session id with path characters stays inside the state directory.
+  cb_run '../../escape' "$T11/b.jsonl" >/dev/null
+  expect "context-budget: control, a path-like session_id does not escape the state dir" none \
+    "$([ -e "$CB_HOME/escape" ] || [ -e "$T11/escape" ] && echo present || echo none)"
+  expect "context-budget: the state file lives under HOME, here the throwaway one" present \
+    "$([ -n "$(ls "$CB_STATE" 2>/dev/null)" ] && echo present || echo none)"
+
+  rm -rf "$T11"
+fi
+echo ""
 
 # Summary
 echo "=== Results ==="
