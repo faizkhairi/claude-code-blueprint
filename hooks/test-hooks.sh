@@ -39,15 +39,22 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # Sections 9 and 10 call helpers that used to be defined inside earlier sections
 # (json_field, guard_decision, expect, winpath, and the AWG / GENV / PY_HOME /
 # MEM setup). Those helpers are defined here so one later section can run alone.
+#
+# LAST_SECTION is the highest section number. A new section raises it, and its
+# "# N." header goes on the line right after its own "if section_selected N; then".
+# Until the headers, the wrappers and LAST_SECTION agree, every run exits 2, so a
+# section left outside the filter cannot run on every partial run unnoticed.
+LAST_SECTION=11
+
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
   echo "       TEST_SECTIONS=N[,N...] bash hooks/test-hooks.sh" >&2
-  echo "Sections are 1 to 10. With no selector, every section runs." >&2
+  echo "Sections are 1 to $LAST_SECTION. With no selector, every section runs." >&2
   exit 2
 }
 
 add_sections() {
-  local raw=$1 rest part n=0
+  local raw=$1 rest part part_ok n=0
   rest=$raw
   while [ -n "$rest" ]; do
     part=${rest%%,*}
@@ -58,13 +65,15 @@ add_sections() {
     part=$(printf '%s' "$part" | tr -d '[:space:]')
     [ -n "$part" ] || continue
     n=$((n + 1))
+    # A section number has no leading zero and at most two digits.
     case "$part" in
-      [1-9]|10) ;;
-      *)
-        echo "hooks/test-hooks.sh: no section $part (sections are 1 to 10)" >&2
-        exit 2
-        ;;
+      0*|*[!0-9]*|???*) part_ok=no ;;
+      *) if [ "$part" -le "$LAST_SECTION" ]; then part_ok=yes; else part_ok=no; fi ;;
     esac
+    if [ "$part_ok" = no ]; then
+      echo "hooks/test-hooks.sh: no section $part (sections are 1 to $LAST_SECTION)" >&2
+      exit 2
+    fi
     case ",${TEST_SECTION_FILTER}," in
       *",$part,"*) ;;
       *)
@@ -119,7 +128,8 @@ if [ -n "${TEST_SECTIONS:-}" ]; then
 fi
 if [ -n "$TEST_SECTION_FILTER" ]; then
   _ordered=
-  for _n in 1 2 3 4 5 6 7 8 9 10; do
+  _n=1
+  while [ "$_n" -le "$LAST_SECTION" ]; do
     case ",$TEST_SECTION_FILTER," in
       *",$_n,"*)
         if [ -n "$_ordered" ]; then
@@ -129,6 +139,7 @@ if [ -n "$TEST_SECTION_FILTER" ]; then
         fi
         ;;
     esac
+    _n=$((_n + 1))
   done
   TEST_SECTION_FILTER=$_ordered
 fi
@@ -140,6 +151,32 @@ section_selected() {
     *) return 1 ;;
   esac
 }
+
+# Section numbering check (see LAST_SECTION above). _want is "1 2 ... LAST_SECTION ".
+# _heads lists every "# N." header line. _wraps lists N for each
+# "if section_selected N; then" whose next line is that section's "# N." header,
+# and "badN" when the next line is anything else.
+_want=
+_n=1
+while [ "$_n" -le "$LAST_SECTION" ]; do
+  _want="$_want$_n "
+  _n=$((_n + 1))
+done
+_heads=$(sed -n 's/^# \([0-9][0-9]*\)\. .*/\1/p' "$0" | tr '\n' ' ')
+_wraps=$(awk '
+  /^if section_selected [0-9]+; then$/ {
+    w = $3
+    sub(/;$/, "", w)
+    if ((getline line) > 0 && index(line, "# " w ". ") == 1) printf "%s ", w
+    else printf "bad%s ", w
+  }' "$0")
+if [ "$_heads" != "$_want" ] || [ "$_wraps" != "$_want" ]; then
+  echo "hooks/test-hooks.sh: section numbering is out of step (LAST_SECTION=$LAST_SECTION)" >&2
+  echo "  expected:      $_want" >&2
+  echo "  '# N.' heads:  $_heads" >&2
+  echo "  wrappers:      $_wraps" >&2
+  exit 2
+fi
 
 # python3 can be the Windows Store stub (under WindowsApps, exits 49): skip it unless it runs.
 # Chosen once, before any section, so a later section still has an interpreter when
@@ -2398,6 +2435,7 @@ fi
 echo ""
 fi
 
+if section_selected 11; then
 # 11. context-budget.sh: warns once at 60% and once at 85% of CONTEXT_BUDGET_TOKENS, read from
 # the last assistant usage in the transcript. Every case runs against a throwaway HOME, so
 # the warned-level state file never touches the real ~/.claude. A "control" case pins
@@ -2588,6 +2626,7 @@ with open(sys.argv[1], 'w') as f:
   rm -rf "$T11"
 fi
 echo ""
+fi
 
 # Summary
 echo "=== Results ==="
