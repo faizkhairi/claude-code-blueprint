@@ -363,9 +363,6 @@ if [ -z "$PYTHON" ]; then
 else
   # agent-write-guard.sh. HOME and cwd are fixed strings: the hook only compares paths,
   # it never touches the filesystem, so no real directory is needed.
-  # The memory path is built from HOME exactly as the hook's Python sees it (Git Bash
-  # on Windows hands a Windows Python HOME as C:/...).
-  MEM=$PY_HOME/.claude/agent-memory/code-reviewer
   expect "agent-write-guard: subagent not in the read-only list may write" silent \
     "$(guard_decision $AWG '{"agent_type":"backend-specialist","tool_name":"Write","cwd":"/work/proj","tool_input":{"file_path":"/work/proj/src/app.ts","content":"x"}}' "${GENV[@]}")"
   expect "agent-write-guard: read-only agent writes its own memory dir" silent \
