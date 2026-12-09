@@ -2359,6 +2359,10 @@ else
   } > "$T11/u2028.jsonl"
   cb_has "context-budget: a raw U+2028 in the newest entry does not hide it" "65% of" "$(cb_run cb-2028 "$T11/u2028.jsonl")"
 
+  # CRLF line endings: the trailing CR is whitespace to the JSON parser, so the entry still reads.
+  { cb_line 10 20000 0; cb_line 10 130000 0; } | sed 's/$/'"$(printf '\r')"'/' > "$T11/crlf.jsonl"
+  cb_has "context-budget: a CRLF transcript is read" "65% of" "$(cb_run cb-crlf "$T11/crlf.jsonl")"
+
   # The newest assistant entry sits behind a tool result larger than the first 64 KB read.
   "$PYTHON" -c "
 import sys
