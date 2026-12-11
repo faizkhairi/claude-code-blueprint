@@ -36,12 +36,12 @@ These are the questions we hear most from the community. If yours isn't here, [o
 - **CLAUDE.md** works on every Claude Code plan. It's just a text file Claude reads.
 - **Hooks** cost zero tokens on any plan: they run outside Claude's context as shell scripts.
 - **Agents** use different models (Opus, Sonnet, Haiku). Sonnet handles 90% of tasks and is available on all plans. Opus agents (like `project-architect`) benefit from Pro or Max plans.
-- What the full preset keeps in context in every session is ~6,400 tokens, about 3-13% of a typical session. For most sessions, it's **net token-negative** because it prevents redo cycles that waste far more tokens.
+- What the full preset keeps in context in every session is ~6,600 tokens, about 3-13% of a typical session. For most sessions, it's **net token-negative** because it prevents redo cycles that waste far more tokens.
 - See [BENCHMARKS.md](docs/BENCHMARKS.md#subscription-plans--the-blueprint) for a detailed plan-by-plan breakdown.
 
 ---
 
-### "12 agents, 20 skills, 19 hooks, 6 rules: I'm overwhelmed. Where do I actually start?"
+### "12 agents, 21 skills, 19 hooks, 6 rules: I'm overwhelmed. Where do I actually start?"
 
 **With one file.** The blueprint is a menu, not a mandatory checklist.
 

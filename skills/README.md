@@ -1,6 +1,6 @@
 # Skills
 
-20 domain-specific skills, triggered by natural language and also runnable as `/name`.
+21 domain-specific skills, triggered by natural language and also runnable as `/name`.
 
 ## Skill Categories
 
@@ -12,6 +12,7 @@
 | **Debugging** | diagnose-before-finding | "debug", "root cause", "is this a bug?", "review finding", "must fix" |
 | **Deployment** | deploy-check | "deploy", "push to prod", "ready to ship", "npm audit" |
 | **Planning** | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
+| **Impact Analysis** | blast-radius | "blast radius", "what does this break?", "who uses this?", "before I rename" |
 | **Session** | load-session, save-session, session-end, save-diary | Session start/end, "save", "bye", "done" |
 | **Project** | scaffold-project, register-project, status, changelog | "new project", "register project", "status" |
 | **Database** | db-check | "check the schema", "database health", "validate models" |

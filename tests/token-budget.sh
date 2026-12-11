@@ -430,6 +430,9 @@ within docs/BENCHMARKS.md '^\| standard \| [^|]*\| ~([0-9,]+) \|' "$(tok "$P_STA
 within docs/BENCHMARKS.md '^\| core \| [^|]*\| ~([0-9,]+) \|'     "$(tok "$P_CORE")"     "BENCHMARKS core preset"
 within docs/BENCHMARKS.md '^\| full \| [^|]*\| ~([0-9,]+) \|'     "$(tok "$P_FULL")"     "BENCHMARKS full preset"
 within README.md 'the full preset keeps ~([0-9,]+) tokens in context' "$(tok "$P_FULL")" "README full preset"
+within i18n/README.ja.md 'full プリセットでは ~([0-9,]+) トークンが常に'   "$(tok "$P_FULL")" "ja full preset"
+within i18n/README.ko.md 'full 프리셋은 ~([0-9,]+) 토큰을 항상'           "$(tok "$P_FULL")" "ko full preset"
+within i18n/README.zh.md 'full 预设始终在上下文中保留 ~([0-9,]+) token'   "$(tok "$P_FULL")" "zh full preset"
 # The counts the preset rows name, from the same arrays.
 n_words() { echo $#; }
 # shellcheck disable=SC2086 # the preset lists are space-separated on purpose

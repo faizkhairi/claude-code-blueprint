@@ -28,6 +28,7 @@ Skip only for genuinely trivial plans (a single-line typo fix).
      grep -rn "<resource>" ~/.claude/skills ~/.claude/agents ~/.claude/hooks ~/.claude/rules
      ```
    - Every hit is a consumer. Ask: "does the plan repoint or update this, or will it break silently?" If a consumer is not handled in the plan, that is a FAIL: add it to the plan before exiting.
+   - For a rename, a removal, or any resource with more than a handful of consumers, run the `blast-radius` skill per resource: it adds string and dynamic forms, a class per consumer, and the consumers no search can see.
    - This is the exact class of miss where a plan updates a shared value in the repo but leaves stale references in the user's own global config (a repo-only audit reports "zero consumers" while several live outside the repo).
 4. **On any FAIL**: fix the plan file first, then re-run the failed checks. Only proceed to ExitPlanMode when the audit is clean, or the remaining items are explicitly accepted or deferred with a reason.
 

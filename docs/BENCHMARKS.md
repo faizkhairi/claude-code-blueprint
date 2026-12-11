@@ -54,7 +54,7 @@ A skill's or agent's body loads only when it runs, but its name and description 
 | minimal | CLAUDE.md | ~3,300 |
 | standard | CLAUDE.md + 2 agent descriptions | ~3,400 |
 | core | CLAUDE.md + 4 agent and 6 skill descriptions | ~4,000 |
-| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 20 skill descriptions | ~6,400 |
+| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 21 skill descriptions | ~6,600 |
 
 ### Typical Session Overhead
 
@@ -64,7 +64,7 @@ A skill's or agent's body loads only when it runs, but its name and description 
 | Feature build (20-50 turns) | ~5,100 | CLAUDE.md + 1 rule + 1 skill | ~3-10% |
 | Complex refactor (50+ turns) | ~6,100 | CLAUDE.md + 2 rules + 1 skill (an agent runs in its own context) | ~3-12% |
 
-A rule or skill here is the mean measured size (~1,000 and ~800 tokens). The percentages are against a 50,000 to 200,000 token session, the range [GETTING-STARTED](../GETTING-STARTED.md#will-this-affect-my-token-usage) uses, so they are the same basis everywhere this page is quoted. Add the description listing for your preset (table above) when you install skills and agents.
+A rule or skill here is the mean measured size (~1,000 and ~900 tokens). The percentages are against a 50,000 to 200,000 token session, the range [GETTING-STARTED](../GETTING-STARTED.md#will-this-affect-my-token-usage) uses, so they are the same basis everywhere this page is quoted. Add the description listing for your preset (table above) when you install skills and agents.
 
 ### Where It Saves Tokens
 
@@ -112,7 +112,7 @@ You pay per token, so count tokens and multiply by the current input rate for yo
 |--------------------|--------------------------|
 | CLAUDE.md | ~3,300 |
 | 1 rule | ~1,000 |
-| 1 skill | ~800 |
+| 1 skill | ~900 |
 | **Typical session overhead** | **~3,300-5,100** (CLAUDE.md alone up to all three) |
 
 The same tokens cost about twice as much on Opus as on Sonnet at the 5.5 generation's rates (checked 2026-11-12), and prompt caching cuts the cost of repeated context further. A single prevented redo cycle saves 5,000-20,000 tokens, which is more than the whole overhead, so the ROI is immediate.

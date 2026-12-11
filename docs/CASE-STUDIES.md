@@ -23,7 +23,7 @@ If you've adopted the blueprint and have something to share, we'd love a PR. The
 - Adoption date: the blueprint repo started in 2026-03; the private config it was extracted from is older and keeps evolving alongside it
 
 **Which blueprint components you adopted**
-- All of them, since the blueprint is extracted from this config. The private config is larger than the public one: 19 agents, 35 skills and 36 hook scripts, against the blueprint's 12 agents, 20 skills and 19 hooks.
+- All of them, since the blueprint is extracted from this config. When this entry was written (2026-11-13), the private config was larger than the public one: 19 agents, 35 skills and 36 hook scripts, against the blueprint's 12 agents, 20 skills and 18 hooks.
 - The extra pieces are project-specific (internal deploy targets, ticket workflows, database access rules), which is why they stay private.
 
 **What you changed from the original**
