@@ -1,0 +1,19 @@
+{
+  "name": "blueprint-guards",
+  "description": "Four guard hooks from Claude Code Blueprint: block git push to protected remotes, scan commits for secrets with gitleaks, ask before linter or build config edits, ask before edits that weaken Claude Code's own safety settings.",
+  "author": {
+    "name": "Faiz Khairi",
+    "url": "https://github.com/faizkhairi"
+  },
+  "homepage": "https://github.com/faizkhairi/claude-code-blueprint/tree/main/plugins/blueprint-guards",
+  "repository": "https://github.com/faizkhairi/claude-code-blueprint",
+  "license": "MIT",
+  "keywords": ["hooks", "guards", "git", "secrets", "gitleaks", "safety"],
+  "userConfig": {
+    "blocked_domains": {
+      "type": "string",
+      "title": "Blocked push domains",
+      "description": "Space-separated remote domains that git push may not reach, such as git.example.com. Left empty, the hook keeps its placeholder list (internal.example.com)."
+    }
+  }
+}

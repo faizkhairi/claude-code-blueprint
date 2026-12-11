@@ -10,15 +10,21 @@
 #                 that every workflow action is pinned by commit SHA
 #                 (tests/pin-check.sh), and that every published token and size
 #                 figure matches the measured files and CLAUDE.md stays under its
-#                 line and byte limits (tests/token-budget.sh).
+#                 line and byte limits (tests/token-budget.sh). It also checks that
+#                 the blueprint-guards plugin matches its sources
+#                 (scripts/build-plugin.sh --check) and that the plugin's hooks.json
+#                 commands deny and allow as the source hooks do (tests/plugin-hooks.sh).
 # required-checks advisory: warns when a CI job is not a required status check, or
 #                 when a required check names a job that no longer exists, or
 #                 when ROADMAP.md or CONTRIBUTING.md misstates what gates a merge.
-# shellcheck      advisory: lints hooks/*.sh, setup.sh, and tests/*.sh with
-#                 shellcheck. Not a required status check.
+# shellcheck      advisory: lints hooks/*.sh, setup.sh, tests/*.sh, scripts/*.sh and
+#                 the plugin's hook copies with shellcheck. Not a required status check.
+# plugin-validate advisory: runs `claude plugin validate` (pinned CLI version) on the
+#                 marketplace and on the blueprint-guards plugin. Not a required
+#                 status check.
 # install-portability
-#                 advisory: runs install-matrix, hook-tests and token-budget on
-#                 macos-latest (the system bash 3.2 and BSD tools) and
+#                 advisory: runs install-matrix, hook-tests, count-check, the two
+#                 plugin checks and token-budget on macos-latest (the system bash 3.2 and BSD tools) and
 #                 windows-latest (Git Bash, where python3 can be the Windows Store
 #                 stub). The required jobs run on Linux only. Not a required
 #                 status check.
@@ -32,6 +38,10 @@ on:
       - "examples/settings-template.json"
       - "tests/**"
       - "hooks/**"
+      # The blueprint-guards plugin, its generator, and the marketplace entry.
+      - "plugins/**"
+      - "scripts/**"
+      - ".claude-plugin/**"
       # pin-check (in count-check) reads every workflow, not just this one.
       - ".github/workflows/**"
       # count-check reads published counts out of the docs and the card sources,
@@ -83,6 +93,13 @@ jobs:
       - name: Verify published token figures and CLAUDE.md size limits
         run: bash tests/token-budget.sh
 
+      # Same reason: the plugin copies must match the source hooks and the template.
+      - name: Verify the blueprint-guards plugin matches its sources
+        run: bash scripts/build-plugin.sh --check
+
+      - name: Run the plugin's hooks.json commands on deny and allow fixtures
+        run: bash tests/plugin-hooks.sh
+
   # Advisory, and deliberately NOT a required status check.
   #
   # Making it required would deadlock: adding it to the ruleset is the act that
@@ -108,13 +125,29 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Lint shell scripts
-        run: shellcheck hooks/*.sh setup.sh tests/*.sh
+        run: shellcheck hooks/*.sh setup.sh tests/*.sh scripts/*.sh plugins/*/hooks/*.sh
+
+  # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
+  # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). The validator ships inside
+  # the Claude Code CLI, so this pins an exact CLI version; ubuntu-latest ships Node,
+  # so no setup step is needed. Validation needs no login.
+  plugin-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate the marketplace and the blueprint-guards plugin
+        run: |
+          npx -y @anthropic-ai/claude-code@2.1.341 plugin validate .
+          npx -y @anthropic-ai/claude-code@2.1.341 plugin validate ./plugins/blueprint-guards
 
   # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
   # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). The required install-matrix
   # and hook-tests jobs run on ubuntu-latest only; this job runs those two suites, plus
-  # tests/token-budget.sh, on the other two platforms setup.sh supports. fail-fast is
-  # off so one platform's failure does not hide the other's result.
+  # tests/count-check.sh, the two plugin checks and tests/token-budget.sh, on the other
+  # two platforms setup.sh supports. fail-fast is off so one platform's failure does not
+  # hide the other's result.
   install-portability:
     strategy:
       fail-fast: false
@@ -154,6 +187,21 @@ jobs:
         # Runs even when the matrix step failed, so each OS reports every suite.
         if: ${{ !cancelled() }}
         run: bash hooks/test-hooks.sh
+
+      # count-check is pure bash, awk, grep and sed, so BSD tools and Git Bash can
+      # read the docs differently from the Linux job that gates the merge.
+      - name: Run count check
+        if: ${{ !cancelled() }}
+        run: bash tests/count-check.sh
+
+      # The plugin's hooks run under the same shells as the source hooks.
+      - name: Verify the blueprint-guards plugin matches its sources
+        if: ${{ !cancelled() }}
+        run: bash scripts/build-plugin.sh --check
+
+      - name: Run the plugin's hooks.json commands on deny and allow fixtures
+        if: ${{ !cancelled() }}
+        run: bash tests/plugin-hooks.sh
 
       # Byte counts must not depend on the platform (BSD wc pads, a CRLF checkout
       # adds bytes), so the budget is measured here too.

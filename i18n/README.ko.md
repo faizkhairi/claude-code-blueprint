@@ -292,6 +292,15 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 - **컨텍스트를 주입하는 플러그인**은 컨텍스트 창에서 토큰을 소비하고, agents와 memory system을 위한 공간을 줄입니다
 - **MCP 서버 플러그인**은 이 설정과 잘 작동합니다. rules이 아닌 tools를 추가하므로 충돌이 없습니다
 
+**선택 사항: 4개의 가드 hook을 플러그인으로.** 가드(block-git-push, pre-commit-secret-scan, protect-config, protect-claude-settings)만 필요하다면 이 저장소의 마켓플레이스에서 설치할 수 있습니다:
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-guards@claude-code-blueprint
+```
+
+이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 차단합니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+
 **권장사항:** 이 블루프린트를 도입하면 설치된 플러그인을 감사하고 다음을 하는 플러그인을 비활성화하세요:
 1. CLAUDE.md나 settings.json hooks를 무시합니다
 2. SessionStart에 prompts를 주입합니다(session-lifecycle rule과 충돌)

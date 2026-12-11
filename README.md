@@ -290,6 +290,15 @@ This blueprint is designed as a **standalone configuration**; no plugins require
 - **Plugins that inject context** consume tokens from your context window, leaving less room for your agents and memory system
 - **MCP server plugins** work well alongside this setup: they add tools, not rules, so there's no conflict
 
+**Optional: the four guard hooks as a plugin.** If you want only the guards (block-git-push, pre-commit-secret-scan, protect-config, protect-claude-settings) and not the rest, install them from this repo's own marketplace:
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-guards@claude-code-blueprint
+```
+
+The plugin carries hooks only: no CLAUDE.md, agents, skills or rules. Pick one path for the guards: if `setup.sh` already wired them into `~/.claude/settings.json`, enabling the plugin too runs each guard twice, and `bash setup.sh --doctor` warns about it. block-git-push blocks only the placeholder domain `internal.example.com` until you set your own with `/plugin configure blueprint-guards@claude-code-blueprint`. Details: [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
+
 **Recommendation:** If you adopt this blueprint, audit your installed plugins and disable any that:
 1. Override CLAUDE.md or settings.json hooks
 2. Inject prompts on SessionStart (conflicts with your session-lifecycle rule)
