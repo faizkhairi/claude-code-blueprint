@@ -41,6 +41,8 @@ It derives each total from the filesystem and the installer's own arrays, then n
 
 The same script also has an "i18n table parity" section: the hooks table and the skills table in `i18n/README.ja.md`, `i18n/README.ko.md` and `i18n/README.zh.md` must list the same hook scripts and skill names, in the same order, as the English `README.md`. When you add a hook or skill row to the English tables, add the matching row to all three translations (translate the Purpose or Triggers text, keep the script and skill names verbatim) or the guard names the file and the missing entries.
 
+A last section checks that every skills table (the English README, the three translations and `skills/README.md`) and the `SKILL_DIRS` list in `setup.sh` name exactly the directories under `skills/`. A new skill directory therefore needs a row in each table and an entry in `SKILL_DIRS`; the failure lists what is missing, extra or listed twice.
+
 Two failure modes are worth knowing:
 
 - `MISSING_ANCHOR` means the guard could not find the text it expected. The document was reworded, so update the binding in `tests/count-check.sh` rather than the count.

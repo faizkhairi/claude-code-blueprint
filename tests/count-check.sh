@@ -4,7 +4,9 @@
 #
 # Also covers "i18n table parity": the hooks table and the skills table in the three
 # translations must list the same hook scripts and skill names, in the same order, as
-# the English README (see the section of that name near the end of this file).
+# the English README (see the section of that name near the end of this file). And
+# "skills tables equal the filesystem": every skills table, and setup.sh's SKILL_DIRS,
+# must name exactly the directories under skills/ (the last section of this file).
 #
 # WHY THIS EXISTS
 #
@@ -247,6 +249,21 @@ for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
 done
 
 # ============================================================================
+# The collapsible section headers ("<summary><strong>12 Agents</strong>") above
+# each component table, in all four READMEs. The Chinese copy adds a counter
+# ("12 个 Agents"), so the optional group sits after the number: the number is
+# always the first non-empty group.
+# ============================================================================
+echo ""
+echo "--- Section summary headers ---"
+for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+  bind "$f" '^<summary><strong>([0-9]+)( 个)? Agents</strong>' "$N_AGENTS" "$f summary agents"
+  bind "$f" '^<summary><strong>([0-9]+)( 个)? Skills</strong>' "$N_SKILLS" "$f summary skills"
+  bind "$f" '^<summary><strong>([0-9]+)( 个)? Hooks</strong>'  "$N_HOOKS"  "$f summary hooks"
+  bind "$f" '^<summary><strong>([0-9]+)( 个)? Rules</strong>'  "$N_RULES"  "$f summary rules"
+done
+
+# ============================================================================
 # The "what makes this different" comparison line.
 #
 # English states a bare "**11**" with the category in the preceding clause. The
@@ -279,6 +296,11 @@ bind SETUP.md               '\+ all [0-9]+ agents, [0-9]+ skills, ([0-9]+) rules
 bind SETUP.md               '[0-9]+ of the ([0-9]+) hooks use Python'           "$N_HOOKS"  "SETUP Python requirement hooks"
 bind FAQ.md                 'All ([0-9]+) hooks run as shell scripts'           "$N_HOOKS"  "FAQ hooks-are-free"
 bind GETTING-STARTED.md     '\*\*Hooks\*\* \(all ([0-9]+)\)'                  "$N_HOOKS"  "GETTING-STARTED token table hooks"
+bind skills/README.md       '^([0-9]+) domain-specific skills'                  "$N_SKILLS" "skills/README total"
+bind docs/PRESETS.md        'the full ([0-9]+)-skill / [0-9]+-agent set'        "$N_SKILLS" "PRESETS core-vs-full skills"
+bind docs/PRESETS.md        'the full [0-9]+-skill / ([0-9]+)-agent set'        "$N_AGENTS" "PRESETS core-vs-full agents"
+bind docs/PRESETS.md        '^- ([0-9]+) specialized agents'                    "$N_AGENTS" "PRESETS full-preset agents"
+bind docs/PRESETS.md        '^- ([0-9]+) natural-language skills'               "$N_SKILLS" "PRESETS full-preset skills"
 # The "Hooks are free" principle, in all four READMEs. The Korean copy said 18
 # while the others said 19, with nothing to catch it until these were bound.
 bind README.md              'The ([0-9]+) hook scripts cost zero tokens'        "$N_HOOKS"  "README hooks-are-free"
@@ -428,6 +450,15 @@ bind setup.sh 'minimal +([0-9]+) files'  "$N_MINIMAL"  "setup.sh minimal preset 
 bind setup.sh 'standard +([0-9]+) files' "$N_STANDARD" "setup.sh standard preset files"
 bind setup.sh 'core +([0-9]+) files'     "$N_CORE"     "setup.sh core preset files"
 bind setup.sh 'full +([0-9]+) files'     "$N_FULL"     "setup.sh full preset files"
+# The interactive menu names the full preset's component counts, not its file total.
+bind setup.sh '4\) Full +: \+ all ([0-9]+) agents'                    "$N_AGENTS" "setup.sh menu full agents"
+bind setup.sh '4\) Full +: \+ all [0-9]+ agents, ([0-9]+) skills'     "$N_SKILLS" "setup.sh menu full skills"
+bind setup.sh '4\) Full +: \+ all [0-9]+ agents, [0-9]+ skills, ([0-9]+) rules' "$N_RULES" "setup.sh menu full rules"
+# SETUP.md's preset table states the same four file totals in its Files column.
+bind SETUP.md '^\| \*\*Minimal\*\* \| ([0-9]+) \|'  "$N_MINIMAL"  "SETUP.md minimal preset files"
+bind SETUP.md '^\| \*\*Standard\*\* \| ([0-9]+) \|' "$N_STANDARD" "SETUP.md standard preset files"
+bind SETUP.md '^\| \*\*Core\*\* \| ([0-9]+) \|'     "$N_CORE"     "SETUP.md core preset files"
+bind SETUP.md '^\| \*\*Full\*\* \| ([0-9]+) \|'     "$N_FULL"     "SETUP.md full preset files"
 
 preset_card() {
   local tier="$1" expected="$2" file=assets/walkthrough/slide-5.html
@@ -544,6 +575,66 @@ else
     parity skills "$f" "$EN_SKILLS" "$(skills_of "$f")"
   done
 fi
+
+# ============================================================================
+# Skills tables equal the filesystem.
+#
+# The parity check above compares each translation with the English table, and the
+# banner binds compare a NUMBER with the filesystem. Neither sees a skill that is on
+# disk but missing from every table: add skills/new-skill/, bump the banner from 20
+# to 21, forget the table rows, and every check above stays green. So compare each
+# table's skill names, as a set, with the skill directories under skills/. Order is
+# not compared here (tables group skills by category); the parity check owns order.
+# ============================================================================
+echo ""
+echo "--- Skills tables list every skill directory ---"
+
+FS_SKILLS=$(find skills -mindepth 1 -maxdepth 1 -type d ! -name '.*' | sed 's|^skills/||' | LC_ALL=C sort)
+
+# skills/README.md has no <details> wrapper: its table is the block of "|" lines
+# that starts at the "| Category | Skills | Triggers |" header.
+skills_readme_of() {
+  awk -F'|' '
+    /^\| Category \| Skills \| Triggers \|/ { inside = 1; rows = 0; next }
+    inside && !/^\|/                        { exit }
+    inside                                  { rows++; if (rows > 1) print $3 }
+  ' skills/README.md | LC_ALL=C grep -oE '[a-z0-9]+(-[a-z0-9]+)*'
+}
+
+fs_parity() {
+  local file="$1" got="$2" listed missing extra dups
+  listed=$(printf '%s\n' "$got" | grep . | LC_ALL=C sort)
+  if [ -z "$listed" ]; then
+    fail "$file: no skill names found, MISSING_ANCHOR (reworded header? update tests/count-check.sh)"
+    return
+  fi
+  dups=$(printf '%s\n' "$listed" | uniq -d | tr '\n' ' ')
+  missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$FS_SKILLS") <(printf '%s\n' "$listed" | LC_ALL=C sort -u) | tr '\n' ' ')
+  extra=$(LC_ALL=C comm -13 <(printf '%s\n' "$FS_SKILLS") <(printf '%s\n' "$listed" | LC_ALL=C sort -u) | tr '\n' ' ')
+  if [ -z "$missing" ] && [ -z "$extra" ] && [ -z "$dups" ]; then
+    pass "$file lists every skill directory ($(printf '%s\n' "$listed" | grep -c .) skills)"
+  else
+    fail "$file vs skills/: missing [${missing% }] extra [${extra% }] listed twice [${dups% }]"
+  fi
+}
+
+for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+  fs_parity "$f" "$(skills_of "$f")"
+done
+fs_parity skills/README.md "$(skills_readme_of)"
+
+# The full preset installs SKILL_DIRS, not the directory listing. A skill missing from
+# that array ships in the repo, appears in every table, and is never installed.
+setup_skill_dirs() {
+  awk '
+    /^SKILL_DIRS=\(/ { collecting = 1 }
+    collecting       { line = $0; sub(/\r$/, "", line); buf = buf " " line; if (/\)/) exit }
+    END              { sub(/^[^(]*\(/, "", buf); sub(/\).*$/, "", buf)
+                       n = split(buf, items, /[ \t]+/)
+                       for (i = 1; i <= n; i++) if (items[i] != "") print items[i] }
+  ' setup.sh
+}
+fs_parity "setup.sh SKILL_DIRS" "$(setup_skill_dirs)"
 
 echo ""
 echo "=== Results ==="

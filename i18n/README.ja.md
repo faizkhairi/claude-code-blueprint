@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **20 skills** · **19 hooks** · **6 rules**、必要なものだけコピーするか、プリセット（minimal / standard / core / full）をインストール
+**12 agents** · **21 skills** · **19 hooks** · **6 rules**、必要なものだけコピーするか、プリセット（minimal / standard / core / full）をインストール
 
 [English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md)
 
@@ -71,7 +71,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | **Hooks**（すべて） | **ゼロ** | Claude のコンテキスト外で実行される |
 | **agent**（スポーンごと） | フルコンテキストウィンドウ | 呼び出したときのみ |
 
-**経済性：** hooks はトークンを消費せず、パススコープルールは対象ファイルに触れるまでコストがかかりません。繰り返し発生するベースラインは CLAUDE.md のみ（~3,300 トークン、典型的なセッションの約 2-7%）であり、やり直しを一度防ぐだけでそれをはるかに上回る節約になります。[コンポーネントごとの詳細な内訳と節約計算](../docs/BENCHMARKS.md#token-cost-per-component)をご覧ください。
+**経済性：** hooks はトークンを消費せず、パススコープルールは対象ファイルに触れるまでコストがかかりません。minimal プリセットでは、繰り返し発生するベースラインは CLAUDE.md のみ（~3,300 トークン、典型的なセッションの約 2-7%）です。full プリセットでは ~6,600 トークンが常にコンテキストに残ります（[プリセット別](../docs/BENCHMARKS.md#always-loaded-per-preset)）。やり直しを一度防ぐだけでそれをはるかに上回る節約になります。[コンポーネントごとの詳細な内訳と節約計算](../docs/BENCHMARKS.md#token-cost-per-component)をご覧ください。
 
 ---
 
@@ -137,7 +137,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 </details>
 
 <details>
-<summary><strong>20 Skills</strong>：自然言語トリガーのワークフロー（それぞれ `/name` コマンドとしても実行可能）</summary>
+<summary><strong>21 Skills</strong>：自然言語トリガーのワークフロー（それぞれ `/name` コマンドとしても実行可能）</summary>
 
 &nbsp;
 
@@ -148,6 +148,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | テスト | test-check、e2e-check | "テスト実行"、"ブラウザテスト"、"テストパスしてますか？" |
 | デプロイ | deploy-check | "デプロイ"、"本番へプッシュ"、"リリース準備完了" |
 | 計画 | sprint-plan、elicit-requirements、self-audit | "ビルドしよう"、"新機能"、"自己監査"、"全部確認した?" |
+| 影響分析 | blast-radius | "影響範囲"、"これで何が壊れる？"、"誰が使っている？" |
 | セッション | load-session、save-session、session-end、save-diary | セッション開始/終了、"保存"、"さようなら"、"完了" |
 | プロジェクト | scaffold-project、register-project、status、changelog | "新規プロジェクト"、"ステータス"、"チェンジログ" |
 | データベース | db-check | "スキーマをチェック"、"モデル検証" |
