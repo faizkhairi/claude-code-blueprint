@@ -73,7 +73,7 @@ A rule or skill here is the mean measured size (~1,000 and ~800 tokens). The per
 | One prevented redo cycle | 5,000-20,000 | Plan-First catches wrong approaches before implementation |
 | One prevented "done but broken" loop | 3,000-8,000 | Verify-After-Complete catches false positives |
 | One prevented "wrong diagnosis" investigation | 2,000-5,000 | Diagnose-First checks git state before investigating |
-| Path-scoped rules vs global | ~2,000-4,000/session | Only loads database rules when editing schema, not in every session |
+| Path-scoped rules vs global | ~2,000-4,800/session | Only loads database rules when editing schema, not in every session |
 
 **Net token impact:** The blueprint is **token-negative** for any session longer than a few turns: it saves more tokens than it costs. The ~3,300-token upfront cost of CLAUDE.md pays for itself the first time it prevents a single redo cycle.
 

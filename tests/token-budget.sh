@@ -450,6 +450,8 @@ within docs/BENCHMARKS.md '^\| 1 rule \| ~([0-9,]+) \|'           "$R_AVG"      
 within docs/BENCHMARKS.md '^\| 1 skill \| ~([0-9,]+) \|'          "$S_AVG"             "BENCHMARKS API 1 skill"
 within docs/BENCHMARKS.md 'mean measured size \(~([0-9,]+) and'           "$R_AVG"             "BENCHMARKS mean rule size"
 within docs/BENCHMARKS.md 'mean measured size \(~[0-9,]+ and ~([0-9,]+) tokens' "$S_AVG"       "BENCHMARKS mean skill size"
+# The most path-scoping can save is every path-scoped rule staying unloaded.
+within docs/BENCHMARKS.md '^\| Path-scoped rules vs global \| ~[0-9,]+-([0-9,]+)/session' "$R_SUM" "BENCHMARKS path-scoped saving, high end"
 within docs/BENCHMARKS.md '\*\*~[0-9,]+-([0-9,]+)\*\* \(CLAUDE\.md alone' "$((CM_TOKENS_100 + R_AVG + S_AVG))" "BENCHMARKS API overhead high end"
 
 LIFECYCLE=$(tok "$(bytes_of rules/session-lifecycle.md)")
