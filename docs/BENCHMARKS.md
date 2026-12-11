@@ -27,31 +27,44 @@ Running `npx playwright test` via the Bash tool saves results to disk. The model
 
 ## Token Cost Per Component
 
-Verified measurements from actual blueprint files (March 2026). Token estimates use ~4 characters per token.
+Measured from the shipped files by [`tests/token-budget.sh`](../tests/token-budget.sh), which runs in CI on every pull request and fails when a figure on this page drifts from the files. Token estimates use ~4 bytes per token on the text Claude Code actually loads: it strips block-level HTML comments from CLAUDE.md before loading it, so the template comments in its "Stack Rules" section cost nothing.
 
 | Component | File Size | Token Cost | When Loaded | Frequency |
 |-----------|-----------|-----------|-------------|-----------|
-| **CLAUDE.md** | 9.3 KB | ~2,300 tokens | Every session start | Once per session |
-| **rules/testing.md** | 5.8 KB | ~1,450 tokens | Editing test files only | 0-1 per session |
-| **rules/database-schema.md** | 4.4 KB | ~1,100 tokens | Editing schema files only | 0-1 per session |
-| **rules/api-endpoints.md** | 3.4 KB | ~850 tokens | Editing API route files only | 0-1 per session |
-| **rules/session-lifecycle.md** | 2.8 KB | ~700 tokens | Always active | Once per session |
-| **rules/memory-session.md** | 0.7 KB | ~185 tokens | Editing memory files only | Rare |
-| **skills/review-full** | 4.3 KB | ~1,070 tokens | When you ask for a review | 0-1 per session |
-| **skills/deploy-check** | 1.9 KB | ~480 tokens | When you mention deploying | 0-1 per session |
-| **skills/test-check** | 1.9 KB | ~480 tokens | When you mention testing | 0-1 per session |
+| **CLAUDE.md** | 13.9 KB (13.0 KB loaded) | ~3,300 tokens | Every session start | Once per session |
+| **rules/testing.md** | 6.5 KB | ~1,670 tokens | Editing test files only | 0-1 per session |
+| **rules/database-schema.md** | 4.5 KB | ~1,160 tokens | Editing schema files only | 0-1 per session |
+| **rules/api-endpoints.md** | 4.2 KB | ~1,070 tokens | Editing API route files only | 0-1 per session |
+| **rules/session-lifecycle.md** | 3.0 KB | ~770 tokens | Always active | Once per session |
+| **rules/memory-session.md** | 1.0 KB | ~270 tokens | Editing memory files only | Rare |
+| **skills/review-full** | 5.8 KB | ~1,490 tokens | When you ask for a review | 0-1 per session |
+| **skills/deploy-check** | 2.6 KB | ~650 tokens | When you mention deploying | 0-1 per session |
+| **skills/test-check** | 2.1 KB | ~540 tokens | When you mention testing | 0-1 per session |
 | **Hooks (all, zero-token)** | N/A | **Zero** | Run as external processes | Every relevant event |
 | **Agents (per spawn)** | Varies | Full context window | Only when invoked | 0-3 per session |
 
 > **Key insight:** Hooks are the blueprint's primary enforcement mechanism AND they cost zero tokens. This is by design: enforcement that costs nothing means you never have to choose between safety and budget.
 
+### Always Loaded, Per Preset
+
+A skill's or agent's body loads only when it runs, but its name and description are in context in every session, so Claude knows it exists. A rule without `paths:` frontmatter (only `session-lifecycle.md` here) also loads every session. This is the fixed cost of each [preset](PRESETS.md) before you type anything:
+
+| Preset | Always in context | Tokens |
+|--------|-------------------|--------|
+| minimal | CLAUDE.md | ~3,300 |
+| standard | CLAUDE.md + 2 agent descriptions | ~3,400 |
+| core | CLAUDE.md + 4 agent and 6 skill descriptions | ~4,000 |
+| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 20 skill descriptions | ~6,400 |
+
 ### Typical Session Overhead
 
 | Session Type | Blueprint Tokens Used | Breakdown | % of Typical Session |
 |-------------|----------------------|-----------|---------------------|
-| Quick fix (5-10 turns) | ~2,300 | CLAUDE.md only | ~3-5% |
-| Feature build (20-50 turns) | ~3,500-4,500 | CLAUDE.md + 1 rule + 1 skill | ~2-4% |
-| Complex refactor (50+ turns) | ~5,000-8,000 | CLAUDE.md + 2 rules + 1 skill + 1 agent | ~2-5% |
+| Quick fix (5-10 turns) | ~3,300 | CLAUDE.md only | ~2-7% |
+| Feature build (20-50 turns) | ~5,100 | CLAUDE.md + 1 rule + 1 skill | ~3-10% |
+| Complex refactor (50+ turns) | ~6,100 | CLAUDE.md + 2 rules + 1 skill (an agent runs in its own context) | ~3-12% |
+
+A rule or skill here is the mean measured size (~1,000 and ~800 tokens). The percentages are against a 50,000 to 200,000 token session, the range [GETTING-STARTED](../GETTING-STARTED.md#will-this-affect-my-token-usage) uses, so they are the same basis everywhere this page is quoted. Add the description listing for your preset (table above) when you install skills and agents.
 
 ### Where It Saves Tokens
 
@@ -60,9 +73,9 @@ Verified measurements from actual blueprint files (March 2026). Token estimates 
 | One prevented redo cycle | 5,000-20,000 | Plan-First catches wrong approaches before implementation |
 | One prevented "done but broken" loop | 3,000-8,000 | Verify-After-Complete catches false positives |
 | One prevented "wrong diagnosis" investigation | 2,000-5,000 | Diagnose-First checks git state before investigating |
-| Path-scoped rules vs global | ~2,000-4,000/session | Only loads database rules when editing schema, not in every session |
+| Path-scoped rules vs global | ~2,000-4,800/session | Only loads database rules when editing schema, not in every session |
 
-**Net token impact:** The blueprint is **token-negative** for any session longer than a few turns: it saves more tokens than it costs. The ~2,300-token upfront cost of CLAUDE.md pays for itself the first time it prevents a single redo cycle.
+**Net token impact:** The blueprint is **token-negative** for any session longer than a few turns: it saves more tokens than it costs. The ~3,300-token upfront cost of CLAUDE.md pays for itself the first time it prevents a single redo cycle.
 
 ---
 
@@ -97,10 +110,10 @@ You pay per token, so count tokens and multiply by the current input rate for yo
 
 | Blueprint Component | Input tokens per session |
 |--------------------|--------------------------|
-| CLAUDE.md | ~2,300 |
+| CLAUDE.md | ~3,300 |
 | 1 rule | ~1,000 |
-| 1 skill | ~700 |
-| **Typical session overhead** | **~2,300-4,000** (CLAUDE.md alone up to all three) |
+| 1 skill | ~800 |
+| **Typical session overhead** | **~3,300-5,100** (CLAUDE.md alone up to all three) |
 
 The same tokens cost about twice as much on Opus as on Sonnet at the 5.5 generation's rates (checked 2026-11-12), and prompt caching cuts the cost of repeated context further. A single prevented redo cycle saves 5,000-20,000 tokens, which is more than the whole overhead, so the ROI is immediate.
 
@@ -138,7 +151,7 @@ A gradual adoption timeline for budget-conscious users:
 
 | When | What to Add | Usage Impact | Preset Level |
 |------|------------|-------------|--------------|
-| **Day 1** | CLAUDE.md only | ~2,300 tokens/session | Below Minimal |
+| **Day 1** | CLAUDE.md only | ~3,300 tokens/session | Below Minimal |
 | **Week 1** | Add hooks (protect-config, notify-file-changed, cost-tracker) | Zero additional | **Minimal** |
 | **Week 2** | Add `block-git-push` and `session-checkpoint` hooks | Zero additional | Minimal+ |
 | **Month 1** | Add `verify-plan` agent | ~1 agent spawn/session | Moving toward Standard |

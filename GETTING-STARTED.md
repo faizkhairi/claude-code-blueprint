@@ -134,13 +134,13 @@ The short answer: **barely.** Here's why:
 
 | Component | Token Cost | When It Loads |
 |-----------|-----------|---------------|
-| **Hooks** (all 10) | **Zero** | External shell scripts, never touch your token budget |
-| **CLAUDE.md** | ~2,300 tokens | Once at session start (stays in context) |
-| **Rules** | ~700-1,500 each | Only when editing matching files (path-scoped) |
-| **Skills** | ~500-1,100 each | Only when you trigger them |
+| **Hooks** (all 19) | **Zero** | External shell scripts, never touch your token budget |
+| **CLAUDE.md** | ~3,300 tokens | Once at session start (stays in context) |
+| **Rules** | ~270-1,670 each | Only when editing matching files (path-scoped) |
+| **Skills** | ~220-2,180 each | Only when you trigger them |
 | **Agents** | Varies (new context per spawn) | Only when explicitly invoked |
 
-For perspective: a typical 30-turn coding session uses 50,000-200,000+ tokens. The blueprint adds ~2,300 tokens (~1-5% overhead). Meanwhile, one prevented wrong-approach-then-redo cycle saves 5,000-20,000 tokens. **The blueprint saves more than it costs.**
+For perspective: a typical 30-turn coding session uses 50,000-200,000+ tokens. The blueprint adds ~3,300 tokens (~2-7% overhead). Meanwhile, one prevented wrong-approach-then-redo cycle saves 5,000-20,000 tokens. **The blueprint saves more than it costs.**
 
 **Subscription users (Pro, Max):** Start with CLAUDE.md + hooks (the Minimal preset). Hooks are free. CLAUDE.md is a tiny fraction of your usage. When you want more, the `core` preset is a sensible next step: a curated set of review/test/deploy skills and two path-scoped rules, without the full specialist ecosystem.
 
@@ -262,7 +262,7 @@ Read [WHY.md](docs/WHY.md) to understand why each component exists. This is wher
 
 ### 1. Context Window Bloat
 **Mistake:** Loading everything into every session: massive CLAUDE.md, every agent, every rule.
-**Fix:** Keep CLAUDE.md under 100 lines. Use path-scoped rules. Extract details to topic files that load on-demand.
+**Fix:** Keep CLAUDE.md under 200 lines, the target in [Anthropic's memory docs](https://code.claude.com/docs/en/memory) (longer files cost more context and are followed less reliably). Use path-scoped rules. Extract details to topic files that load on-demand.
 
 ### 2. No Verification
 **Mistake:** Accepting "done" at face value. Claude says it fixed the bug, you move on.

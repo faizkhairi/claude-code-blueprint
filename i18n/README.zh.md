@@ -64,14 +64,14 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 | 组件 | Token 成本 | 加载时机 |
 |-----------|-----------|--------------|
-| **CLAUDE.md** | ~2,300 | 每次会话开始时 |
-| **常驻规则**（session-lifecycle） | ~700 | 每次会话 |
-| **路径范围规则**（testing、schema、api） | ~850-1,450 | 仅当编辑匹配文件时，否则**为零** |
-| **技能**（review-full、test-check、deploy-check） | ~480-1,070 | 仅当使用其触发词时 |
+| **CLAUDE.md** | ~3,300 | 每次会话开始时 |
+| **常驻规则**（session-lifecycle） | ~770 | 每次会话 |
+| **路径范围规则**（testing、schema、api） | ~1,070-1,670 | 仅当编辑匹配文件时，否则**为零** |
+| **技能**（review-full、test-check、deploy-check） | ~540-1,490 | 仅当使用其触发词时 |
 | **Hooks**（全部） | **为零** | 在 Claude 上下文之外运行 |
 | **agent**（每次生成） | 完整上下文窗口 | 仅当你调用时 |
 
-**经济性分析：** hooks 不消耗任何 token，路径范围规则在你修改对应文件之前不产生任何成本。循环产生的基础成本只有 CLAUDE.md（~2,300 token，约占典型会话的 3-5%），而避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
+**经济性分析：** hooks 不消耗任何 token，路径范围规则在你修改对应文件之前不产生任何成本。循环产生的基础成本只有 CLAUDE.md（~3,300 token，约占典型会话的 2-7%），而避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 ---
 
@@ -227,7 +227,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 3. **上下文是货币**：加载到上下文的每个 token 都是无法用于代码的 token。让 MEMORY.md 保持在 100 行以下。提取到专题文件。使用路径作用域规则，防止无关规则加载。
 
-4. **Hooks 免费，上下文便宜**：19 个 hook 脚本零 token 成本（在 Claude 上下文外部运行）。CLAUDE.md 每个会话增加约 2,300 个 token，大约是典型会话的 1-5%。蓝图通过防止重做循环节省的 token 超过其成本。参见 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
+4. **Hooks 免费，上下文便宜**：19 个 hook 脚本零 token 成本（在 Claude 上下文外部运行）。CLAUDE.md 每个会话增加约 3,300 个 token，大约是典型会话的 2-7%。蓝图通过防止重做循环节省的 token 超过其成本。参见 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 5. **实战验证优于理论**：本仓库的每条规则都存在，因为某个事件说明它是必需的。"为什么"比"是什么"重要得多。
 

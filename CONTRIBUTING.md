@@ -46,6 +46,15 @@ Two failure modes are worth knowing:
 - `MISSING_ANCHOR` means the guard could not find the text it expected. The document was reworded, so update the binding in `tests/count-check.sh` rather than the count.
 - `AMBIGUOUS` means the anchor matched more than one line. Usually a half-finished edit left two copies of a sentence.
 
+### Token Budget
+`CLAUDE.md` loads into every session, so its size is a published cost: the README, the three translations, `GETTING-STARTED.md`, `FAQ.md`, `docs/BENCHMARKS.md` and `docs/CASE-STUDIES.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:
+
+```bash
+bash tests/token-budget.sh
+```
+
+It prints what each preset keeps in context and fails when a published figure no longer matches the files (the `CLAUDE.md` figure must be the measurement rounded to the nearest 100, and every percentage and count must be exact; other sizes may be within 10%), or when `CLAUDE.md` reaches 200 lines or the byte ceiling set in the script. Growing past the ceiling is allowed when it is deliberate: raise `CLAUDE_MD_MAX_BYTES` in the same pull request and update the figures it names. It runs in the `count-check` job, and reports `MISSING_ANCHOR` and `AMBIGUOUS` the same way.
+
 ### Cross-Tool Mappings
 Additions to `CROSS-TOOL-GUIDE.md` mapping a Claude Code concept to its equivalent in Copilot, Cursor, Cline, Roo Code, OpenCode, Codex CLI, Gemini CLI, Amazon Q, Windsurf, Aider, or other AI coding tools.
 
@@ -177,12 +186,13 @@ skills/
 
 ### Automated checks (run these before opening a PR)
 
-The sections above cover manual testing in a live session. These three suites run in CI on every pull request and all are required checks, so a failure blocks merge:
+The sections above cover manual testing in a live session. These four suites run in CI on every pull request and all are required checks, so a failure blocks merge:
 
 ```bash
 bash hooks/test-hooks.sh    # hook smoke suite
 bash tests/count-check.sh   # published component counts
 bash tests/pin-check.sh     # every workflow action pinned by commit SHA
+bash tests/token-budget.sh  # published token figures, CLAUDE.md size limits
 ```
 
 A no-argument `bash hooks/test-hooks.sh` runs every section. To run the section you are working on, pass `--section` or set `TEST_SECTIONS`: `bash hooks/test-hooks.sh --section 9`, or `TEST_SECTIONS=9,10 bash hooks/test-hooks.sh`. `--section` may be repeated, and one value may be a comma list (`--section 9,10`). When both the option and the variable are set, the run includes every section named by either. The section numbers are the `# N.` section headers in `hooks/test-hooks.sh` (1 to `LAST_SECTION`, set near the top of the script). A new section raises `LAST_SECTION`, puts its `# N.` header on the line right after its own `if section_selected N; then`, and keeps its cases before the matching `fi`. Until the headers, the wrappers and `LAST_SECTION` agree, every run exits 2. A partial run prints a `Sections run:` line in the summary, after PASS, FAIL and SKIP. The `hook-tests` job calls the script with no selector, so that job stays a full run.
