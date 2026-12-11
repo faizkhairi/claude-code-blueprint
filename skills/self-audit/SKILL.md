@@ -23,9 +23,11 @@ Skip only for genuinely trivial plans (a single-line typo fix).
    - For each, grep BOTH the target repo AND your own global config, because a repo-only search misses consumers that live in your personal setup:
      ```bash
      # Repo:
-     grep -rn "<resource>" .
-     # Your own global config (adjust to your layout):
-     grep -rn "<resource>" ~/.claude/skills ~/.claude/agents ~/.claude/hooks ~/.claude/rules
+     grep -rnF --exclude-dir=.git --exclude-dir=node_modules "<resource>" .
+     # Your own global config, auto-memory included (adjust to your layout):
+     grep -rnF "<resource>" ~/.claude/CLAUDE.md ~/.claude/settings.json ~/.claude/settings.local.json \
+       ~/.claude/skills ~/.claude/agents ~/.claude/commands ~/.claude/hooks ~/.claude/rules \
+       ~/.claude/projects/*/memory 2>/dev/null
      ```
    - Every hit is a consumer. Ask: "does the plan repoint or update this, or will it break silently?" If a consumer is not handled in the plan, that is a FAIL: add it to the plan before exiting.
    - For a rename, a removal, or any resource with more than a handful of consumers, run the `blast-radius` skill per resource: it adds string and dynamic forms, a class per consumer, and the consumers no search can see.

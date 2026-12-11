@@ -35,16 +35,17 @@ An empty list means the change has no shared surface: output `BLAST RADIUS: no s
 
 Search every form a consumer can use. Use fixed-string search (`-F`) so a `.` in `users.email` is not a wildcard:
 
-- **Literal**: `git grep -nF "ITEM_NAME"` (add `--untracked --no-exclude-standard` to include local and gitignored files such as `.env`, and `--recurse-submodules` if the repo has them), or `grep -rnF --exclude-dir=.git --exclude-dir=node_modules "ITEM_NAME" .`. Committed generated or vendored files count.
+- **Literal**: `git grep -nF "ITEM_NAME"` (add `--untracked --no-exclude-standard` to include local and gitignored files such as `.env`; in a repo with submodules, run it a second time with `--recurse-submodules` instead, since git refuses that flag together with `--untracked`), or `grep -rnF --exclude-dir=.git --exclude-dir=node_modules "ITEM_NAME" .`. Committed generated or vendored files count.
 - **String forms**: the name inside quotes, templates, SQL, YAML and JSON, and in its other casings: for `user_id`, also search `userId`, `user-id` and `USER_ID`.
 - **Dynamic forms**: built names (`"prefix_" + name`, `` `${env}_KEY` ``), string-keyed lookups, reflection, glob patterns that match a path, and the shorter forms of a path: for `src/lib/auth/token.ts`, also `lib/auth/token`, `auth/token` and `./token`, since imports drop the extension and resolve from different roots.
 - **Beyond code**: docs and READMEs, tests and fixtures, CI workflows, build and deploy scripts, infrastructure code (Terraform, CloudFormation, Helm charts, compose files), and dashboards or alerts kept in the repo.
 - **Your AI assistant's own config**: instructions, skills, agents, commands, hooks, rules, settings and memory notes that name the item. For Claude Code that is the project's `CLAUDE.md` and `.claude/` (in the repo, so the repo search covers them) plus your user-level `~/.claude/`, which no repo search reaches:
   ```bash
-  grep -rnF "ITEM_NAME" ~/.claude/CLAUDE.md ~/.claude/settings.json ~/.claude/skills \
-    ~/.claude/agents ~/.claude/commands ~/.claude/hooks ~/.claude/rules 2>/dev/null
+  grep -rnF "ITEM_NAME" ~/.claude/CLAUDE.md ~/.claude/settings.json ~/.claude/settings.local.json \
+    ~/.claude/skills ~/.claude/agents ~/.claude/commands ~/.claude/hooks ~/.claude/rules \
+    ~/.claude/projects/*/memory 2>/dev/null
   ```
-  Add your memory folder if it lives elsewhere.
+  `~/.claude/projects/*/memory` is where Claude Code keeps its auto-memory notes; add your memory folder if you moved it.
 
 **Short or common names** (`id`, `status`, `user`) flood the results. Search a qualified form instead (`orders.status`, `auth.user`, the import path), and record how you narrowed it.
 
