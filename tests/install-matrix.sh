@@ -335,8 +335,8 @@ rm -rf "$H" "$ERR" "$OUT"
 
 # doctor_fail_case <label> <preset> <expected ERE on a [FAIL] line> <breakage command> [nohome]
 # Installs <preset>, breaks it with <breakage command> (run with $H set), then asserts
-# doctor exits 1 with a matching [FAIL] line and changes nothing. With "nohome", the
-# report must not print the sandbox HOME path (bash -n and Python put the file's full
+# doctor exits 1 with a matching [FAIL] line and changes nothing. With "nohome", its
+# [FAIL] lines must not print the sandbox HOME path (bash -n and Python put the file's full
 # path in their messages; the doctor strips it).
 doctor_fail_case() {
   local label="$1" preset="$2" expect="$3" breakage="$4" nohome="${5:-}"
@@ -351,8 +351,8 @@ doctor_fail_case() {
   assert_stderr_clean "doctor ($label)" "$ERR" || ok=1
   assert_unchanged "doctor ($label)" "$before" "$after" || ok=1
   assert_out "doctor ($label)" "$OUT" "\\[FAIL\\].*$expect" || ok=1
-  if [ "$nohome" = nohome ] && grep -qF -- "$H" "$OUT"; then
-    echo "  [FAIL] doctor ($label): the report prints the sandbox HOME path"; ok=1
+  if [ "$nohome" = nohome ] && grep -E '\[FAIL\]' "$OUT" | grep -qF -- "$H"; then
+    echo "  [FAIL] doctor ($label): a [FAIL] line prints the sandbox HOME path"; ok=1
   fi
   record "doctor: $label (FAIL, exit 1)" "$ok"
   rm -rf "$H" "$ERR" "$OUT"

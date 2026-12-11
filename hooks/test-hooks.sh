@@ -624,7 +624,7 @@ import sys, json
 d = json.load(sys.stdin)['hookSpecificOutput']
 assert d['hookEventName'] == 'PreToolUse' and d['permissionDecisionReason']
 print('ok')" 2>/dev/null
-      done | tr -d '\r' | paste -sd, | sed 's/^ok,ok$/yes/')"
+      done | tr -d '\r' | paste -sd, - | sed 's/^ok,ok$/yes/')"
 
   # Missing Python: both guards warn on stderr and exit 0 without a decision.
   BASH_BIN=$(command -v bash)
@@ -2561,7 +2561,7 @@ else
   expect "context-budget: the warning exits 0" 0 "$(cb_rc)"
   expect "context-budget: a repeat call at the same level is silent" silent "$(cb_say "$(cb_run cb-mid "$T11/mid.jsonl")")"
   expect "context-budget: control, another session warns for the same transcript" warn \
-    "$(case "$(cb_say "$(cb_run cb-mid-other "$T11/mid.jsonl")")" in *"65% of"*) echo warn ;; *) echo no ;; esac)"
+    "$(case "$(cb_say "$(cb_run cb-mid-other "$T11/mid.jsonl")")" in (*"65% of"*) echo warn ;; (*) echo no ;; esac)"
 
   # Crossing 85%: 175000 is 87%. Same session as the 60% warning above.
   cb_line 10 170000 4990 > "$T11/high.jsonl"
