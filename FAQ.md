@@ -36,7 +36,7 @@ These are the questions we hear most from the community. If yours isn't here, [o
 - **CLAUDE.md** works on every Claude Code plan. It's just a text file Claude reads.
 - **Hooks** cost zero tokens on any plan: they run outside Claude's context as shell scripts.
 - **Agents** use different models (Opus, Sonnet, Haiku). Sonnet handles 90% of tasks and is available on all plans. Opus agents (like `project-architect`) benefit from Pro or Max plans.
-- The total token overhead of the full blueprint is ~1-5% per session. For most sessions, it's **net token-negative** because it prevents redo cycles that waste far more tokens.
+- What the full preset keeps in context in every session is ~6,400 tokens, about 3-13% of a typical session. For most sessions, it's **net token-negative** because it prevents redo cycles that waste far more tokens.
 - See [BENCHMARKS.md](docs/BENCHMARKS.md#subscription-plans--the-blueprint) for a detailed plan-by-plan breakdown.
 
 ---
@@ -113,7 +113,7 @@ No installation required. No dependencies. No package manager. Just one markdown
 **No measurable slowdown. Marginal token cost that pays for itself.**
 
 - **Hooks are free.** All 19 hooks run as shell scripts outside Claude's context: zero tokens consumed.
-- **CLAUDE.md adds ~2,300 tokens per session**, roughly 1-5% overhead. That's less than a single medium-sized source file.
+- **CLAUDE.md adds ~3,300 tokens per session**, roughly 2-7% overhead. That's less than a single medium-sized source file.
 - **Net impact is token-negative** for sessions longer than a few turns. One prevented redo cycle (fixing a mistake Claude made because it didn't verify) saves 5,000-20,000 tokens, far more than the blueprint costs.
 - **Agents use model tiering** to control costs: Opus for complex planning (rare), Sonnet for most work, Haiku for docs (cheapest). The blended cost stays close to an all-Sonnet setup; current per-token rates are on the [API pricing page](https://platform.claude.com/docs/en/about-claude/pricing).
 - See [BENCHMARKS.md](docs/BENCHMARKS.md#token-cost-per-component) for the full cost-per-component breakdown and [GETTING-STARTED.md](GETTING-STARTED.md#will-this-affect-my-token-usage) for the beginner-friendly cost FAQ.

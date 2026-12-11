@@ -86,7 +86,7 @@ Copy this and fill it in. Skip any field that doesn't apply.
 - [Concrete observations beat vague claims. Examples:]
   - "We used to redo about 2 in 10 Claude tasks because verification was missing. After adding the Verify-After-Complete rule, that dropped to roughly 1 in 30."
   - "Session-start hook saved us ~5 minutes per dev per day on context-loading."
-  - "Cost: per-session tokens up by ~5% (CLAUDE.md is ~2,300 tokens), but we save more by avoiding rework."
+  - "Cost: per-session tokens up by ~2-7% (CLAUDE.md is ~3,300 tokens), but we save more by avoiding rework."
 - [Don't have hard numbers? Describe the felt difference. That's still useful.]
 
 **What worked well**

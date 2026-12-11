@@ -7,18 +7,21 @@
 # hook-tests      smoke-tests every hook script for crashes.
 # count-check     asserts every published component count ("12 agents", the card
 #                 sources, the three translated READMEs) matches the filesystem,
-#                 and that every workflow action is pinned by commit SHA
-#                 (tests/pin-check.sh).
+#                 that every workflow action is pinned by commit SHA
+#                 (tests/pin-check.sh), and that every published token and size
+#                 figure matches the measured files and CLAUDE.md stays under its
+#                 line and byte limits (tests/token-budget.sh).
 # required-checks advisory: warns when a CI job is not a required status check, or
 #                 when a required check names a job that no longer exists, or
 #                 when ROADMAP.md or CONTRIBUTING.md misstates what gates a merge.
 # shellcheck      advisory: lints hooks/*.sh, setup.sh, and tests/*.sh with
 #                 shellcheck. Not a required status check.
 # install-portability
-#                 advisory: runs install-matrix and hook-tests on macos-latest
-#                 (the system bash 3.2 and BSD tools) and windows-latest (Git Bash,
-#                 where python3 can be the Windows Store stub). The two jobs above
-#                 run on Linux only. Not a required status check.
+#                 advisory: runs install-matrix, hook-tests and token-budget on
+#                 macos-latest (the system bash 3.2 and BSD tools) and
+#                 windows-latest (Git Bash, where python3 can be the Windows Store
+#                 stub). The required jobs run on Linux only. Not a required
+#                 status check.
 name: Install Test
 
 on:
@@ -76,6 +79,10 @@ jobs:
       - name: Verify every action is pinned by commit SHA
         run: bash tests/pin-check.sh
 
+      # Same reason as pin-check: rides in a job that is already required.
+      - name: Verify published token figures and CLAUDE.md size limits
+        run: bash tests/token-budget.sh
+
   # Advisory, and deliberately NOT a required status check.
   #
   # Making it required would deadlock: adding it to the ruleset is the act that
@@ -105,9 +112,9 @@ jobs:
 
   # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
   # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). The required install-matrix
-  # and hook-tests jobs run on ubuntu-latest only; this job runs the same two suites on
-  # the other two platforms setup.sh supports. fail-fast is off so one platform's
-  # failure does not hide the other's result.
+  # and hook-tests jobs run on ubuntu-latest only; this job runs those two suites, plus
+  # tests/token-budget.sh, on the other two platforms setup.sh supports. fail-fast is
+  # off so one platform's failure does not hide the other's result.
   install-portability:
     strategy:
       fail-fast: false
@@ -144,6 +151,12 @@ jobs:
         run: bash tests/install-matrix.sh
 
       - name: Run hook smoke tests
-        # Runs even when the matrix step failed, so each OS reports both suites.
+        # Runs even when the matrix step failed, so each OS reports every suite.
         if: ${{ !cancelled() }}
         run: bash hooks/test-hooks.sh
+
+      # Byte counts must not depend on the platform (BSD wc pads, a CRLF checkout
+      # adds bytes), so the budget is measured here too.
+      - name: Run token budget check
+        if: ${{ !cancelled() }}
+        run: bash tests/token-budget.sh

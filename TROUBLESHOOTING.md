@@ -185,7 +185,7 @@ Each branch maps to a section below. Ctrl+F the section name if a link does not 
 
 **Causes and fixes:**
 
-1. **CLAUDE.md is too long.** Claude Code loads CLAUDE.md into the context window. Very long files (200+ lines) dilute attention, and rules at the bottom get less weight. Keep CLAUDE.md under 100 lines and extract details into topic files or [path-scoped rules](rules/).
+1. **CLAUDE.md is too long.** Claude Code loads CLAUDE.md into the context window. Very long files (200+ lines) dilute attention, and rules at the bottom get less weight. Keep CLAUDE.md under 200 lines, the target in [Anthropic's memory docs](https://code.claude.com/docs/en/memory), and extract details into topic files or [path-scoped rules](rules/). This repo's own CLAUDE.md is held under that line count, and under a byte ceiling, by `tests/token-budget.sh` in CI.
 
 2. **Conflicting plugin instructions.** Plugins can inject their own instructions that compete with yours. Audit installed plugins and disable any that override CLAUDE.md or inject prompts on SessionStart. See [README.md](README.md).
 

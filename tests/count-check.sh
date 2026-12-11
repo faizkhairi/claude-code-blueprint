@@ -276,6 +276,15 @@ bind GETTING-STARTED.md     '\[([0-9]+) agents\]\(agents/\)'                    
 bind SETUP.md               '\+ all ([0-9]+) agents'                            "$N_AGENTS" "SETUP full-preset agents"
 bind SETUP.md               '\+ all [0-9]+ agents, ([0-9]+) skills'             "$N_SKILLS" "SETUP full-preset skills"
 bind SETUP.md               '\+ all [0-9]+ agents, [0-9]+ skills, ([0-9]+) rules' "$N_RULES" "SETUP full-preset rules"
+bind SETUP.md               '[0-9]+ of the ([0-9]+) hooks use Python'           "$N_HOOKS"  "SETUP Python requirement hooks"
+bind FAQ.md                 'All ([0-9]+) hooks run as shell scripts'           "$N_HOOKS"  "FAQ hooks-are-free"
+bind GETTING-STARTED.md     '\*\*Hooks\*\* \(all ([0-9]+)\)'                  "$N_HOOKS"  "GETTING-STARTED token table hooks"
+# The "Hooks are free" principle, in all four READMEs. The Korean copy said 18
+# while the others said 19, with nothing to catch it until these were bound.
+bind README.md              'The ([0-9]+) hook scripts cost zero tokens'        "$N_HOOKS"  "README hooks-are-free"
+bind i18n/README.ja.md      '([0-9]+) 個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
+bind i18n/README.ko.md      '([0-9]+)개 hook 스크립트는 토큰 비용 제로'           "$N_HOOKS"  "ko hooks-are-free"
+bind i18n/README.zh.md      '([0-9]+) 个 hook 脚本零 token 成本'                 "$N_HOOKS"  "zh hooks-are-free"
 
 # ============================================================================
 # The hooks/README.md sum. This line states "13 + 2" and never the digit 15, so

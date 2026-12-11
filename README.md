@@ -62,14 +62,14 @@ Every file you copy is a recurring per-session context cost. Here is what each c
 
 | Component | Token Cost | When It Loads |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~2,300 | Every session start |
-| **An always-on rule** (session-lifecycle) | ~700 | Every session |
-| **A path-scoped rule** (testing, schema, api) | ~850-1,450 | Only when editing matching files, otherwise **zero** |
-| **A skill** (review-full, test-check, deploy-check) | ~480-1,070 | Only when its trigger phrase is used |
+| **CLAUDE.md** | ~3,300 | Every session start |
+| **An always-on rule** (session-lifecycle) | ~770 | Every session |
+| **A path-scoped rule** (testing, schema, api) | ~1,070-1,670 | Only when editing matching files, otherwise **zero** |
+| **A skill** (review-full, test-check, deploy-check) | ~540-1,490 | Only when its trigger phrase is used |
 | **Hooks** (all of them) | **Zero** | They run outside Claude's context |
 | **An agent** (per spawn) | Full context window | Only when you invoke it |
 
-**The economics:** hooks cost zero tokens, and path-scoped rules cost nothing until you touch a matching file. The recurring baseline is just CLAUDE.md (~2,300 tokens, roughly 3-5% of a typical session), and a single prevented redo cycle saves far more than that. See the [full breakdown and savings math](docs/BENCHMARKS.md#token-cost-per-component).
+**The economics:** hooks cost zero tokens, and path-scoped rules cost nothing until you touch a matching file. With the minimal preset the recurring baseline is just CLAUDE.md (~3,300 tokens, roughly 2-7% of a typical session); the full preset keeps ~6,400 tokens in context ([per preset](docs/BENCHMARKS.md#always-loaded-per-preset)). A single prevented redo cycle saves far more than that. See the [full breakdown and savings math](docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -225,7 +225,7 @@ See [rules/README.md](rules/README.md) for creating custom rules.
 
 3. **Context is currency**: Every token loaded into context is a token not available for your code. Keep MEMORY.md under 100 lines. Extract to topic files. Use path-scoped rules so irrelevant rules don't load.
 
-4. **Hooks are free, context is cheap**: The 19 hook scripts cost zero tokens (they run outside Claude's context). CLAUDE.md adds ~2,300 tokens per session, roughly 1-5% of a typical session. The blueprint saves more tokens than it costs by preventing redo cycles. See [BENCHMARKS.md](docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks are free, context is cheap**: The 19 hook scripts cost zero tokens (they run outside Claude's context). CLAUDE.md adds ~3,300 tokens per session, roughly 2-7% of a typical session. The blueprint saves more tokens than it costs by preventing redo cycles. See [BENCHMARKS.md](docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Battle-tested over theoretical**: Every rule in this repo exists because something went wrong without it. The "WHY" matters more than the "WHAT".
 
