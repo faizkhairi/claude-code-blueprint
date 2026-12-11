@@ -44,7 +44,8 @@
 # $CCB_GUARD_FAULT (any value) raises an error inside the judging loop: the seam the tests use.
 # If git is not on PATH the hook cannot resolve a remote name: it warns and allows.
 #
-# Configuration: Add your protected domains to BLOCKED_DOMAINS below.
+# Configuration: Add your protected domains to BLOCKED_DOMAINS below (or, in the blueprint-guards
+# plugin, to its blocked_domains option).
 # Exit code 2 = deny (blocks the command)
 # Exit code 0 = allow
 
@@ -65,6 +66,12 @@ INPUT=$(cat)
 # Configure: add your protected remote domains below (space separated)
 # Example: "internal.example.com" or "gitea.mycompany.com"
 BLOCKED_DOMAINS="internal.example.com"
+# The blueprint-guards plugin sets the list through its blocked_domains option, which Claude Code exports
+# as CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS. When that variable names at least one domain, it replaces the
+# list. Empty or only spaces, it is ignored: a blank option must not leave the guard blocking nothing.
+case "${CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS:-}" in
+  *[![:space:]]*) BLOCKED_DOMAINS=$CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS ;;
+esac
 
 # The parser below is the same text in block-git-push.sh, pre-commit-secret-scan.sh and
 # post-commit-review.sh. Hooks stay standalone (no shared file), and hooks/test-hooks.sh

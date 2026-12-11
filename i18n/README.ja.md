@@ -292,6 +292,15 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 - **コンテキスト注入プラグイン** はコンテキストウィンドウからトークンを消費し、agents とメモリシステム用の領域が減ります
 - **MCP サーバープラグイン** はこのセットアップと並行して機能します。ツールを追加するだけで、ルールを追加するわけではないため競合しません
 
+**任意：4 つのガード hook をプラグインとして。** ガード（block-git-push、pre-commit-secret-scan、protect-config、protect-claude-settings）だけが必要な場合は、このリポジトリのマーケットプレイスからインストールできます：
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-guards@claude-code-blueprint
+```
+
+このプラグインに含まれるのは hook だけです（CLAUDE.md、agents、skills、rules は含みません）。ガードの導入方法は 1 つに絞ってください。`setup.sh` で `~/.claude/settings.json` にすでに設定済みの状態でプラグインも有効にすると、各ガードが 2 回実行され、`bash setup.sh --doctor` が警告します。block-git-push がブロックするのは、`/plugin configure blueprint-guards@claude-code-blueprint` で独自のドメインを設定するまで、プレースホルダーのドメイン `internal.example.com` だけです。詳細：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
+
 **推奨事項：** このブループリントを導入する場合、インストール済みプラグインを監査して、以下を実行するプラグインを無効にしてください：
 1. CLAUDE.md または settings.json hook をオーバーライド
 2. SessionStart にプロンプト注入（セッションライフサイクルルールと競合）

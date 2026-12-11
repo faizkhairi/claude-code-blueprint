@@ -391,6 +391,45 @@ assert_out "doctor (combined options)" "$ERR" 'takes no --preset or --dry-run' |
 record "doctor: refuses --preset and --dry-run (exit 1)" "$ok"
 rm -rf "$H" "$ERR" "$OUT"
 
+# 7b2) A guard wired in settings.json while the blueprint-guards plugin is enabled runs twice
+#      (plugin hooks run alongside settings hooks): the doctor WARNs and names the hook, exit 0,
+#      read-only. Controls: the plugin disabled (false) and the plugin alone, with no guard in
+#      settings.json, give no such WARN.
+# plugin_case <label> <enabledPlugins value> <keep hooks: yes|no> <expected: warn|nowarn>
+plugin_case() {
+  local label="$1" value="$2" keep="$3" want="$4"
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
+  HOME="$H" bash "$SETUP" --preset=minimal --yes >/dev/null 2>&1
+  "$PY" - "$H/.claude/settings.json" "$value" "$keep" << 'PYPLUGIN'
+import json, sys
+p, value, keep = sys.argv[1], sys.argv[2], sys.argv[3]
+with open(p, encoding="utf-8") as f:
+    d = json.load(f)
+d["enabledPlugins"] = {"blueprint-guards@claude-code-blueprint": value == "true"}
+if keep != "yes":
+    d["hooks"] = {}
+with open(p, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(d, f, indent=2)
+PYPLUGIN
+  before="$(tree_sum "$H")"
+  run_setup "$H" "$OUT" "$ERR" --doctor
+  after="$(tree_sum "$H")"
+  ok=0
+  assert_exit "doctor ($label)" 0 "$RUN_CODE" || ok=1
+  assert_stderr_clean "doctor ($label)" "$ERR" || ok=1
+  assert_unchanged "doctor ($label)" "$before" "$after" || ok=1
+  if [ "$want" = warn ]; then
+    assert_out "doctor ($label)" "$OUT" '\[WARN\].*blueprint-guards.*protect-config\.sh' || ok=1
+  else
+    assert_no_out "doctor ($label)" "$OUT" '\[WARN\].*blueprint-guards' || ok=1
+  fi
+  record "doctor: $label" "$ok"
+  rm -rf "$H" "$ERR" "$OUT"
+}
+plugin_case "guard in settings.json and the plugin enabled WARNs (double install)" true yes warn
+plugin_case "guard in settings.json and the plugin disabled: no plugin WARN" false yes nowarn
+plugin_case "plugin enabled, no guard in settings.json: no plugin WARN" true no nowarn
+
 # 7c) gitleaks missing is a WARN, not a FAIL: a full install (which installs
 #     pre-commit-secret-scan.sh) checked with every PATH entry holding gitleaks removed.
 # A PATH dir that holds gitleaks is replaced by a mirror of it without gitleaks, so the

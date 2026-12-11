@@ -1013,6 +1013,8 @@ run_doctor() {
                 doc_ok "settings.json: ${rest} referenced hook script(s) found"
               fi ;;
             UNCHECKED) doc_info "settings.json: ${rest} hook command(s) use a path this check cannot resolve (a variable other than HOME, or a relative path); not checked" ;;
+            PLUGIN_DOUBLE) doc_warn "The enabled blueprint-guards plugin ships ${rest}, which settings.json also wires, so each runs twice (Claude Code does not deduplicate a plugin's hook against yours). Pick one path: remove those hooks from settings.json, or disable the plugin." ;;
+            PLUGIN)    doc_info "blueprint-guards plugin enabled; settings.json wires none of its guards" ;;
           esac
         done <<EOF
 $report
@@ -1075,6 +1077,10 @@ except (SyntaxError, ValueError, OSError) as e:
 # doctor_settings_report <settings>: one tab-separated line per finding about the
 # scripts the hooks in <settings> run. Read-only.
 #   MISSING <where and path> | BADSHAPE <what> | CHECKED <n> | UNCHECKED <n>
+#   PLUGIN_DOUBLE <guards> | PLUGIN
+# PLUGIN_DOUBLE: enabledPlugins enables blueprint-guards@claude-code-blueprint and a
+# hook here also runs one of the guards it ships, so that guard runs twice. PLUGIN:
+# the plugin is enabled and no guard is wired here.
 # A command's script is any token ending in .sh or .py. $HOME, ${HOME} and a leading
 # ~ are expanded; a token still holding a variable, or relative, cannot be resolved
 # from here and is counted as UNCHECKED rather than guessed at.
@@ -1105,12 +1111,19 @@ def resolve(token):
         return None
     return p
 
+# The hooks the blueprint-guards plugin ships (plugins/blueprint-guards/hooks/).
+GUARDS = ("block-git-push.sh", "pre-commit-secret-scan.sh", "protect-config.sh", "protect-claude-settings.sh")
+wired_guards = set()
+
 checked = unchecked = 0
 def check(where, cmd):
     global checked, unchecked
     if not isinstance(cmd, str):
         return
     for token in SCRIPT.findall(cmd):
+        base = token.replace("\\", "/").rsplit("/", 1)[-1]
+        if where != "statusLine" and base in GUARDS:
+            wired_guards.add(base)
         path = resolve(token)
         if path is None:
             unchecked += 1
@@ -1147,6 +1160,13 @@ if isinstance(sl, dict):
 print("CHECKED\t%d" % checked)
 if unchecked:
     print("UNCHECKED\t%d" % unchecked)
+
+plugins = data.get("enabledPlugins")
+if isinstance(plugins, dict) and plugins.get("blueprint-guards@claude-code-blueprint") is True:
+    if wired_guards:
+        print("PLUGIN_DOUBLE\t%s" % ", ".join(g for g in GUARDS if g in wired_guards))
+    else:
+        print("PLUGIN\t")
 PYDOCTOR
 }
 

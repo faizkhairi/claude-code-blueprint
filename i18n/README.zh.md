@@ -292,6 +292,15 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 - **注入上下文的插件** 消耗你上下文窗口的 token，为 agents 和内存系统留下更少空间
 - **MCP 服务器插件** 与此设置配合良好，它们添加工具，不添加规则，所以没有冲突
 
+**可选：以插件形式安装 4 个守卫 hook。** 如果你只需要守卫（block-git-push、pre-commit-secret-scan、protect-config、protect-claude-settings），可以从本仓库自己的插件市场安装：
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-guards@claude-code-blueprint
+```
+
+该插件只包含 hooks（不含 CLAUDE.md、agents、skills 或 rules）。守卫只选一种安装方式：如果 `setup.sh` 已经把它们接入 `~/.claude/settings.json`，再启用插件会让每个守卫运行两次，`bash setup.sh --doctor` 会对此发出警告。在你用 `/plugin configure blueprint-guards@claude-code-blueprint` 设置自己的域名之前，block-git-push 只拦截占位域名 `internal.example.com`。详情：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
+
 **建议：** 如果采用此蓝图，审计已安装的插件并禁用任何以下情况的插件：
 1. 覆盖 CLAUDE.md 或 settings.json hooks
 2. 在 SessionStart 上注入提示（与你的会话生命周期规则冲突）

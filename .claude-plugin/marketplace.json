@@ -1,0 +1,16 @@
+{
+  "name": "claude-code-blueprint",
+  "description": "Optional plugin from Claude Code Blueprint: the four deterministic guard hooks. The rest of the blueprint (CLAUDE.md, agents, skills, rules) stays copy-and-adapt.",
+  "owner": {
+    "name": "Faiz Khairi",
+    "url": "https://github.com/faizkhairi"
+  },
+  "plugins": [
+    {
+      "name": "blueprint-guards",
+      "source": "./plugins/blueprint-guards",
+      "description": "Four guard hooks: block git push to protected remotes, scan commits for secrets with gitleaks, ask before linter or build config edits, ask before edits that weaken Claude Code's own safety settings.",
+      "category": "security"
+    }
+  ]
+}
