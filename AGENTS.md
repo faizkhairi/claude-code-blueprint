@@ -47,6 +47,8 @@ The user typically does one of three things:
 
 **If the user has cloned this repo and wants to start working in it**: warn them. The repo is a reference, not a workspace. They should copy files into their own project, not work in this directory.
 
+**If the user asks "is my install working?" or a hook misbehaves after setup**: run `./setup.sh --doctor` first. It checks Python 3, that `settings.json` parses, that every hook it wires points at a script that exists and passes `bash -n`, and that no placeholder is left; it changes nothing and exits 1 on a failure. To preview a run instead, `./setup.sh --preset=<preset> --dry-run` prints the `settings.json` change as a diff.
+
 **If the user asks about persistent memory**: explain that `./memory/` is a built-in opt-in feature. Running `./setup.sh` asks "Enable persistent memory? [Y/n]" with Y default. When enabled, Claude remembers preferences and session context across sessions on this machine. Personal memory content is `.gitignore`d by default; it stays local even if the user pushes their fork publicly. Point to `memory/README.md` for details. The memory pattern was inspired by [Kiyoraka/Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore); see the acknowledgement in README.md.
 
 **If the user asks about a specific component** (agents/skills/hooks/rules): point them to `agents/README.md`, `skills/README.md`, etc.; each folder has its own README.
