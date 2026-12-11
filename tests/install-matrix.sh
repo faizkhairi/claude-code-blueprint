@@ -50,7 +50,8 @@ new_home() {
 
 # tree_sum <dir>: one "checksum size path" line per file and one "dir path" line per
 # directory under <dir>, sorted, or "absent" when <dir> does not exist. Directories
-# are listed so that an empty folder created by a read-only run is caught too. cksum is POSIX, so this works on Linux, macOS
+# are listed so that an empty folder created by a read-only run is caught too. cksum is
+# POSIX, so this works on Linux, macOS
 # and Git Bash alike. md5sum and `xargs -r` are GNU tools; where either is missing,
 # a pipeline built on them hashes nothing and a before/after comparison passes vacuously.
 tree_sum() {
@@ -271,7 +272,7 @@ for preset in "${PRESETS[@]}"; do
   record "$preset: dry-run over existing ~/.claude (no changes)" "$ok"
   rm -rf "$H" "$ERR" "$OUT"
 
-  # 5) --doctor right after a fresh install: healthy, read-only, exit 0. gitleaks is
+  # 4b) --doctor right after a fresh install: healthy, read-only, exit 0. gitleaks is
   #    optional (WARN when absent, never FAIL), so a runner without it still passes.
   H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
   HOME="$H" bash "$SETUP" --preset="$preset" --yes >/dev/null 2>&1
@@ -332,11 +333,13 @@ assert_out "doctor (fresh HOME)" "$OUT" 'not installed' || ok=1
 record "doctor: fresh HOME reports not installed (exit 0)" "$ok"
 rm -rf "$H" "$ERR" "$OUT"
 
-# doctor_fail_case <label> <preset> <expected ERE on a [FAIL] line> <breakage command>
+# doctor_fail_case <label> <preset> <expected ERE on a [FAIL] line> <breakage command> [nohome]
 # Installs <preset>, breaks it with <breakage command> (run with $H set), then asserts
-# doctor exits 1 with a matching [FAIL] line and changes nothing.
+# doctor exits 1 with a matching [FAIL] line and changes nothing. With "nohome", the
+# report must not print the sandbox HOME path (bash -n and Python put the file's full
+# path in their messages; the doctor strips it).
 doctor_fail_case() {
-  local label="$1" preset="$2" expect="$3" breakage="$4"
+  local label="$1" preset="$2" expect="$3" breakage="$4" nohome="${5:-}"
   H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
   HOME="$H" bash "$SETUP" --preset="$preset" --yes >/dev/null 2>&1
   eval "$breakage"
@@ -348,6 +351,9 @@ doctor_fail_case() {
   assert_stderr_clean "doctor ($label)" "$ERR" || ok=1
   assert_unchanged "doctor ($label)" "$before" "$after" || ok=1
   assert_out "doctor ($label)" "$OUT" "\\[FAIL\\].*$expect" || ok=1
+  if [ "$nohome" = nohome ] && grep -qF -- "$H" "$OUT"; then
+    echo "  [FAIL] doctor ($label): the report prints the sandbox HOME path"; ok=1
+  fi
   record "doctor: $label (FAIL, exit 1)" "$ok"
   rm -rf "$H" "$ERR" "$OUT"
 }
@@ -359,16 +365,16 @@ doctor_fail_case() {
   doctor_fail_case "wired hook script missing" standard 'cost-tracker\.sh' \
     'rm -f "$H/.claude/hooks/cost-tracker.sh"'
   doctor_fail_case "hook fails bash -n" minimal 'protect-config\.sh' \
-    'printf "\nif then\n" >> "$H/.claude/hooks/protect-config.sh"'
+    'printf "\nif then\n" >> "$H/.claude/hooks/protect-config.sh"' nohome
   doctor_fail_case "unreplaced placeholder" minimal 'placeholder' \
     'printf "\n# {USER_NAME}\n" >> "$H/.claude/hooks/notify-file-changed.sh"'
   doctor_fail_case "python hook does not compile" full 'check-no-dash-file\.py' \
-    'printf "\ndef (:\n" >> "$H/.claude/hooks/check-no-dash-file.py"'
+    'printf "\ndef (:\n" >> "$H/.claude/hooks/check-no-dash-file.py"' nohome
   doctor_fail_case "hooks of the wrong shape" minimal 'not a list' \
     'printf "{\"hooks\": {\"Stop\": [{\"hooks\": 5}]}}\n" > "$H/.claude/settings.json"'
 }
 
-# 7c) --doctor is its own mode: combined with --preset or --dry-run it refuses (exit 1)
+# 7b) --doctor is its own mode: combined with --preset or --dry-run it refuses (exit 1)
 #     before it reads or writes anything.
 H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
 before="$(tree_sum "$H")"
@@ -385,7 +391,7 @@ assert_out "doctor (combined options)" "$ERR" 'takes no --preset or --dry-run' |
 record "doctor: refuses --preset and --dry-run (exit 1)" "$ok"
 rm -rf "$H" "$ERR" "$OUT"
 
-# 7d) gitleaks missing is a WARN, not a FAIL: a full install (which installs
+# 7c) gitleaks missing is a WARN, not a FAIL: a full install (which installs
 #     pre-commit-secret-scan.sh) checked with every PATH entry holding gitleaks removed.
 # A PATH dir that holds gitleaks is replaced by a mirror of it without gitleaks, so the
 # other tools in that dir (python, git, coreutils) stay on PATH.
@@ -419,7 +425,7 @@ record "doctor: gitleaks missing is a WARN (exit 0)" "$ok"
 # shellcheck disable=SC2086 # MIRRORS is a space-separated list of mktemp dirs
 rm -rf "$H" "$ERR" "$OUT" $MIRRORS
 
-# 7b) No working Python 3: every candidate is the Windows Store stub (a WindowsApps
+# 7d) No working Python 3: every candidate is the Windows Store stub (a WindowsApps
 #     path that exits 49). Python is what the hooks parse JSON with, so this FAILs.
 STUB="$(new_home)"; mkdir -p "$STUB/WindowsApps"
 for _n in python3 python py; do
@@ -437,6 +443,22 @@ assert_unchanged "doctor (python stub)" "$before" "$after" || ok=1
 assert_out "doctor (python stub)" "$OUT" '\[FAIL\].*Python' || ok=1
 record "doctor: no working Python 3 (stub only) (FAIL, exit 1)" "$ok"
 rm -rf "$H" "$ERR" "$OUT" "$STUB"
+
+# 7e) A .py hook that is valid Python but draws a SyntaxWarning (an invalid escape on
+#     Python 3.12+) is not a FAIL: only a real syntax error is.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
+HOME="$H" bash "$SETUP" --preset=full --yes >/dev/null 2>&1
+printf '\nWARN_ONLY = "\\d"\n' >> "$H/.claude/hooks/check-no-dash-file.py"
+before="$(tree_sum "$H")"
+run_setup "$H" "$OUT" "$ERR" --doctor
+after="$(tree_sum "$H")"
+ok=0
+assert_out "doctor (syntax warning)" "$H/.claude/hooks/check-no-dash-file.py" 'WARN_ONLY = "\\d"' || ok=1
+assert_no_out "doctor (syntax warning)" "$OUT" '\[FAIL\].*check-no-dash-file' || ok=1
+assert_stderr_clean "doctor (syntax warning)" "$ERR" || ok=1
+assert_unchanged "doctor (syntax warning)" "$before" "$after" || ok=1
+record "doctor: a Python SyntaxWarning is not a FAIL" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
 
 # 8) --dry-run prints the settings.json change as a unified diff on stdout, judges the
 #    prune against the hooks that would be present after the run, and writes nothing.
@@ -522,11 +544,10 @@ assert_no_out "dry-run (identical)" "$OUT" '^\+\+\+ ' || ok=1
 record "dry-run: identical settings say no changes" "$ok"
 rm -rf "$H" "$ERR" "$OUT"
 
-# 8d/8e) Existing settings.json is not valid JSON, or parses but has a block the merge
-#     cannot read. The dry run says a real run would stop
-#     (exit 0, nothing written); the real run stops with a plain message, no Python
-#     traceback, before it copies anything or takes a backup, and leaves the file as
-#     it was.
+# 8d-8f) Existing settings.json is not valid JSON, or parses but has a block the merge
+#     cannot read. The dry run says a real run would stop (exit 0, nothing written);
+#     the real run stops with a plain message, no Python traceback, before it copies
+#     anything or takes a backup, and leaves the file as it was.
 # stop_case <label> <settings.json content> <ERE the messages must match>
 stop_case() {
   local label="$1" content="$2" expect="$3"
@@ -559,6 +580,26 @@ stop_case() {
 stop_case "invalid settings.json" '{ not json' 'not valid JSON'
 stop_case "settings.json env block of the wrong shape" '{"env": 5}' 'cannot merge into it'
 stop_case "settings.json hook block of the wrong shape" '{"hooks": {"Stop": [{"hooks": 5}]}}' 'cannot merge into it'
+
+# 8g) A hook entry whose command is not a string (here a number) is not a blueprint
+#     hook path: the prune leaves it alone, so both runs finish without a traceback.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
+mkdir -p "$H/.claude"
+printf '%s\n' '{"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": 5}]}]}}' > "$H/.claude/settings.json"
+before="$(tree_sum "$H")"
+run_setup "$H" "$OUT" "$ERR" --preset=minimal --dry-run
+after="$(tree_sum "$H")"
+ok=0
+assert_exit "dry-run (non-string command)" 0 "$RUN_CODE" || ok=1
+assert_stderr_clean "dry-run (non-string command)" "$ERR" || ok=1
+assert_unchanged "dry-run (non-string command)" "$before" "$after" || ok=1
+assert_out "dry-run (non-string command)" "$OUT" '^\+\+\+ ' || ok=1
+run_setup "$H" "$OUT" "$ERR" --preset=minimal --yes
+assert_exit "real run (non-string command)" 0 "$RUN_CODE" || ok=1
+assert_no_out "real run (non-string command)" "$ERR" 'Traceback' || ok=1
+assert_out "real run (non-string command)" "$H/.claude/settings.json" '"command": 5' || ok=1
+record "settings.json hook with a non-string command: kept, no traceback" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
 
 echo ""
 echo "== results: ${PASS} passed, ${FAIL} failed =="

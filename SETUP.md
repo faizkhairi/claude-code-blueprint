@@ -51,9 +51,9 @@ The script will ask you to choose a preset, then install everything to `~/.claud
 
 The script handles: directory creation, file copying with conflict detection, settings.json merge, placeholder variable replacement, and post-install verification.
 
-`--dry-run` prints the change it would make to `~/.claude/settings.json` as a unified diff (or says it would create the file, or that nothing changes), and writes nothing. The diff can show lines you did not edit, because the merge writes JSON back with a 2-space indent and non-ASCII characters as `\u` escapes. `--doctor` checks an install you already have: Python 3, that settings.json parses, that every hook it wires points at a script that exists, that each hook passes `bash -n`, and that no placeholder is left. It changes nothing and exits 1 when a check fails. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#run-the-doctor-first).
+`--dry-run` prints the change it would make to `~/.claude/settings.json` as a unified diff (or says it would create the file, or that nothing changes), and writes nothing. The diff can show lines you did not edit, because the merge writes JSON back with a 2-space indent and non-ASCII characters as `\u` escapes. `--doctor` checks an install you already have: Python 3, that settings.json parses, that every script a hook or the status line runs exists, that each installed hook passes `bash -n`, and that no placeholder is left. It changes nothing and exits 1 when a check fails. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#run-the-doctor-first).
 
-**Requirements:** Bash + standard unix tools, and Python 3. `setup.sh` runs without Python (it then leaves an existing settings.json as it is and saves the template next to it as `settings.json.blueprint-template` for you to merge by hand), but 18 of the 20 hooks use Python 3 to read their JSON input, so `--doctor` reports a missing Python 3 as a failure. Works on macOS, Linux, and Windows (Git Bash).
+**Requirements:** Bash + standard unix tools, and Python 3. `setup.sh` runs without Python (it then leaves an existing settings.json as it is and saves the template next to it as `settings.json.blueprint-template` for you to merge by hand), but 17 of the 19 hooks use Python 3 to read their JSON input, so `--doctor` reports a missing Python 3 as a failure. Works on macOS, Linux, and Windows (Git Bash).
 
 ---
 

@@ -144,4 +144,6 @@ jobs:
         run: bash tests/install-matrix.sh
 
       - name: Run hook smoke tests
+        # Runs even when the matrix step failed, so each OS reports both suites.
+        if: ${{ !cancelled() }}
         run: bash hooks/test-hooks.sh

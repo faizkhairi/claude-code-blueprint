@@ -267,6 +267,18 @@ for f in "$HOOKS_DIR"/*.sh; do
     fail "$name syntax"
   fi
 done
+# bash 3.2 (the macOS /bin/bash) cannot parse a heredoc inside $( ) whose body has an
+# unpaired quote or backtick, and the bash on this runner can, so check the form instead:
+# a hook reads embedded source with `IFS= read -r -d '' VAR <<'EOF' || true`.
+for f in "$HOOKS_DIR"/*.sh; do
+  name=$(basename "$f")
+  [ "$name" = "test-hooks.sh" ] && continue
+  if grep -qE '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*=\$\([[:space:]]*cat[[:space:]]+<<' "$f"; then
+    fail "$name: no VAR=\$(cat <<EOF ...) heredoc (bash 3.2 cannot parse it)"
+  else
+    pass "$name: no VAR=\$(cat <<EOF ...) heredoc (bash 3.2 cannot parse it)"
+  fi
+done
 # The section filter itself. Each run below exits during argument parsing or the
 # section numbering check, before any case, except the control, which runs
 # section 2 only (one case).

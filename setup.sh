@@ -695,8 +695,8 @@ HOOKS_REF = re.compile(r'/hooks/([^"\'\s]+\.sh)')
 def keep(inner):
     # Keep anything without a command (prompt-type hooks have no file dependency).
     cmd = inner.get("command") if isinstance(inner, dict) else None
-    if not cmd:
-        return True
+    if not cmd or not isinstance(cmd, str):
+        return True  # also a non-string command: not a blueprint hook path, leave it
     m = HOOKS_REF.search(cmd)
     if not m:
         return True  # command points somewhere else (user's own hook), leave it
@@ -1027,20 +1027,26 @@ EOF
       [ -f "$f" ] || continue
       n=$((n + 1))
       if ! err="$(bash -n "$f" 2>&1)"; then
-        doc_fail "hooks/$(basename "$f") fails bash -n: $(printf '%s' "$err" | head -1)"
+        # bash prefixes the message with the script's full path; the line already names
+        # the hook, and the path would put the home directory in a report people paste.
+        err="$(printf '%s' "$err" | head -1)"
+        doc_fail "hooks/$(basename "$f") fails bash -n: ${err#"$f": }"
       fi
     done
     if [ "$py_ok" = true ]; then
       for f in "${hooks_dir}"/*.py; do
         [ -f "$f" ] || continue
         n=$((n + 1))
-        err="$("$PY_BIN" -I -c 'import sys
+        # Only a caught error counts: a SyntaxWarning (valid Python) is silenced, and
+        # stderr is dropped so a crash of the check itself is not read as the file's error.
+        err="$("$PY_BIN" -I -c 'import os, sys, warnings
+warnings.simplefilter("ignore")
 p = sys.argv[1]
 try:
     with open(p, encoding="utf-8") as fh:
-        compile(fh.read(), p, "exec")
-except (SyntaxError, ValueError) as e:
-    print(e)' "$f" 2>&1 | tr -d '\r' || true)"
+        compile(fh.read(), os.path.basename(p), "exec")  # basename: no home path in the report
+except (SyntaxError, ValueError, OSError) as e:
+    print(e)' "$f" 2>/dev/null | tr -d '\r' || true)"
         if [ -n "$err" ]; then
           doc_fail "hooks/$(basename "$f") has a Python syntax error: ${err}"
         fi

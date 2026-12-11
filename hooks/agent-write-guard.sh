@@ -160,8 +160,10 @@ export AGENT_WRITE_GUARD_LIST="${AGENT_WRITE_GUARD_AGENTS:-$DEFAULT_AGENTS}"
 # for a safe command line (a Windows one tops out near 32 KB), so it runs from a temp file,
 # in isolated mode (-I: no script directory or PYTHON* variables on the import path). When no
 # temp file can be made it falls back to -c. Do not add a line that holds only PYEOF to
-# the Python source.
-PY_SRC=$(cat <<'PYEOF'
+# the Python source. It is read with `read -d ''`, not `$(cat <<'PYEOF' ...)`: bash 3.2 (the
+# macOS /bin/bash) cannot parse a heredoc inside $( ) whose body has an unpaired quote or
+# backtick, and then the whole hook fails to load.
+IFS= read -r -d '' PY_SRC <<'PYEOF' || true
 import json, os, posixpath, re, shlex, sys
 
 try:
@@ -1491,7 +1493,6 @@ if isinstance(command, str) and command.strip():
         _fail_closed()
 sys.exit(0)
 PYEOF
-)
 
 # The payload is kept so that a failure of the checker itself can be turned into a deny
 # for a guarded agent: Python that cannot start (no temp file and an argument list too long
