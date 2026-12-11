@@ -47,13 +47,13 @@ Two failure modes are worth knowing:
 - `AMBIGUOUS` means the anchor matched more than one line. Usually a half-finished edit left two copies of a sentence.
 
 ### Token Budget
-`CLAUDE.md` loads into every session, so its size is a published cost: the README, the three translations, `GETTING-STARTED.md`, `FAQ.md` and `docs/BENCHMARKS.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:
+`CLAUDE.md` loads into every session, so its size is a published cost: the README, the three translations, `GETTING-STARTED.md`, `FAQ.md`, `docs/BENCHMARKS.md` and `docs/CASE-STUDIES.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:
 
 ```bash
 bash tests/token-budget.sh
 ```
 
-It prints what each preset keeps in context and fails when a published figure no longer matches the files (the `CLAUDE.md` figure must be the measurement rounded to the nearest 100, others within 10%), or when `CLAUDE.md` passes 200 lines or the byte ceiling set in the script. Growing past the ceiling is allowed when it is deliberate: raise `CLAUDE_MD_MAX_BYTES` in the same pull request and update the figures it names. It runs in the `count-check` job, and reports `MISSING_ANCHOR` and `AMBIGUOUS` the same way.
+It prints what each preset keeps in context and fails when a published figure no longer matches the files (the `CLAUDE.md` figure must be the measurement rounded to the nearest 100, and every percentage and count must be exact; other sizes may be within 10%), or when `CLAUDE.md` reaches 200 lines or the byte ceiling set in the script. Growing past the ceiling is allowed when it is deliberate: raise `CLAUDE_MD_MAX_BYTES` in the same pull request and update the figures it names. It runs in the `count-check` job, and reports `MISSING_ANCHOR` and `AMBIGUOUS` the same way.
 
 ### Cross-Tool Mappings
 Additions to `CROSS-TOOL-GUIDE.md` mapping a Claude Code concept to its equivalent in Copilot, Cursor, Cline, Roo Code, OpenCode, Codex CLI, Gemini CLI, Amazon Q, Windsurf, Aider, or other AI coding tools.

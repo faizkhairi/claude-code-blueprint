@@ -34,7 +34,7 @@
 #
 # WHAT FAILS
 #
-#   1. CLAUDE.md is over CLAUDE_MD_MAX_LINES (the size Anthropic's docs recommend,
+#   1. CLAUDE.md is not under CLAUDE_MD_MAX_LINES (the size Anthropic's docs recommend,
 #      which GETTING-STARTED.md and TROUBLESHOOTING.md quote and are bound to) or
 #      over CLAUDE_MD_MAX_BYTES (a ceiling just above today's size, so growth is a
 #      deliberate decision: raise it in the same PR and refresh the figures).
@@ -155,15 +155,25 @@ sum_desc() { # <dir> <suffix> <items...>
   shift 2
   for item in "$@"; do
     f="$dir/$item$suffix"
-    [ -f "$f" ] || { fail "setup.sh lists $f, which does not exist"; continue; }
+    [ -f "$f" ] || continue   # reported by check_listed, in the parent shell
     total=$((total + $(desc_bytes "$f")))
   done
   echo "$total"
 }
+# sum_desc and sum_always_rules run inside $( ), where fail() would only
+# count in the subshell and its text would land in the captured total. So a
+# listed file that is missing is reported here, in the parent shell, once.
+check_listed() { # <dir> <suffix> <items...>
+  local dir="$1" suffix="$2" item
+  shift 2
+  for item in $(printf '%s\n' "$@" | awk 'NF && !seen[$0]++'); do
+    [ -f "$dir/$item$suffix" ] || fail "setup.sh lists $dir/$item$suffix, which does not exist"
+  done
+}
 sum_always_rules() {
   local total=0 item
   for item in "$@"; do
-    [ -f "rules/$item" ] || { fail "setup.sh lists rules/$item, which does not exist"; continue; }
+    [ -f "rules/$item" ] || continue   # reported by check_listed, in the parent shell
     if is_always_on_rule "rules/$item"; then total=$((total + $(bytes_of "rules/$item"))); fi
   done
   echo "$total"
@@ -187,6 +197,9 @@ fi
 
 # shellcheck disable=SC2086 # the preset lists are space-separated on purpose
 {
+  check_listed agents "" $STD_AGENTS $CORE_AGENTS $FULL_AGENTS
+  check_listed skills /SKILL.md $CORE_SKILLS $ALL_SKILLS
+  check_listed rules "" $CORE_RULES $ALL_RULES
   A_STD=$(sum_desc agents "" $STD_AGENTS)
   A_CORE=$(sum_desc agents "" $STD_AGENTS $CORE_AGENTS)
   A_FULL=$(sum_desc agents "" $FULL_AGENT_SET)
@@ -305,10 +318,11 @@ SHARE="$(share "$CM_TOKENS_100")"
 
 # ============================================================================
 echo "--- CLAUDE.md size limits ---"
-if [ "$CM_LINES" -le "$CLAUDE_MD_MAX_LINES" ]; then
-  pass "CLAUDE.md is $CM_LINES lines (limit $CLAUDE_MD_MAX_LINES)"
+# The docs say "under 200 lines", so 200 itself fails.
+if [ "$CM_LINES" -lt "$CLAUDE_MD_MAX_LINES" ]; then
+  pass "CLAUDE.md is $CM_LINES lines (under $CLAUDE_MD_MAX_LINES)"
 else
-  fail "CLAUDE.md is $CM_LINES lines, over the $CLAUDE_MD_MAX_LINES-line target"
+  fail "CLAUDE.md is $CM_LINES lines, not under the $CLAUDE_MD_MAX_LINES-line target"
 fi
 if [ "$CM_FILE_BYTES" -le "$CLAUDE_MD_MAX_BYTES" ]; then
   pass "CLAUDE.md is $CM_FILE_BYTES bytes (ceiling $CLAUDE_MD_MAX_BYTES)"
@@ -434,6 +448,8 @@ if [ -n "$GRAB" ]; then
 fi
 within docs/BENCHMARKS.md '^\| 1 rule \| ~([0-9,]+) \|'           "$R_AVG"             "BENCHMARKS API 1 rule"
 within docs/BENCHMARKS.md '^\| 1 skill \| ~([0-9,]+) \|'          "$S_AVG"             "BENCHMARKS API 1 skill"
+within docs/BENCHMARKS.md 'mean measured size \(~([0-9,]+) and'           "$R_AVG"             "BENCHMARKS mean rule size"
+within docs/BENCHMARKS.md 'mean measured size \(~[0-9,]+ and ~([0-9,]+) tokens' "$S_AVG"       "BENCHMARKS mean skill size"
 within docs/BENCHMARKS.md '\*\*~[0-9,]+-([0-9,]+)\*\* \(CLAUDE\.md alone' "$((CM_TOKENS_100 + R_AVG + S_AVG))" "BENCHMARKS API overhead high end"
 
 LIFECYCLE=$(tok "$(bytes_of rules/session-lifecycle.md)")
