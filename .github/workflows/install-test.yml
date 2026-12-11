@@ -14,6 +14,11 @@
 #                 when ROADMAP.md or CONTRIBUTING.md misstates what gates a merge.
 # shellcheck      advisory: lints hooks/*.sh, setup.sh, and tests/*.sh with
 #                 shellcheck. Not a required status check.
+# install-portability
+#                 advisory: runs install-matrix and hook-tests on macos-latest
+#                 (the system bash 3.2 and BSD tools) and windows-latest (Git Bash,
+#                 where python3 can be the Windows Store stub). The two jobs above
+#                 run on Linux only. Not a required status check.
 name: Install Test
 
 on:
@@ -97,3 +102,48 @@ jobs:
 
       - name: Lint shell scripts
         run: shellcheck hooks/*.sh setup.sh tests/*.sh
+
+  # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
+  # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). The required install-matrix
+  # and hook-tests jobs run on ubuntu-latest only; this job runs the same two suites on
+  # the other two platforms setup.sh supports. fail-fast is off so one platform's
+  # failure does not hide the other's result.
+  install-portability:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        # On windows-latest, "bash" is Git Bash.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The macOS image puts a newer Homebrew bash first on PATH. Put the system
+      # /bin/bash (3.2) ahead of it so the scripts run under the bash a stock Mac has.
+      - name: Use the system bash 3.2 (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/sysbash"
+          ln -sf /bin/bash "$RUNNER_TEMP/sysbash/bash"
+          echo "$RUNNER_TEMP/sysbash" >> "$GITHUB_PATH"
+
+      - name: Show the shell and tools under test
+        run: |
+          bash --version | sed -n 1p
+          if [ "$RUNNER_OS" = "macOS" ] && [ "$(bash -c 'echo "${BASH_VERSINFO[0]}"')" != "3" ]; then
+            echo "Expected the system bash 3.2 first on PATH"; exit 1
+          fi
+          uname -a
+          command -v python3 python py 2>/dev/null || true
+
+      - name: Run installer matrix
+        run: bash tests/install-matrix.sh
+
+      - name: Run hook smoke tests
+        # Runs even when the matrix step failed, so each OS reports both suites.
+        if: ${{ !cancelled() }}
+        run: bash hooks/test-hooks.sh

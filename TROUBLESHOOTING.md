@@ -2,6 +2,30 @@
 
 Common issues and fixes. Search this page (Ctrl+F) for your error message or symptom, or use the quick triage below to jump to the right section.
 
+## Run the doctor first
+
+If you installed with `setup.sh`, start with its health check. It reads your install and changes nothing:
+
+```bash
+cd claude-code-blueprint
+./setup.sh --doctor
+```
+
+It prints one line per check and exits 1 if any line says `[FAIL]`:
+
+| Line | Meaning | Fix |
+|---|---|---|
+| `[FAIL] No working Python 3` | The hooks that parse JSON need Python 3. A `python3` under `WindowsApps` that does not run is the Windows Store stub. | Install Python 3 (see "python: command not found" below) |
+| `[FAIL] settings.json is not valid JSON` | Claude Code cannot load your hooks or permissions. | Fix the line and column it names, or restore a copy from `~/.claude/backup/` |
+| `[FAIL] settings.json: ... a script that does not exist` | A hook in settings.json runs a file that is not there, so that hook fails every time it fires. | Re-run `./setup.sh` with your preset, or remove that hook entry |
+| `[FAIL] ... fails bash -n` | An installed hook script has a syntax error. | Re-copy it from `hooks/`, or fix your edit |
+| `[FAIL] Unreplaced placeholder` | A file in `CLAUDE.md`, `settings.json` or the hooks, agents, skills or rules folders still holds `{USER_NAME}`, `{PROJECTS_ROOT}`, `{CLAUDE_CONFIG_PATH}` or `{MEMORY_MD_PATH}`. A file of your own that uses one on purpose shows here too. | Replace it by hand, or re-run `./setup.sh` and accept the placeholder prompt |
+| `[FAIL] settings.json: ... not a list` (or `not an object`) | The `hooks` block does not have the shape Claude Code expects (an event maps to a list of matcher blocks, each with a list of hooks). | Compare it with `examples/settings-template.json`, or restore a copy from `~/.claude/backup/` |
+| `[WARN] settings.json starts with a UTF-8 byte order mark` | Some editors on Windows save one. `setup.sh` reads it; other JSON readers may not. | Save the file as UTF-8 without a BOM |
+| `[WARN] gitleaks not found` | `pre-commit-secret-scan.sh` is installed but lets every commit through without it. | Install gitleaks, or ignore if you do not want the scan |
+
+On a machine where `setup.sh` never ran, it reports "not installed" and exits 0, unless a prerequisite check (such as Python 3) fails. To see what a run would change before you make it, use `./setup.sh --preset=<preset> --dry-run`: it prints the settings.json change as a unified diff and writes nothing.
+
 ## Quick triage
 
 ```

@@ -12,6 +12,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
 DRY_RUN=false
+DOCTOR=false
 AUTO_YES=false
 PRESET=""
 INSTALLED_HOOKS=0
@@ -20,6 +21,10 @@ INSTALLED_SKILLS=0
 INSTALLED_RULES=0
 SKIPPED=0
 CONFLICTS=0
+PY_BIN=""          # set by find_python
+PY_PROBED=false
+PRESET_HOOKS=()    # set by set_preset_hooks
+CCB_TMP=""         # dry-run scratch dir, removed on exit
 
 # --- File lists per preset ---
 
@@ -65,7 +70,10 @@ print_usage() {
   echo ""
   echo "Options:"
   echo "  --preset=PRESET   Skip menu. PRESET: minimal, standard, core, full"
-  echo "  --dry-run          Preview what would be installed (no changes)"
+  echo "  --dry-run          Preview what would be installed, with the settings.json"
+  echo "                     change as a unified diff (no changes)"
+  echo "  --doctor           Health check of an existing install (read-only;"
+  echo "                     exit 1 when a check fails)"
   echo "  --yes              Auto-confirm all prompts"
   echo "  --help             Show this help message"
   echo ""
@@ -80,6 +88,7 @@ print_usage() {
   echo "  ./setup.sh --preset=standard        Install standard preset"
   echo "  ./setup.sh --preset=full --dry-run  Preview full installation"
   echo "  ./setup.sh --preset=minimal --yes   Minimal, no prompts"
+  echo "  ./setup.sh --doctor                 Check an existing install"
 }
 
 log_info()  { echo "  [INFO]  $*"; }
@@ -117,6 +126,24 @@ detect_os() {
     CYGWIN*)      echo "windows-cygwin" ;;
     *)            echo "unknown" ;;
   esac
+}
+
+# Find a working Python 3 and put its path in PY_BIN (empty when none works). Each
+# candidate must run and report major version 3. That skips the Windows Store stub (a
+# python3 under WindowsApps that exits 49 without running anything) and a `python`
+# that is Python 2. The result is cached for the rest of the run. Every call below
+# passes -I (isolated mode), so a stray json.py in the current directory cannot
+# shadow the standard library.
+find_python() {
+  if [ "$PY_PROBED" = true ]; then return 0; fi
+  PY_PROBED=true
+  PY_BIN=""
+  local _p _c
+  for _p in python3 python py; do
+    _c=$(command -v "$_p" 2>/dev/null) || continue
+    "$_c" -I -c 'import sys; sys.exit(0 if sys.version_info[0] == 3 else 1)' >/dev/null 2>&1 || continue
+    PY_BIN=$_c; break
+  done
 }
 
 # Portable sed -i (BSD vs GNU)
@@ -206,12 +233,18 @@ parse_args() {
     case "$1" in
       --preset=*)  PRESET="${1#*=}" ;;
       --dry-run)   DRY_RUN=true ;;
+      --doctor)    DOCTOR=true ;;
       --yes)       AUTO_YES=true ;;
       --help)      print_usage; exit 0 ;;
       *)           log_error "Unknown option: $1"; print_usage; exit 1 ;;
     esac
     shift
   done
+
+  if [ "$DOCTOR" = true ] && { [ "$DRY_RUN" = true ] || [ -n "$PRESET" ]; }; then
+    log_error "--doctor checks the current install and takes no --preset or --dry-run."
+    exit 1
+  fi
 
   if [ -n "$PRESET" ] && [[ ! "$PRESET" =~ ^(minimal|standard|core|full)$ ]]; then
     log_error "Invalid preset: $PRESET (must be minimal, standard, core, or full)"
@@ -305,19 +338,24 @@ create_directories() {
   done
 }
 
-install_hooks() {
-  local hooks=("${MINIMAL_HOOKS[@]}")
-
+# The hook files this preset installs, into PRESET_HOOKS. The dry-run prune preview
+# reads the same list, so the preview and the real install cannot disagree.
+set_preset_hooks() {
+  PRESET_HOOKS=("${MINIMAL_HOOKS[@]}")
   if [[ "$PRESET" == "standard" || "$PRESET" == "core" || "$PRESET" == "full" ]]; then
-    hooks+=("${STANDARD_HOOKS[@]}")
+    PRESET_HOOKS+=("${STANDARD_HOOKS[@]}")
   fi
   if [ "$PRESET" = "full" ]; then
-    hooks+=("${FULL_HOOKS[@]}")
+    PRESET_HOOKS+=("${FULL_HOOKS[@]}")
   fi
+}
+
+install_hooks() {
+  set_preset_hooks
 
   echo ""
-  log_info "Installing hooks (${#hooks[@]} files)..."
-  for hook in "${hooks[@]}"; do
+  log_info "Installing hooks (${#PRESET_HOOKS[@]} files)..."
+  for hook in "${PRESET_HOOKS[@]}"; do
     safe_copy "${SCRIPT_DIR}/hooks/${hook}" "${CLAUDE_DIR}/hooks/${hook}" "hook"
   done
 }
@@ -390,12 +428,8 @@ install_settings() {
 
   echo ""
   if [ "$DRY_RUN" = true ]; then
-    if [ -f "$dst" ]; then
-      log_dry "Would merge settings-template.json into existing settings.json (then prune to installed hooks)"
-    else
-      log_dry "Would copy settings-template.json -> settings.json (then prune to installed hooks)"
-    fi
-    return
+    preview_settings "$src" "$dst"
+    return 0
   fi
 
   if [ ! -f "$dst" ]; then
@@ -407,24 +441,94 @@ install_settings() {
 
   # Existing settings.json: try merge, fallback to template copy
   log_info "Existing settings.json found. Attempting merge..."
-  backup_file "$dst"
+  find_python
+  if [ -n "$PY_BIN" ]; then
+    # Stop before the backup and the merge when the file does not parse: the merge
+    # cannot keep what it cannot read, and a Python traceback tells the user nothing.
+    local json_err
+    json_err="$(json_error "$dst")"
+    if [ -n "$json_err" ]; then
+      log_error "Existing settings.json is not valid JSON: ${json_err}"
+      log_error "Nothing in settings.json was changed. Fix the file or move it aside, then re-run. ./setup.sh --doctor checks the rest of the install."
+      exit 1
+    fi
+    backup_file "$dst"
+    merge_settings "$dst" "$src" "$dst"
+    log_ok "Merged settings.json (hooks, env, permissions)"
+    prune_settings_to_installed_hooks "$dst"
+  else
+    backup_file "$dst"
+    log_warn "Python not found. Cannot auto-merge settings.json."
+    cp "$src" "${dst}.blueprint-template"
+    log_info "Saved template as: settings.json.blueprint-template"
+    log_info "Manually merge hooks/permissions from the template into your existing settings.json."
+  fi
+}
 
-  # python3 can be the Windows Store stub (under WindowsApps, exits 49): skip it unless it runs.
-  local py="" _p _c
-  for _p in python3 python py; do
-    _c=$(command -v "$_p" 2>/dev/null) || continue
-    case "$_c" in *[Ww]indows[Aa]pps*) "$_c" -c '' >/dev/null 2>&1 || continue ;; esac
-    py=$_c; break
-  done
-  if [ -n "$py" ]; then
-    "$py" - "$dst" "$src" << 'PYMERGE'
+# precheck_settings: a real run stops HERE, before it copies anything, when an existing
+# settings.json does not parse. Stopping later (in install_settings) would leave hooks
+# copied but unwired and placeholders unreplaced.
+precheck_settings() {
+  local dst="${CLAUDE_DIR}/settings.json" json_err
+  if [ "$DRY_RUN" = true ] || [ ! -f "$dst" ]; then return 0; fi
+  find_python
+  if [ -z "$PY_BIN" ]; then return 0; fi
+  json_err="$(json_error "$dst")"
+  if [ -n "$json_err" ]; then
+    log_error "Existing settings.json is not valid JSON: ${json_err}"
+    log_error "Nothing was installed and settings.json was not changed. Fix the file or move it aside, then re-run. ./setup.sh --doctor checks the rest of the install."
+    exit 1
+  fi
+  json_err="$(merge_error "$dst" "${SCRIPT_DIR}/examples/settings-template.json")"
+  if [ -n "$json_err" ]; then
+    log_error "Existing settings.json parses, but setup.sh cannot merge into it: ${json_err}"
+    log_error "Nothing was installed and settings.json was not changed. Compare its hooks, env and permissions blocks with examples/settings-template.json, then re-run."
+    exit 1
+  fi
+}
+
+# merge_error <existing> <template>: run the merge into a scratch file and print the
+# Python error's last line when it fails (a block of the wrong shape, such as
+# "env": 5), or nothing when it would succeed. Needs PY_BIN. Writes only the scratch dir.
+merge_error() {
+  local scratch rc=0
+  scratch="$(mktemp -d "${TMPDIR:-/tmp}/ccb-merge.XXXXXX")"
+  merge_settings "$1" "$2" "${scratch}/settings.json" 2>"${scratch}/err" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    tr -d '\r' < "${scratch}/err" | sed -n '$p'
+  fi
+  rm -rf "$scratch"
+}
+
+# json_error <file>: print why <file> is not a valid settings object, or nothing when
+# it is. Needs PY_BIN. Read-only.
+json_error() {
+  # tr: native Windows Python writes CRLF, and bash keeps the CR in $(...).
+  "$PY_BIN" -I - "$1" << 'PYJSONCHK' | tr -d '\r'
+import json, sys
+try:
+    with open(sys.argv[1], encoding="utf-8-sig") as f:
+        data = json.load(f)
+except (OSError, ValueError) as e:  # JSONDecodeError and UnicodeDecodeError are ValueErrors
+    print(e)
+else:
+    if not isinstance(data, dict):
+        print("the top level is a JSON %s, not an object" % type(data).__name__)
+PYJSONCHK
+}
+
+# merge_settings <existing> <template> <out>: merge the template into <existing> and
+# write the result to <out>, atomically. <out> may be <existing> itself (a real run)
+# or a scratch file (the dry-run preview). <existing> must already parse (json_error).
+merge_settings() {
+  "$PY_BIN" -I - "$1" "$2" "$3" << 'PYMERGE'
 import json, os, sys
 
-existing_path, template_path = sys.argv[1], sys.argv[2]
+existing_path, template_path, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
 
-with open(existing_path) as f:
+with open(existing_path, encoding="utf-8-sig") as f:
     existing = json.load(f)
-with open(template_path) as f:
+with open(template_path, encoding="utf-8-sig") as f:
     template = json.load(f)
 
 # Merge hooks. The Claude Code schema makes each event a LIST of matcher-blocks:
@@ -489,43 +593,94 @@ if "permissions" in template and "allow" in template["permissions"]:
 
 # Atomic write: temp file + os.replace, so a crash mid-write can't truncate the
 # user's settings.json (install_settings also keeps a backup as a second safety net).
-tmp_path = existing_path + ".tmp"
+tmp_path = out_path + ".tmp"
 with open(tmp_path, "w") as f:
     json.dump(existing, f, indent=2)
     f.write("\n")
-os.replace(tmp_path, existing_path)
-
-print("  [OK]    Merged settings.json (hooks, env, permissions)")
+os.replace(tmp_path, out_path)
 PYMERGE
-    prune_settings_to_installed_hooks "$dst"
-  else
-    log_warn "Python not found. Cannot auto-merge settings.json."
-    cp "$src" "${dst}.blueprint-template"
-    log_info "Saved template as: settings.json.blueprint-template"
-    log_info "Manually merge hooks/permissions from the template into your existing settings.json."
+}
+
+# preview_settings <template> <settings>: the --dry-run view of install_settings. Runs
+# the same merge and prune into a scratch file outside ~/.claude and prints the change
+# as a unified diff on stdout. Writes nothing under ~/.claude.
+preview_settings() {
+  local src="$1" dst="$2"
+  if [ ! -f "$dst" ]; then
+    log_dry "Would create settings.json from settings-template.json, wired to this preset's hooks only"
+    return 0
   fi
+  find_python
+  if [ -z "$PY_BIN" ]; then
+    log_dry "Python not found: a real run would save the template as settings.json.blueprint-template for a manual merge, and leave settings.json as it is"
+    return 0
+  fi
+  local json_err
+  json_err="$(json_error "$dst")"
+  if [ -n "$json_err" ]; then
+    log_warn "Existing settings.json is not valid JSON: ${json_err}"
+    log_warn "A real run would stop before installing anything, and change nothing. Fix the file first; ./setup.sh --doctor checks the rest."
+    return 0
+  fi
+  json_err="$(merge_error "$dst" "$src")"
+  if [ -n "$json_err" ]; then
+    log_warn "Existing settings.json parses, but setup.sh cannot merge into it: ${json_err}"
+    log_warn "A real run would stop before installing anything, and change nothing. Compare its hooks, env and permissions blocks with examples/settings-template.json."
+    return 0
+  fi
+
+  CCB_TMP="$(mktemp -d "${TMPDIR:-/tmp}/ccb-dryrun.XXXXXX")"
+  trap 'rm -rf "${CCB_TMP:-}"' EXIT
+  merge_settings "$dst" "$src" "${CCB_TMP}/settings.json"
+  # Nothing is copied in a dry run, so judge the prune against the hooks that would be
+  # present AFTER this run: the ones already installed plus this preset's list.
+  set_preset_hooks
+  prune_settings_to_installed_hooks "${CCB_TMP}/settings.json" "$(printf '%s,' "${PRESET_HOOKS[@]}")"
+
+  # tr: native Windows Python writes CRLF; the diff is meant to read the same everywhere.
+  "$PY_BIN" -I - "$dst" "${CCB_TMP}/settings.json" << 'PYDIFF' | tr -d '\r'
+import difflib, sys
+now_path, after_path = sys.argv[1], sys.argv[2]
+with open(now_path, encoding="utf-8-sig") as f:
+    now = f.read().splitlines()
+with open(after_path, encoding="utf-8-sig") as f:
+    after = f.read().splitlines()
+try:
+    sys.stdout.reconfigure(errors="backslashreplace")  # a non-ASCII line must not crash a preview
+except AttributeError:
+    pass
+if now == after:
+    print("  [DRY]   No changes to settings.json (it already matches what this preset writes)")
+else:
+    print("  [DRY]   Would change settings.json as below (unified diff; + added, - removed):")
+    for line in difflib.unified_diff(now, after, "settings.json (now)", "settings.json (after setup)", lineterm=""):
+        print(line)
+PYDIFF
+  rm -rf "$CCB_TMP"
+  CCB_TMP=""
 }
 
 # Remove command-hook entries that reference a blueprint hook script NOT installed
 # under <claude>/hooks/ (e.g. FULL-only hooks wired by the shared template on a core
 # install). Prunes now-empty matcher-blocks and now-empty events. Prompt-type hooks
 # (no file) are always kept; user hooks pointing outside <claude>/hooks/ are untouched.
+#
+# prune_settings_to_installed_hooks <settings> [<present hooks>]
+# With the second argument (a comma-separated list of hook file names, used by the
+# dry-run preview), a hook also counts as installed when it is on that list, and the
+# prune is silent.
 prune_settings_to_installed_hooks() {
-  local settings="$1"
-  # python3 can be the Windows Store stub (under WindowsApps, exits 49): skip it unless it runs.
-  local py="" _p _c
-  for _p in python3 python py; do
-    _c=$(command -v "$_p" 2>/dev/null) || continue
-    case "$_c" in *[Ww]indows[Aa]pps*) "$_c" -c '' >/dev/null 2>&1 || continue ;; esac
-    py=$_c; break
-  done
-  [ -n "$py" ] || return 0
-  "$py" - "$settings" "${CLAUDE_DIR}/hooks" << 'PYPRUNE'
+  local settings="$1" present="${2:-}" mode="apply"
+  [ $# -ge 2 ] && mode="preview"
+  find_python
+  [ -n "$PY_BIN" ] || return 0
+  "$PY_BIN" -I - "$settings" "${CLAUDE_DIR}/hooks" "$mode" "$present" << 'PYPRUNE'
 import json, os, re, sys
 
-settings_path, hooks_dir = sys.argv[1], sys.argv[2]
+settings_path, hooks_dir, mode, present = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+also_present = {n for n in present.split(",") if n}
 try:
-    with open(settings_path) as f:
+    with open(settings_path, encoding="utf-8-sig") as f:
         data = json.load(f)
 except Exception:
     sys.exit(0)  # nothing safe to do; leave as-is
@@ -540,12 +695,12 @@ HOOKS_REF = re.compile(r'/hooks/([^"\'\s]+\.sh)')
 def keep(inner):
     # Keep anything without a command (prompt-type hooks have no file dependency).
     cmd = inner.get("command") if isinstance(inner, dict) else None
-    if not cmd:
-        return True
+    if not cmd or not isinstance(cmd, str):
+        return True  # also a non-string command: not a blueprint hook path, leave it
     m = HOOKS_REF.search(cmd)
     if not m:
         return True  # command points somewhere else (user's own hook), leave it
-    return os.path.isfile(os.path.join(hooks_dir, m.group(1)))
+    return m.group(1) in also_present or os.path.isfile(os.path.join(hooks_dir, m.group(1)))
 
 removed = 0
 for event in list(hooks.keys()):
@@ -583,7 +738,7 @@ with open(tmp_path, "w") as f:
     f.write("\n")
 os.replace(tmp_path, settings_path)  # atomic: never leave a half-written settings.json
 
-if removed:
+if removed and mode == "apply":
     print("  [OK]    Pruned %d hook(s) not installed by this preset" % removed)
 PYPRUNE
 }
@@ -733,15 +888,9 @@ verify_installation() {
 
   # Validate settings.json
   if [ -f "${CLAUDE_DIR}/settings.json" ]; then
-    # python3 can be the Windows Store stub (under WindowsApps, exits 49): skip it unless it runs.
-    local py="" _p _c
-    for _p in python3 python py; do
-      _c=$(command -v "$_p" 2>/dev/null) || continue
-      case "$_c" in *[Ww]indows[Aa]pps*) "$_c" -c '' >/dev/null 2>&1 || continue ;; esac
-      py=$_c; break
-    done
-    if [ -n "$py" ]; then
-      if "$py" -m json.tool "${CLAUDE_DIR}/settings.json" >/dev/null 2>&1; then
+    find_python
+    if [ -n "$PY_BIN" ]; then
+      if "$PY_BIN" -I -m json.tool "${CLAUDE_DIR}/settings.json" >/dev/null 2>&1; then
         log_ok "settings.json is valid JSON"
       else
         log_warn "settings.json has JSON syntax errors"
@@ -749,22 +898,256 @@ verify_installation() {
     fi
   fi
 
-  # Check for unreplaced placeholders.
-  # Guard the GREP itself with `|| true` INSIDE the pipeline: under `set -euo pipefail`
-  # a no-match grep exits 1, which fails the whole pipeline and aborts the command
-  # substitution (set -e). Neutralising grep's exit before the pipe means pipefail has
-  # nothing to propagate, so a clean "0" is captured on the no-match (happy) path.
+  # Check for unreplaced placeholders in the files this installer writes.
+  # Guard the GREP itself with `|| true` INSIDE the pipeline (placeholder_scan does):
+  # under `set -euo pipefail` a no-match grep exits 1, which fails the whole pipeline
+  # and aborts the command substitution (set -e).
   local remaining
-  # {BOILERPLATE_NAME} is intentionally left for the user to set in their own copy of the
-  # scaffold-project skill (it names THEIR template repo, e.g. "nuxt-boilerplate"), so it is
-  # not an installer responsibility, excluded from this check to avoid a permanent false WARN.
-  remaining="$( { grep -rho '{PROJECTS_ROOT}\|{CLAUDE_CONFIG_PATH}\|{USER_NAME}\|{MEMORY_MD_PATH}' "${CLAUDE_DIR}/" 2>/dev/null || true; } | wc -l | tr -d '[:space:]')"
+  remaining="$(placeholder_scan -ho | wc -l | tr -d '[:space:]')"
   remaining="${remaining:-0}"
   if [ "$remaining" -gt 0 ]; then
-    log_warn "${remaining} unreplaced placeholder(s) remain. Run: grep -r '{' ~/.claude/ | grep -E '{[A-Z_]+}'"
+    log_warn "${remaining} unreplaced placeholder(s) remain. Run: ./setup.sh --doctor (it names the files)"
   else
     log_ok "No unreplaced placeholders"
   fi
+}
+
+# The installer-replaceable placeholders. {BOILERPLATE_NAME} is intentionally not one:
+# the user sets it in their own copy of the scaffold-project skill (it names THEIR
+# template repo, e.g. "nuxt-boilerplate"), so it is not an installer responsibility,
+# and checking it would be a permanent false alarm.
+PLACEHOLDER_RE='\{(PROJECTS_ROOT|CLAUDE_CONFIG_PATH|USER_NAME|MEMORY_MD_PATH)\}'
+
+# placeholder_scan <grep flags>: grep the files this installer writes for placeholders.
+# Scoped to CLAUDE.md, settings.json and the four component folders, never all of
+# ~/.claude: that also holds backups (old copies that still carry placeholders),
+# session transcripts and other tools' files, none of which the installer owns.
+placeholder_scan() {
+  local paths=() p
+  for p in CLAUDE.md settings.json hooks agents skills rules; do
+    if [ -e "${CLAUDE_DIR}/${p}" ]; then paths+=("${CLAUDE_DIR}/${p}"); fi
+  done
+  if [ "${#paths[@]}" -eq 0 ]; then return 0; fi
+  grep -rE "$1" "$PLACEHOLDER_RE" "${paths[@]}" 2>/dev/null || true
+}
+
+# ============================================================
+# Doctor (read-only health report)
+# ============================================================
+#
+# --doctor checks the install under ~/.claude and the tools it needs, and writes
+# nothing (no backup, no temp file, no Python bytecode). The report goes to stdout.
+# Exit 1 when any check FAILs; WARN lines (optional tools) do not change the exit code.
+
+DOCTOR_FAILS=0
+DOCTOR_WARNS=0
+doc_ok()   { echo "  [OK]    $*"; }
+doc_info() { echo "  [INFO]  $*"; }
+doc_warn() { echo "  [WARN]  $*"; DOCTOR_WARNS=$((DOCTOR_WARNS + 1)); }
+doc_fail() { echo "  [FAIL]  $*"; DOCTOR_FAILS=$((DOCTOR_FAILS + 1)); }
+
+run_doctor() {
+  local settings="${CLAUDE_DIR}/settings.json" hooks_dir="${CLAUDE_DIR}/hooks"
+  local py_ok=false kind rest f err n report
+
+  echo "  Doctor: read-only health check of ${CLAUDE_DIR} (changes nothing)"
+  echo ""
+  echo "  Prerequisites"
+  echo "  -------------"
+  doc_ok "bash ${BASH_VERSION}"
+
+  find_python
+  if [ -z "$PY_BIN" ]; then
+    doc_fail "No working Python 3: none of python3, python, py ran and reported version 3 (a python3 under WindowsApps that exits at once is the Windows Store stub). The hooks that read JSON and the settings.json merge need it."
+  else
+    py_ok=true
+    doc_ok "Python 3: ${PY_BIN} ($("$PY_BIN" -I -c 'import platform; print(platform.python_version())' 2>/dev/null | tr -d '\r'))"
+  fi
+
+  if command -v git >/dev/null 2>&1; then
+    doc_ok "git: $(git --version 2>/dev/null || echo found)"
+  else
+    doc_warn "git not found. pre-commit-secret-scan.sh reads the staged diff with git."
+  fi
+
+  if command -v gitleaks >/dev/null 2>&1; then
+    doc_ok "gitleaks: found (pre-commit-secret-scan.sh uses it)"
+  elif [ -f "${hooks_dir}/pre-commit-secret-scan.sh" ]; then
+    doc_warn "gitleaks not found. pre-commit-secret-scan.sh is installed and lets every commit through without it."
+  else
+    doc_info "gitleaks not found (optional: only pre-commit-secret-scan.sh uses it, and it is not installed)"
+  fi
+
+  echo ""
+  echo "  Install"
+  echo "  -------"
+  if [ ! -f "$settings" ] && [ -z "$(ls -A "$hooks_dir" 2>/dev/null)" ]; then
+    doc_info "Blueprint not installed in ${CLAUDE_DIR} (no settings.json and no hooks). Run ./setup.sh to install."
+  else
+    # settings.json: parses, and every script a hook runs exists.
+    if [ ! -f "$settings" ]; then
+      doc_warn "No settings.json, so none of the installed hooks is wired. Re-run ./setup.sh with your preset."
+    elif [ "$py_ok" != true ]; then
+      doc_info "settings.json not checked (it needs Python 3, see above)"
+    else
+      err="$(json_error "$settings")"
+      if [ -n "$err" ]; then
+        doc_fail "settings.json is not valid JSON: ${err}"
+      else
+        doc_ok "settings.json parses"
+        # Captured, not read from a process substitution: a crash in the report must
+        # FAIL, not leave an empty report that reads as "nothing missing".
+        if ! report="$(doctor_settings_report "$settings" 2>/dev/null)"; then
+          doc_fail "settings.json: its hooks have a shape this check could not read, so the scripts they run were not checked"
+          report=""
+        fi
+        while IFS="$(printf '\t')" read -r kind rest; do
+          case "$kind" in
+            MISSING)   doc_fail "settings.json: ${rest}, a script that does not exist" ;;
+            BADSHAPE)  doc_fail "settings.json: ${rest}" ;;
+            BOM)       doc_warn "settings.json starts with a UTF-8 byte order mark. setup.sh reads it, but other JSON readers may not; save it as UTF-8 without one." ;;
+            CHECKED)
+              if [ "$rest" = 0 ]; then
+                doc_info "settings.json: no hook command runs a script file"
+              else
+                doc_ok "settings.json: ${rest} referenced hook script(s) found"
+              fi ;;
+            UNCHECKED) doc_info "settings.json: ${rest} hook command(s) use a path this check cannot resolve (a variable other than HOME, or a relative path); not checked" ;;
+          esac
+        done <<EOF
+$report
+EOF
+      fi
+    fi
+
+    # Installed hook scripts: shell syntax (bash -n) and Python syntax (compiled in
+    # memory, never py_compile, which would write a __pycache__ folder).
+    n=0
+    for f in "${hooks_dir}"/*.sh; do
+      [ -f "$f" ] || continue
+      n=$((n + 1))
+      if ! err="$(bash -n "$f" 2>&1)"; then
+        # bash prefixes the message with the script's full path; the line already names
+        # the hook, and the path would put the home directory in a report people paste.
+        err="$(printf '%s' "$err" | head -1)"
+        doc_fail "hooks/$(basename "$f") fails bash -n: ${err#"$f": }"
+      fi
+    done
+    if [ "$py_ok" = true ]; then
+      for f in "${hooks_dir}"/*.py; do
+        [ -f "$f" ] || continue
+        n=$((n + 1))
+        # Only a caught error counts: a SyntaxWarning (valid Python) is silenced, and
+        # stderr is dropped so a crash of the check itself is not read as the file's error.
+        err="$("$PY_BIN" -I -c 'import os, sys, warnings
+warnings.simplefilter("ignore")
+p = sys.argv[1]
+try:
+    with open(p, encoding="utf-8") as fh:
+        compile(fh.read(), os.path.basename(p), "exec")  # basename: no home path in the report
+except (SyntaxError, ValueError, OSError) as e:
+    print(e)' "$f" 2>/dev/null | tr -d '\r' || true)"
+        if [ -n "$err" ]; then
+          doc_fail "hooks/$(basename "$f") has a Python syntax error: ${err}"
+        fi
+      done
+    fi
+    doc_info "${n} hook script(s) syntax-checked"
+
+    # Placeholders the installer should have replaced.
+    local files count
+    files="$(placeholder_scan -l | sed "s|^${CLAUDE_DIR}/||" | sort -u)"
+    if [ -n "$files" ]; then
+      count="$(printf '%s\n' "$files" | wc -l | tr -d '[:space:]')"
+      doc_fail "Unreplaced placeholder in ${count} file(s): $(printf '%s\n' "$files" | head -5 | tr '\n' ' ')"
+    else
+      doc_ok "No unreplaced placeholders"
+    fi
+  fi
+
+  echo ""
+  echo "  Result: ${DOCTOR_FAILS} FAIL, ${DOCTOR_WARNS} WARN"
+  if [ "$DOCTOR_FAILS" -gt 0 ]; then
+    echo "  See TROUBLESHOOTING.md, \"Run the doctor first\", for what each FAIL means."
+  fi
+}
+
+# doctor_settings_report <settings>: one tab-separated line per finding about the
+# scripts the hooks in <settings> run. Read-only.
+#   MISSING <where and path> | BADSHAPE <what> | CHECKED <n> | UNCHECKED <n>
+# A command's script is any token ending in .sh or .py. $HOME, ${HOME} and a leading
+# ~ are expanded; a token still holding a variable, or relative, cannot be resolved
+# from here and is counted as UNCHECKED rather than guessed at.
+doctor_settings_report() {
+  "$PY_BIN" -I - "$1" "$HOME" << 'PYDOCTOR' | tr -d '\r'
+import json, os, re, sys
+
+settings_path, home = sys.argv[1], sys.argv[2]
+with open(settings_path, "rb") as f:
+    if f.read(3) == b"\xef\xbb\xbf":
+        print("BOM\t")
+with open(settings_path, encoding="utf-8-sig") as f:
+    data = json.load(f)
+
+SCRIPT = re.compile(r'[^\s"\'`;|&()]+\.(?:sh|py)(?=$|[\s"\'`;|&()])')
+
+def resolve(token):
+    p = token
+    for var in ("${HOME}", "$HOME"):
+        p = p.replace(var, home)
+    if p.startswith("~/"):
+        p = home + p[1:]
+    if os.name == "nt":
+        m = re.match(r"^/([A-Za-z])/(.*)$", p)  # Git Bash style /c/some/dir path
+        if m:
+            p = m.group(1).upper() + ":/" + m.group(2)
+    if "$" in p or not os.path.isabs(p):
+        return None
+    return p
+
+checked = unchecked = 0
+def check(where, cmd):
+    global checked, unchecked
+    if not isinstance(cmd, str):
+        return
+    for token in SCRIPT.findall(cmd):
+        path = resolve(token)
+        if path is None:
+            unchecked += 1
+        elif os.path.isfile(path):
+            checked += 1
+        else:
+            print("MISSING\t%s runs %s" % (where, token))
+
+hooks = data.get("hooks", {})
+if not isinstance(hooks, dict):
+    print("BADSHAPE\t\"hooks\" is a JSON %s, not an object, so Claude Code cannot load any hook from it" % type(hooks).__name__)
+    hooks = {}
+for event, blocks in hooks.items():
+    if not isinstance(blocks, list):
+        print("BADSHAPE\thooks.%s is not a list of matcher blocks" % event)
+        continue
+    for block in blocks:
+        if not isinstance(block, dict):
+            print("BADSHAPE\thooks.%s holds a %s where a matcher block (an object) belongs" % (event, type(block).__name__))
+            continue
+        inner = block.get("hooks", [])
+        if not isinstance(inner, list):
+            print("BADSHAPE\tthe \"hooks\" of a hooks.%s matcher block is a JSON %s, not a list" % (event, type(inner).__name__))
+            continue
+        for h in inner:
+            if isinstance(h, dict):
+                check("a %s hook" % event, h.get("command"))
+            else:
+                print("BADSHAPE\ta hooks.%s entry is a JSON %s, not an object" % (event, type(h).__name__))
+sl = data.get("statusLine")
+if isinstance(sl, dict):
+    check("statusLine", sl.get("command"))
+
+print("CHECKED\t%d" % checked)
+if unchecked:
+    print("UNCHECKED\t%d" % unchecked)
+PYDOCTOR
 }
 
 # ============================================================
@@ -807,6 +1190,12 @@ main() {
   parse_args "$@"
   print_header
 
+  if [ "$DOCTOR" = true ]; then
+    run_doctor
+    if [ "$DOCTOR_FAILS" -gt 0 ]; then exit 1; fi
+    exit 0
+  fi
+
   if [ "$DRY_RUN" = true ]; then
     log_info "DRY RUN: no files will be modified"
     echo ""
@@ -818,6 +1207,7 @@ main() {
   log_info "Installing ${PRESET} preset to ${CLAUDE_DIR}/"
   echo ""
 
+  precheck_settings
   create_directories
   offer_claude_md
   install_hooks
