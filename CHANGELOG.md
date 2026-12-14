@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-14
+
 ### Added
 - `setup.sh --doctor`, a read-only health check of an existing install. It checks for a working Python 3 (the Windows Store `python3` stub does not count), git and gitleaks, that `~/.claude/settings.json` parses and its `hooks` block has the expected shape (a UTF-8 BOM is a WARN), that every script a hook or the status line runs exists, that each installed hook passes `bash -n` (and each `.py` hook compiles, in memory), and that no installer placeholder (`{USER_NAME}`, `{PROJECTS_ROOT}`, `{CLAUDE_CONFIG_PATH}`, `{MEMORY_MD_PATH}`) is left. It prints one `[OK]`, `[INFO]`, `[WARN]` or `[FAIL]` line per check, writes nothing, and exits 1 when a check fails; a missing gitleaks is a WARN, and a machine where setup never ran reports "not installed" and exits 0 when the prerequisite checks pass. It cannot be combined with `--preset` or `--dry-run`. `TROUBLESHOOTING.md` now opens with it.
 - `install-portability`, an advisory CI job that runs `tests/install-matrix.sh`, `hooks/test-hooks.sh`, `tests/count-check.sh`, `scripts/build-plugin.sh --check`, `tests/plugin-hooks.sh` and `tests/token-budget.sh` on macos-latest and on windows-latest under Git Bash. The required jobs still run on Linux only; the job is in the `ADVISORY` list of `tests/required-checks.sh`.
@@ -38,6 +40,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - `tests/install-matrix.sh` covers `--doctor` (fresh HOME, a healthy install per preset, invalid `settings.json`, hooks of the wrong shape, a wired script missing, a hook failing `bash -n`, a `.py` hook that does not compile, a `.py` hook that only draws a SyntaxWarning (not a FAIL), a placeholder left, only the Python stub on PATH, gitleaks missing, `--doctor` combined with `--preset` or `--dry-run`) and the `--dry-run` diff (no settings.json, an upgrade over a user's own hook, identical settings, invalid settings, settings of a shape the merge cannot read, a hook whose command is not a string), each with the sandbox HOME (files and directories) checksummed before and after. On a CI runner, the upgrade-preview case fails instead of skipping when no Python 3 is found. Its before/after comparison uses POSIX `cksum`. The old `md5sum | xargs -r` pipeline relied on two GNU tools, and where either is missing it hashed nothing, so the check passed without comparing anything.
 - Section 11 of `hooks/test-hooks.sh` (context-budget) is now inside the section filter, so `--section 11` works and other partial runs no longer run it. The highest section number lives in one variable, `LAST_SECTION`, and every run exits 2 when a `# N.` section header, its `if section_selected N` wrapper and `LAST_SECTION` disagree. Six cases in section 1 cover the filter itself.
 - The README, `docs/ROADMAP.md` and the three translated READMEs no longer quote a fixed count of `hooks/test-hooks.sh` tests (it read 161 while the harness reports over 1,000 passing checks and grows with every case). They say "over 1,000 automated checks".
+- The README cards (`assets/card-overview.png`, `card-architecture.png`, `card-social-preview.png`) and `assets/walkthrough.gif` are re-rendered from their HTML sources, so they show 21 skills, 19 hooks and a 61-file full preset. The walkthrough slides use a colon or a comma where they had a dash.
 
 ## [1.3.2] - 2026-11-14
 
@@ -226,7 +229,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.2...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.2.0...v1.3.0
