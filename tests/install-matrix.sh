@@ -394,8 +394,8 @@ rm -rf "$H" "$ERR" "$OUT"
 # 7b2) A guard wired in settings.json while the blueprint-guards plugin is enabled runs twice
 #      (plugin hooks run alongside settings hooks): the doctor WARNs and names the hook, exit 0,
 #      read-only. Controls: the plugin disabled (false) and the plugin alone, with no guard in
-#      settings.json, give no such WARN.
-# plugin_case <label> <enabledPlugins value> <keep hooks: yes|no> <expected: warn|nowarn>
+#      settings.json, give no such WARN; the plugin alone gives the INFO line instead.
+# plugin_case <label> <enabledPlugins value> <keep hooks: yes|no> <expected: warn|nowarn|info>
 plugin_case() {
   local label="$1" value="$2" keep="$3" want="$4"
   H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
@@ -423,12 +423,15 @@ PYPLUGIN
   else
     assert_no_out "doctor ($label)" "$OUT" '\[WARN\].*blueprint-guards' || ok=1
   fi
+  if [ "$want" = info ]; then
+    assert_out "doctor ($label)" "$OUT" '\[INFO\].*blueprint-guards plugin enabled; settings\.json wires none of its guards' || ok=1
+  fi
   record "doctor: $label" "$ok"
   rm -rf "$H" "$ERR" "$OUT"
 }
 plugin_case "guard in settings.json and the plugin enabled WARNs (double install)" true yes warn
 plugin_case "guard in settings.json and the plugin disabled: no plugin WARN" false yes nowarn
-plugin_case "plugin enabled, no guard in settings.json: no plugin WARN" true no nowarn
+plugin_case "plugin enabled, no guard in settings.json: INFO, no plugin WARN" true no info
 
 # 7c) gitleaks missing is a WARN, not a FAIL: a full install (which installs
 #     pre-commit-secret-scan.sh) checked with every PATH entry holding gitleaks removed.

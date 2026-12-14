@@ -24,10 +24,10 @@
 #                 status check.
 # install-portability
 #                 advisory: runs install-matrix, hook-tests, count-check, the two
-#                 plugin checks and token-budget on macos-latest (the system bash 3.2 and BSD tools) and
-#                 windows-latest (Git Bash, where python3 can be the Windows Store
-#                 stub). The required jobs run on Linux only. Not a required
-#                 status check.
+#                 plugin checks and token-budget on macos-latest (the system bash
+#                 3.2 and BSD tools) and windows-latest (Git Bash, where python3
+#                 can be the Windows Store stub). The required jobs run on Linux
+#                 only. Not a required status check.
 name: Install Test
 
 on:

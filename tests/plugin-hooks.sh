@@ -185,6 +185,43 @@ for pair in $PAIRS; do
   esac
 done
 
+# The manifests: the names that setup.sh --doctor keys on (blueprint-guards@claude-code-blueprint),
+# and the blocked_domains option, whose variable (Claude Code exports CLAUDE_PLUGIN_OPTION_<KEY>, key
+# uppercased) must be the one the plugin's block-git-push.sh reads. Renaming either side fails here.
+"$PYTHON" - "$(pypath "$ROOT/.claude-plugin/marketplace.json")" "$(pypath "$PLUGIN_ROOT/.claude-plugin/plugin.json")" \
+  "$(pypath "$PLUGIN_ROOT/hooks/block-git-push.sh")" > "$T/manifest" 2>&1 << 'PYMANIFEST'
+import json, sys
+mk_path, pl_path, hook_path = sys.argv[1:4]
+with open(mk_path, encoding="utf-8") as f:
+    mk = json.load(f)
+with open(pl_path, encoding="utf-8") as f:
+    pl = json.load(f)
+with open(hook_path, encoding="utf-8") as f:
+    hook = f.read()
+def check(ok, label):
+    print(("PASS " if ok else "FAIL ") + label)
+check(mk.get("name") == "claude-code-blueprint", "marketplace.json is named claude-code-blueprint")
+entries = [p for p in mk.get("plugins", []) if isinstance(p, dict)]
+check(len(entries) == 1 and entries[0].get("name") == "blueprint-guards"
+      and entries[0].get("source") == "./plugins/blueprint-guards",
+      "marketplace.json lists only blueprint-guards, sourced from ./plugins/blueprint-guards")
+check(pl.get("name") == "blueprint-guards", "plugin.json is named blueprint-guards")
+opt = (pl.get("userConfig") or {}).get("blocked_domains")
+check(isinstance(opt, dict) and opt.get("type") == "string", "plugin.json declares the string option blocked_domains")
+check("CLAUDE_PLUGIN_OPTION_" + "blocked_domains".upper() in hook,
+      "the plugin's block-git-push.sh reads CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS")
+PYMANIFEST
+_rc=$?
+while IFS= read -r line; do
+  line=${line%$'\r'}
+  case "$line" in
+    "PASS "*) pass "${line#PASS }" ;;
+    "FAIL "*) fail "${line#FAIL }" ;;
+    *) [ -n "$line" ] && fail "manifest check: $line" ;;
+  esac
+done < "$T/manifest"
+[ $_rc -eq 0 ] || fail "manifest check exited $_rc"
+
 echo ""
 echo "plugin-hooks: $PASS passed, $FAIL failed"
 [ $FAIL -eq 0 ]

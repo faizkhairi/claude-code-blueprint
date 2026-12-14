@@ -107,7 +107,7 @@ if [ "$MODE" = build ]; then
     for g in $GUARDS; do [ "$(basename "$f")" = "$g.sh" ] && is_guard=1; done
     [ $is_guard = 1 ] || rm -rf "$f"
   done
-  for g in $GUARDS; do cp "$OUT/$g.sh" "$PLUGIN_DIR/hooks/$g.sh"; chmod +x "$PLUGIN_DIR/hooks/$g.sh"; done
+  for g in $GUARDS; do cp "$OUT/$g.sh" "$PLUGIN_DIR/hooks/$g.sh"; done
   cp "$OUT/hooks.json" "$PLUGIN_DIR/hooks/hooks.json"
   echo "build-plugin: wrote plugins/blueprint-guards/hooks/ (4 hooks + hooks.json)"
   exit 0
