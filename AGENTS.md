@@ -39,7 +39,7 @@ The user typically does one of three things:
 | `docs/` | Deep reference docs (architecture, benchmarks, settings, etc.) |
 | `i18n/` | Translated READMEs (ja, ko, zh) |
 | `.claude-plugin/` | `marketplace.json`: this repo as a plugin marketplace that lists one plugin, `blueprint-guards` |
-| `plugins/` | `blueprint-guards/`: the optional guards-only plugin (four guard hooks and a generated `hooks.json`). Generated; do not edit by hand |
+| `plugins/` | `blueprint-guards/`: the optional guards-only plugin (four guard hooks and a generated `hooks.json`). Generated; do not edit by hand, except `.claude-plugin/icon.png`, rendered by hand from `assets/icon-blueprint-guards.html` |
 | `scripts/` | `build-plugin.sh`: regenerates `plugins/blueprint-guards/` from `hooks/` and `examples/settings-template.json`; `--check` fails on drift (runs in CI) |
 
 ## How to help the user
