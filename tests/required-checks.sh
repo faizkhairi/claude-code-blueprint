@@ -55,6 +55,7 @@ API="https://api.github.com/repos/${REPO}/rules/branches/${BRANCH}"
 # Jobs that are expected not to be required. See ADVISORY JOBS above.
 ADVISORY="required-checks
 shellcheck
+plugin-validate
 install-portability"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

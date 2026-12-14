@@ -74,6 +74,7 @@ These are the questions we hear most from the community. If yours isn't here, [o
 
 - MCP plugins (Playwright, Context7, Docker) work well alongside the blueprint because they provide capabilities, not behavioral constraints.
 - Plugins that modify CLAUDE.md or inject prompts can interfere. Audit any plugin that touches hooks, session start, or behavioral rules.
+- The blueprint's own guard hooks are also available as an optional plugin, `blueprint-guards`. Install the guards one way, either with `setup.sh` or with the plugin, not both, or each guard runs twice (`bash setup.sh --doctor` warns about it). See [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
 - See the [Plugin Compatibility](README.md) section in the README for specific guidance.
 
 ---

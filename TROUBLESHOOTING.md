@@ -23,6 +23,7 @@ It prints one line per check and exits 1 if any line says `[FAIL]`:
 | `[FAIL] settings.json: ... not a list` (or `not an object`) | The `hooks` block does not have the shape Claude Code expects (an event maps to a list of matcher blocks, each with a list of hooks). | Compare it with `examples/settings-template.json`, or restore a copy from `~/.claude/backup/` |
 | `[WARN] settings.json starts with a UTF-8 byte order mark` | Some editors on Windows save one. `setup.sh` reads it; other JSON readers may not. | Save the file as UTF-8 without a BOM |
 | `[WARN] gitleaks not found` | `pre-commit-secret-scan.sh` is installed but lets every commit through without it. | Install gitleaks, or ignore if you do not want the scan |
+| `[WARN] The enabled blueprint-guards plugin ships ..., which settings.json also wires` | The guards are installed twice: once by `setup.sh` in `~/.claude/settings.json`, once by the plugin. Claude Code does not deduplicate a plugin's hook against yours, so each guard runs twice. | Pick one path: remove those hooks from `settings.json`, or disable the plugin with `/plugin disable blueprint-guards@claude-code-blueprint` |
 
 On a machine where `setup.sh` never ran, it reports "not installed" and exits 0, unless a prerequisite check (such as Python 3) fails. To see what a run would change before you make it, use `./setup.sh --preset=<preset> --dry-run`: it prints the settings.json change as a unified diff and writes nothing.
 
@@ -113,6 +114,12 @@ Each branch maps to a section below. Ctrl+F the section name if a link does not 
 **Causes and fixes:**
 
 1. **Matcher is too broad.** `"matcher": "Bash"` fires on *every* shell command. If your hook logic doesn't filter properly, it blocks everything. Add specific command filtering inside the script (e.g., check for `git push` before blocking).
+
+### "A guard fires twice" / "I see the same block message twice"
+
+**Symptoms:** One `git push` or one config edit shows the same guard message twice, or a guard seems slow.
+
+**Cause and fix:** the guard is installed two ways. `setup.sh` wired it into `~/.claude/settings.json`, and the optional `blueprint-guards` plugin is also enabled. Plugin hooks merge with your own and are not deduplicated against them, so both copies run. `./setup.sh --doctor` names the guards it finds in both places. Keep one: remove those hook entries from `settings.json`, or disable the plugin (`/plugin disable blueprint-guards@claude-code-blueprint`).
 
 ---
 

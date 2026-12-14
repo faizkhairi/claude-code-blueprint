@@ -1041,6 +1041,11 @@ else
   push "git push --set-upstream gh targets gh, not origin" allow "$RP" 'git push --set-upstream gh main'
   push "a push to an allowed remote passes while origin is blocked" allow "$RP" 'git push gh main'
   push "control: a default push in a repo whose origin is allowed passes" allow "$RQ" 'git push'
+  # The plugin's blocked_domains option arrives as CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS and replaces the list.
+  expect "block-git-push: the plugin option blocks a domain it names" block     "$(verdict $BGP "$RQ" 'git push' Bash CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS=github.com)"
+  expect "block-git-push: the plugin option replaces the default list" allow     "$(verdict $BGP "$RP" 'git push origin main' Bash CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS=github.com)"
+  expect "block-git-push: an empty plugin option keeps the default list" block     "$(verdict $BGP "$RP" 'git push origin main' Bash CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS=)"
+  expect "block-git-push: a plugin option of only spaces keeps the default list" block "$(verdict $BGP "$RP" 'git push origin main' Bash 'CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS=   ')"
   push "control: a default push follows origin to the blocked host" block "$RP" 'git push'
   push "control: a detached HEAD with no upstream falls back to origin" block "$RD" 'git push'
   push "git -C <repo> push is judged in that repo, not the hook's directory" block "$RQ" "git -C $RP push"

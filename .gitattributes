@@ -1,2 +1,6 @@
 # Enforce LF line endings for shell scripts (prevents CRLF issues on Windows)
 *.sh text eol=lf
+
+# JSON too: scripts/build-plugin.sh --check compares the generated plugin hooks.json
+# byte for byte, so a CRLF checkout (core.autocrlf=true on Windows) must not change it.
+*.json text eol=lf
