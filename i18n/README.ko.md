@@ -299,7 +299,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 차단합니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push의 차단 도메인 목록에는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 들어 있습니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
 **권장사항:** 이 블루프린트를 도입하면 설치된 플러그인을 감사하고 다음을 하는 플러그인을 비활성화하세요:
 1. CLAUDE.md나 settings.json hooks를 무시합니다
