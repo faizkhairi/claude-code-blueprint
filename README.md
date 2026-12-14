@@ -297,7 +297,7 @@ This blueprint is designed as a **standalone configuration**; no plugins require
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-The plugin carries hooks only: no CLAUDE.md, agents, skills or rules. Pick one path for the guards: if `setup.sh` already wired them into `~/.claude/settings.json`, enabling the plugin too runs each guard twice, and `bash setup.sh --doctor` warns about it. block-git-push blocks only the placeholder domain `internal.example.com` until you set your own with `/plugin configure blueprint-guards@claude-code-blueprint`. Details: [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
+The plugin carries hooks only: no CLAUDE.md, agents, skills or rules. Pick one path for the guards: if `setup.sh` already wired them into `~/.claude/settings.json`, enabling the plugin too runs each guard twice, and `bash setup.sh --doctor` warns about it. block-git-push's list of blocked domains holds only the placeholder `internal.example.com` until you set your own with `/plugin configure blueprint-guards@claude-code-blueprint`. Details: [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
 
 **Recommendation:** If you adopt this blueprint, audit your installed plugins and disable any that:
 1. Override CLAUDE.md or settings.json hooks
