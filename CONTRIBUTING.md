@@ -29,7 +29,7 @@ New `.md` files for `agents/` that define a specialized subagent role. Should in
 New skill directories under `skills/` with a `SKILL.md` entry point. Skills should trigger from natural language through a precise `description` (they are also runnable as `/name`), and should solve a problem that recurs across projects. Adding one changes a published total, so run `bash tests/count-check.sh` before submitting, and add the directory to `SKILL_DIRS` in `setup.sh` so the installer actually ships it.
 
 ### Component Counts
-Totals like "12 agents" appear in the README, its translations, `AGENTS.md`, the docs, the HTML card sources, and the `setup.sh` menu. Adding a component makes every one of those copies stale at once.
+Totals like "12 agents" appear in the README, its translations, `AGENTS.md`, `PRESS.md`, the docs, the HTML card sources, and the `setup.sh` menu. Adding a component makes every one of those copies stale at once.
 
 Before submitting, run:
 
@@ -54,7 +54,11 @@ Translations live in `i18n/README.<lang>.md` (for example `README.it.md` or `REA
 1. Translate the current English `README.md`. Keep the `##` section headers in English so anchor links work in every language. Keep hook event names, script names, skill names and agent names verbatim, in the same table rows and order. Keep every number, and prefix relative links with `../`.
 2. Add the file to `I18N_LATIN` in `tests/i18n-files.sh` for any language written with ASCII parentheses and commas (Latin or Cyrillic script). These translations write four-digit token figures with no separator (`~3300`, not `~3,300`), because a comma is the decimal mark in most of those languages. A CJK language goes in `I18N_CJK` and also needs its own bindings in both scripts; `tests/count-check.sh` says so if they are missing. Both guard scripts read this list, and `tests/count-check.sh` fails if any file under `i18n/` is missing from it.
 3. Add a link to the new file on the language line near the top of every README, the English one included. Each README's line must link every README, itself included, with the same labels in the same order as the English line: copy it, then use `../README.md` for English and drop the `i18n/` prefix.
-4. Run `bash tests/count-check.sh` and `bash tests/token-budget.sh`. A `MISSING_ANCHOR` for your file means a counted phrase was worded differently from the patterns the scripts know; either rephrase it to match a sibling translation or add a binding for it. A line like `says 3,300, expected 3300` means a figure is written in the wrong format for its group.
+4. In `PRESS.md`, add a row for the new language to the "Tagline in each language" table: the same label and link as on `README.md`'s language line (with the `i18n/` prefix), then the bold line 5 of your file without the `**`. Also raise the README languages count in the fact sheet and in the about-150-words description. Whenever a README's line 5 changes, update its row too.
+5. Run `bash tests/count-check.sh` and `bash tests/token-budget.sh`. A `MISSING_ANCHOR` for your file means a counted phrase was worded differently from the patterns the scripts know; either rephrase it to match a sibling translation or add a binding for it. A line like `says 3,300, expected 3300` means a figure is written in the wrong format for its group.
+
+### Releases (maintainers)
+A release commit adds the `## [x.y.z] - YYYY-MM-DD` heading to `CHANGELOG.md` and, in the same commit, updates the "Latest release" row in `PRESS.md` and `version` and `date-released` in `CITATION.cff` to match. `tests/count-check.sh` fails until all three agree.
 
 ### Token Budget
 `CLAUDE.md` loads into every session, so its size is a published cost: the README, its translations, `GETTING-STARTED.md`, `FAQ.md`, `docs/BENCHMARKS.md` and `docs/CASE-STUDIES.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:

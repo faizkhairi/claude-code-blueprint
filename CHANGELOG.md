@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ### Added
 - README translations in seven more languages: French, German, Russian, Spanish, Brazilian Portuguese, Traditional Chinese and Indonesian (`i18n/README.{fr,de,ru,es,pt-BR,zh-TW,id}.md`). Every README's language line links all eleven. The list of translations lives in one file, `tests/i18n-files.sh`, read by `tests/count-check.sh` and `tests/token-budget.sh`; each new file has its own bindings for the published counts and token figures.
 - Two guards in `tests/count-check.sh`: the files in `i18n/` must match that list, and the language line in every README must link every README, itself included, with the English line's labels and order. A CJK entry with no bindings of its own fails, and so does a misnamed file under `i18n/`. `CONTRIBUTING.md` has a new "Adding a translation" section.
+- `PRESS.md`, a media kit for writers and directories: descriptions at three lengths, the tagline in every README language, a fact sheet, reusable images, what the blueprint is and is not, and third-party coverage. Every README links it from a new Press section.
+- `CITATION.cff`, so GitHub shows "Cite this repository". `tests/count-check.sh` binds the PRESS.md counts and taglines, requires the `CITATION.cff` abstract to equal the PRESS.md one-line description, and checks that PRESS.md and `CITATION.cff` name the newest released version and date in this changelog, so a release has to update both.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
 
 ### Fixed

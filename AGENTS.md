@@ -29,6 +29,8 @@ The user typically does one of three things:
 | `SETUP.md` | Install paths (curl, setup.sh, manual) |
 | `FAQ.md` | Common questions |
 | `TROUBLESHOOTING.md` | Common errors and fixes |
+| `PRESS.md` | Media kit for writers and directories: descriptions, taglines, fact sheet, images, coverage list |
+| `CITATION.cff` | Citation metadata; GitHub shows "Cite this repository" from it |
 | `setup.sh` | Interactive installer |
 | `agents/` | 12 reusable agent templates the user can drop into `~/.claude/agents/` |
 | `skills/` | 21 reusable skill templates for `~/.claude/skills/` |

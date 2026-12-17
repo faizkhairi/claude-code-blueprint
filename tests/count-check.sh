@@ -727,6 +727,79 @@ for f in "${ALL_READMES[@]}"; do
   fi
 done
 
+# ============================================================================
+# PRESS.md and CITATION.cff, the media kit
+#
+# Writers and directories copy PRESS.md as it stands, so a stale number there
+# spreads. Its fact-sheet counts are bound like any other doc. Each tagline row
+# must equal the bold line 5 of the README it links, word for word, and the
+# CITATION.cff abstract must equal PRESS.md's one-line description. The latest
+# release named in PRESS.md and CITATION.cff must be the newest released heading
+# in CHANGELOG.md (## [Unreleased] has no version and is skipped), so a release
+# that forgets to update them fails here.
+# ============================================================================
+echo ""
+echo "--- PRESS.md and CITATION.cff ---"
+
+N_LANGS=${#ALL_READMES[@]}
+bind PRESS.md '^\| Agents \| ([0-9]+) \|$'           "$N_AGENTS" "PRESS agents row"
+bind PRESS.md '^\| Skills \| ([0-9]+) \|$'           "$N_SKILLS" "PRESS skills row"
+bind PRESS.md '^\| Hooks \| ([0-9]+) \|$'            "$N_HOOKS"  "PRESS hooks row"
+bind PRESS.md '^\| Rules \| ([0-9]+) \|$'            "$N_RULES"  "PRESS rules row"
+bind PRESS.md '^\| README languages \| ([0-9]+) \|$' "$N_LANGS"  "PRESS languages row"
+bind PRESS.md 'The README is available in ([0-9]+) languages' "$N_LANGS" "PRESS 150-word languages"
+
+for f in "${ALL_READMES[@]}"; do
+  [ -f "$f" ] || { fail "PRESS tagline: $f does not exist"; continue; }
+  want=$(sed -n '5p' "$f")
+  case "$want" in
+    '**'*'**') want=${want#\*\*}; want=${want%\*\*} ;;
+    *) fail "PRESS tagline: $f line 5 is not the bold tagline"; continue ;;
+  esac
+  row=$(grep -F "]($f) | " PRESS.md | grep -E '^\| \[')
+  n_row=$(printf '%s' "$row" | grep -c .)
+  if [ "$n_row" -ne 1 ]; then
+    fail "PRESS tagline: expected 1 row linking ($f), found $n_row"
+    continue
+  fi
+  # A tagline cannot contain "|": the table would need it escaped as "\|" while
+  # README line 5 has it bare, so the two could never compare equal.
+  got=${row#*"]($f) | "}
+  got=${got%"${got##*[![:space:]]}"}
+  got=${got% |}
+  got=${got%"${got##*[![:space:]]}"}
+  if [ "$got" = "$want" ]; then
+    pass "PRESS tagline for $f matches its line 5"
+  else
+    fail "PRESS tagline for $f differs from its line 5 (copy the bold line without the **)"
+  fi
+done
+
+# CITATION.cff's abstract is PRESS.md's one-line description; they change together.
+ONE_LINE=$(sed -n '/^\*\*One line\*\*$/,/^\*\*About 50 words\*\*$/p' PRESS.md | sed -e '1d' -e '$d' | grep -v '^$')
+ABSTRACT=$(sed -n 's/^abstract: "\(.*\)"$/\1/p' CITATION.cff)
+if [ -n "$ONE_LINE" ] && [ "$ONE_LINE" = "$ABSTRACT" ]; then
+  pass "CITATION.cff abstract equals PRESS.md's one-line description"
+else
+  fail "CITATION.cff abstract differs from PRESS.md's one-line description (or either is missing): keep them identical"
+fi
+
+# The newest release is the first "## " heading other than [Unreleased]. It must
+# have the exact "## [x.y.z] - YYYY-MM-DD" shape: a heading in any other shape
+# fails here, rather than being skipped in favour of an older release.
+LATEST=$(grep -E '^## ' CHANGELOG.md | grep -vi '^## \[unreleased\]' | head -n 1)
+LATEST_RE='^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - ([0-9]{4}-[0-9]{2}-[0-9]{2})$'
+if [[ $LATEST =~ $LATEST_RE ]]; then
+  LATEST_VER=${BASH_REMATCH[1]}
+  LATEST_DATE=${BASH_REMATCH[2]}
+  bind PRESS.md     '^\| Latest release \| ([0-9.]+), [0-9-]+ \|$' "$LATEST_VER"  "PRESS latest version"
+  bind PRESS.md     '^\| Latest release \| [0-9.]+, ([0-9-]+) \|$' "$LATEST_DATE" "PRESS latest date"
+  bind CITATION.cff '^version: ([0-9.]+)$'                         "$LATEST_VER"  "CITATION version"
+  bind CITATION.cff '^date-released: ([0-9-]+)$'                   "$LATEST_DATE" "CITATION date-released"
+else
+  fail "CHANGELOG.md newest release heading '${LATEST:-none}' is not in the form '## [x.y.z] - YYYY-MM-DD' (ASCII hyphen, no v prefix)"
+fi
+
 echo ""
 echo "=== Results ==="
 echo "PASS: $PASS"

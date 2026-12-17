@@ -318,6 +318,10 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 **它们的区别：** 本蓝图涵盖*完整的 Claude Code 配置*（agents、skills、hooks、规则、设置），并在 `memory/` 中附带内置可选内存。Project-AI-MemoryCore 深入内存层，它们是互补的，不是竞争的。
 
+## Press
+
+想撰文介绍本蓝图？[PRESS.md](../PRESS.md) 提供可直接复用的介绍文字、基本信息和图片。
+
 ## License
 
 MIT

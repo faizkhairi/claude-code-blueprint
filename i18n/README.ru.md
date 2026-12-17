@@ -316,6 +316,10 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 **Чем они отличаются:** этот blueprint охватывает *всю конфигурацию Claude Code* (agents, skills, hooks, rules, settings) и поставляется со встроенной подключаемой памятью в `memory/`. Project-AI-MemoryCore глубоко работает именно со слоем памяти; они дополняют друг друга, а не конкурируют.
 
+## Press
+
+Пишете о Claude Code Blueprint? В [PRESS.md](../PRESS.md) собраны описания, факты и изображения, которые можно свободно использовать.
+
 ## License
 
 MIT

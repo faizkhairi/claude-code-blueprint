@@ -316,6 +316,10 @@ Das Memory-System-Muster in diesem Blueprint wurde von [Project-AI-MemoryCore](h
 
 **Wie sie sich unterscheiden:** Dieses Blueprint deckt die *vollständige Claude-Code-Konfiguration* ab (Agents, Skills, Hooks, Rules, Settings) und liefert ein eingebautes, optionales Memory in `memory/` mit. Project-AI-MemoryCore geht gezielt in die Tiefe der Memory-Schicht; die beiden ergänzen sich, sie konkurrieren nicht.
 
+## Press
+
+Du schreibst über das Blueprint? In [PRESS.md](../PRESS.md) findest du Beschreibungen, Fakten und Bilder, die du frei weiterverwenden kannst.
+
 ## License
 
 MIT

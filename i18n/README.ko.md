@@ -318,6 +318,10 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 **어떻게 다른가요:** 이 블루프린트는 *전체 Claude Code 설정*(agents, skills, hooks, rules, settings)을 다루며, `memory/`에 내장 opt-in 메모리를 함께 제공합니다. Project-AI-MemoryCore는 메모리 계층에 깊이 들어가며, 경쟁하지 않고 보완합니다.
 
+## Press
+
+블루프린트에 대해 글을 쓰시나요? 그대로 가져다 쓸 수 있는 소개 문구, 기본 정보, 이미지를 [PRESS.md](../PRESS.md)에 모아 두었습니다.
+
 ## License
 
 MIT
