@@ -319,8 +319,8 @@ share() { echo "$(pct "$1" "$SESSION_HI")-$(pct "$1" "$SESSION_LO")"; }
 
 T="$(commas "$CM_TOKENS_100")"
 SHARE="$(share "$CM_TOKENS_100")"
-# The Latin-script translations write four-digit figures with no separator,
-# because a comma is the decimal mark in their languages ("3,300" reads as 3.3).
+# The non-CJK translations (I18N_LATIN, Latin or Cyrillic script) write four-digit
+# figures with no separator: a comma is the decimal mark there ("3,300" reads as 3.3).
 # Their exact bindings expect that form, so a grouped figure there fails too.
 T_LATIN="${T//,/}"
 t_for() {
@@ -368,10 +368,11 @@ exact README.md         'CLAUDE\.md adds ~([0-9,]+) tokens per session' "$T" "RE
 exact i18n/README.ja.md 'セッションあたり約 ([0-9,]+) トークン'            "$T" "ja hooks-are-free"
 exact i18n/README.ko.md '세션당 약 ([0-9,]+) 토큰'                        "$T" "ko hooks-are-free"
 exact i18n/README.zh.md '每个会话增加约 ([0-9,]+) 个 token'                "$T" "zh hooks-are-free"
-# zh-TW and the non-CJK translations are bound by structure, not wording: the
-# economics figure is the "~N" right after "CLAUDE.md (" (zh-TW: full-width
-# parenthesis), and the hooks-are-free figure sits on Philosophy item 4, the only
-# "4. **" line that also states an "N-M%" share.
+# The non-CJK translations are bound by structure, not wording: the economics
+# figure is the "~N" right after "CLAUDE.md (", and the hooks-are-free figure sits
+# on Philosophy item 4, the only "4. **" line that also states an "N-M%" share.
+# zh-TW's economics figure is structural too (full-width parenthesis); its
+# hooks-are-free figure is bound on its own wording, like ja/ko/zh.
 exact i18n/README.zh-TW.md 'CLAUDE\.md（~([0-9,]+) token'              "$T" "zh-TW economics"
 exact i18n/README.zh-TW.md '^4\. \*\*.*增加約 ([0-9,]+) 個 token'    "$T" "zh-TW hooks-are-free"
 for f in "${I18N_LATIN[@]}"; do

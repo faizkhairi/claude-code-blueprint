@@ -509,7 +509,7 @@ preset_card Full     "$N_FULL"
 # i18n table parity.
 #
 # The banner and prose counts above cannot see a TABLE that fell behind: after v1.3
-# the three translations of the time still listed 10 hooks and 9 skill categories while the
+# the translations that existed then still listed 10 hooks and 9 skill categories while the
 # English README listed 16 and 10, and every count bind stayed green because the
 # totals in the banner were right. So compare the table CONTENT, not just the totals.
 #
@@ -663,23 +663,39 @@ fs_parity "setup.sh SKILL_DIRS" "$(setup_skill_dirs)"
 # added under i18n/ but not to that list would ship with no count, token or table
 # check at all, so the list must equal the files on disk. And a reader can only find
 # a translation through the language switcher, the "[English](...) | ..." line near
-# the top of every README: each README's switcher must link every README, resolved
-# relative to that file, exactly once.
+# the top of every README: each README's switcher must link every README, itself
+# included, resolved relative to that file, exactly once, with the same labels in the
+# same order as README.md's line. Any file under i18n/ counts, so a misnamed
+# translation (README-it.md, it/README.md) is reported rather than skipped.
 # ============================================================================
 echo ""
 echo "--- i18n file inventory and language switcher ---"
 
-FS_I18N=$(find i18n -maxdepth 1 -type f -name 'README.*.md' | LC_ALL=C sort)
+FS_I18N=$(find i18n -type f | LC_ALL=C sort)
 LISTED_I18N=$(printf '%s\n' "${I18N_FILES[@]}" | LC_ALL=C sort)
 if [ "$FS_I18N" = "$LISTED_I18N" ]; then
-  pass "tests/i18n-files.sh lists every i18n/README.*.md ($(printf '%s\n' "$FS_I18N" | grep -c .) files)"
+  pass "tests/i18n-files.sh lists every file under i18n/ ($(printf '%s\n' "$FS_I18N" | grep -c .) files)"
 else
   missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$FS_I18N") <(printf '%s\n' "$LISTED_I18N") | tr '\n' ' ')
   extra=$(LC_ALL=C comm -13 <(printf '%s\n' "$FS_I18N") <(printf '%s\n' "$LISTED_I18N") | tr '\n' ' ')
   fail "tests/i18n-files.sh vs i18n/: not listed [${missing% }] listed but absent [${extra% }]"
 fi
 
+# The CJK translations are bound per file above (their wording, counters and
+# full-width punctuation differ), so a new I18N_CJK entry needs its own bindings.
+BOUND_CJK=" i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md i18n/README.zh-TW.md "
+unbound=""
+for f in "${I18N_CJK[@]}"; do
+  case "$BOUND_CJK" in *" $f "*) ;; *) unbound="$unbound $f" ;; esac
+done
+if [ -z "$unbound" ]; then
+  pass "every I18N_CJK file has per-file bindings"
+else
+  fail "I18N_CJK has no per-file bindings for [${unbound# }]: add them in tests/count-check.sh and tests/token-budget.sh, then add the file to BOUND_CJK"
+fi
+
 WANT_READMES=$(printf '%s\n' "${ALL_READMES[@]}" | LC_ALL=C sort)
+EN_SW=$(grep -E '^\[English\]\(' README.md)
 for f in "${ALL_READMES[@]}"; do
   [ -f "$f" ] || { fail "$f switcher: file does not exist"; continue; }
   sw=$(grep -E '^\[English\]\(' "$f")
@@ -700,6 +716,14 @@ for f in "${ALL_READMES[@]}"; do
     extra=$(LC_ALL=C comm -13 <(printf '%s\n' "$WANT_READMES") <(printf '%s\n' "$got" | LC_ALL=C sort -u) | tr '\n' ' ')
     dups=$(printf '%s\n' "$got" | uniq -d | tr '\n' ' ')
     fail "$f switcher: missing [${missing% }] unknown [${extra% }] twice [${dups% }]"
+  fi
+  if [ "$dir" != "." ]; then
+    norm=$(printf '%s\n' "$sw" | sed -e 's#](README\.#](i18n/README.#g' -e 's#](\.\./README\.md)#](README.md)#')
+    if [ "$norm" = "$EN_SW" ]; then
+      pass "$f switcher has README.md's labels and order"
+    else
+      fail "$f switcher: labels or order differ from README.md's line (copy it, with ../ for English and no i18n/ prefix)"
+    fi
   fi
 done
 

@@ -8,8 +8,12 @@
 # translation" in CONTRIBUTING.md.
 #
 # CJK translations write the cost-table names with full-width parentheses and the
-# 、 separator; the others keep ASCII parentheses and commas (token-budget.sh reads
-# the two groups with different anchors).
+# 、 separator. I18N_LATIN holds every other translation, Latin or Cyrillic script:
+# ASCII parentheses and commas, and four-digit token figures with no separator
+# ("3300"), because a comma is the decimal mark in those languages. The two groups
+# are read with different anchors. An I18N_LATIN entry gets the structural bindings
+# with no further edit; CJK bindings are written per file, so count-check.sh fails
+# on a CJK entry that has none.
 
 # shellcheck disable=SC2034 # consumed by the scripts that source this file
 I18N_CJK=(i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md i18n/README.zh-TW.md)
