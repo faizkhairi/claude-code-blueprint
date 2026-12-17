@@ -29,7 +29,7 @@ New `.md` files for `agents/` that define a specialized subagent role. Should in
 New skill directories under `skills/` with a `SKILL.md` entry point. Skills should trigger from natural language through a precise `description` (they are also runnable as `/name`), and should solve a problem that recurs across projects. Adding one changes a published total, so run `bash tests/count-check.sh` before submitting, and add the directory to `SKILL_DIRS` in `setup.sh` so the installer actually ships it.
 
 ### Component Counts
-Totals like "12 agents" appear in the README, three translations, `AGENTS.md`, the docs, the HTML card sources, and the `setup.sh` menu. Adding a component makes every one of those copies stale at once.
+Totals like "12 agents" appear in the README, its translations, `AGENTS.md`, the docs, the HTML card sources, and the `setup.sh` menu. Adding a component makes every one of those copies stale at once.
 
 Before submitting, run:
 
@@ -39,17 +39,25 @@ bash tests/count-check.sh
 
 It derives each total from the filesystem and the installer's own arrays, then names every document that disagrees, with a file and line for each. A thirteenth agent produces seventeen failures across thirteen files, which is the checklist to work through. This runs in CI on every pull request (the `count-check` job) and is a required check, so a stale count blocks merge.
 
-The same script also has an "i18n table parity" section: the hooks table and the skills table in `i18n/README.ja.md`, `i18n/README.ko.md` and `i18n/README.zh.md` must list the same hook scripts and skill names, in the same order, as the English `README.md`. When you add a hook or skill row to the English tables, add the matching row to all three translations (translate the Purpose or Triggers text, keep the script and skill names verbatim) or the guard names the file and the missing entries.
+The same script also has an "i18n table parity" section: the hooks table and the skills table in every `i18n/README.<lang>.md` must list the same hook scripts and skill names, in the same order, as the English `README.md`. When you add a hook or skill row to the English tables, add the matching row to every translation (translate the Purpose or Triggers text, keep the script and skill names verbatim) or the guard names the file and the missing entries.
 
-A last section checks that every skills table (the English README, the three translations and `skills/README.md`) and the `SKILL_DIRS` list in `setup.sh` name exactly the directories under `skills/`. A new skill directory therefore needs a row in each table and an entry in `SKILL_DIRS`; the failure lists what is missing, extra or listed twice.
+A last section checks that every skills table (the English README, every translation and `skills/README.md`) and the `SKILL_DIRS` list in `setup.sh` name exactly the directories under `skills/`. A new skill directory therefore needs a row in each table and an entry in `SKILL_DIRS`; the failure lists what is missing, extra or listed twice.
 
 Two failure modes are worth knowing:
 
 - `MISSING_ANCHOR` means the guard could not find the text it expected. The document was reworded, so update the binding in `tests/count-check.sh` rather than the count.
 - `AMBIGUOUS` means the anchor matched more than one line. Usually a half-finished edit left two copies of a sentence.
 
+### Adding a translation
+Translations live in `i18n/README.<lang>.md` (for example `README.it.md` or `README.pt-BR.md`). Only the README is translated; the deep-dive docs stay in English. To add one:
+
+1. Translate the current English `README.md`. Keep the `##` section headers in English so anchor links work in every language. Keep hook event names, script names, skill names and agent names verbatim, in the same table rows and order. Keep every number, and prefix relative links with `../`.
+2. Add the file to `I18N_LATIN` in `tests/i18n-files.sh` for any language written with ASCII parentheses and commas (Latin or Cyrillic script). These translations write four-digit token figures with no separator (`~3300`, not `~3,300`), because a comma is the decimal mark in most of those languages. A CJK language goes in `I18N_CJK` and also needs its own bindings in both scripts; `tests/count-check.sh` says so if they are missing. Both guard scripts read this list, and `tests/count-check.sh` fails if any file under `i18n/` is missing from it.
+3. Add a link to the new file on the language line near the top of every README, the English one included. Each README's line must link every README, itself included, with the same labels in the same order as the English line: copy it, then use `../README.md` for English and drop the `i18n/` prefix.
+4. Run `bash tests/count-check.sh` and `bash tests/token-budget.sh`. A `MISSING_ANCHOR` for your file means a counted phrase was worded differently from the patterns the scripts know; either rephrase it to match a sibling translation or add a binding for it. A line like `says 3,300, expected 3300` means a figure is written in the wrong format for its group.
+
 ### Token Budget
-`CLAUDE.md` loads into every session, so its size is a published cost: the README, the three translations, `GETTING-STARTED.md`, `FAQ.md`, `docs/BENCHMARKS.md` and `docs/CASE-STUDIES.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:
+`CLAUDE.md` loads into every session, so its size is a published cost: the README, its translations, `GETTING-STARTED.md`, `FAQ.md`, `docs/BENCHMARKS.md` and `docs/CASE-STUDIES.md` state its token figure and the share of a session it takes. If you edit `CLAUDE.md`, a rule, or a skill, run:
 
 ```bash
 bash tests/token-budget.sh

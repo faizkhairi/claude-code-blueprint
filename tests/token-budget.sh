@@ -7,7 +7,7 @@
 #
 # docs/BENCHMARKS.md said CLAUDE.md was "9.3 KB / ~2,300 tokens" for months while
 # the shipped file grew past 14 KB. The same "~2,300" was copied into 22 places
-# (four READMEs, GETTING-STARTED, FAQ, CASE-STUDIES, BENCHMARKS), and the
+# (the READMEs, GETTING-STARTED, FAQ, CASE-STUDIES, BENCHMARKS), and the
 # percentages derived from it were copied with it. Nothing tied any of them to the
 # file, so every edit to CLAUDE.md made the docs a little more wrong. This script
 # measures the files and checks every published figure against the measurement.
@@ -60,6 +60,10 @@ fail() { echo "  FAIL: $1"; FAIL=$((FAIL + 1)); }
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
+
+# I18N_CJK, I18N_LATIN, ALL_READMES: the translated READMEs, named in one shared file.
+# shellcheck source=tests/i18n-files.sh
+. tests/i18n-files.sh
 
 # --- Limits -----------------------------------------------------------------
 #
@@ -315,6 +319,17 @@ share() { echo "$(pct "$1" "$SESSION_HI")-$(pct "$1" "$SESSION_LO")"; }
 
 T="$(commas "$CM_TOKENS_100")"
 SHARE="$(share "$CM_TOKENS_100")"
+# The non-CJK translations (I18N_LATIN, Latin or Cyrillic script) write four-digit
+# figures with no separator: a comma is the decimal mark there ("3,300" reads as 3.3).
+# Their exact bindings expect that form, so a grouped figure there fails too.
+T_LATIN="${T//,/}"
+t_for() {
+  local x
+  for x in "${I18N_LATIN[@]}"; do
+    if [ "$x" = "$1" ]; then echo "$T_LATIN"; return; fi
+  done
+  echo "$T"
+}
 
 # ============================================================================
 echo "--- CLAUDE.md size limits ---"
@@ -342,8 +357,8 @@ exact docs/BENCHMARKS.md 'The ~([0-9,]+)-token upfront cost of CLAUDE\.md'      
 exact docs/BENCHMARKS.md '^\| CLAUDE\.md \| ~([0-9,]+) \|'                          "$T" "BENCHMARKS API row"
 exact docs/BENCHMARKS.md '\*\*Typical session overhead\*\* \| \*\*~([0-9,]+)-'       "$T" "BENCHMARKS API overhead low end"
 exact docs/BENCHMARKS.md 'CLAUDE\.md only \| ~([0-9,]+) tokens/session'             "$T" "BENCHMARKS Day 1 row"
-for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
-  exact "$f" '^\| \*\*CLAUDE\.md\*\* \| ~([0-9,]+) \|' "$T" "$f cost table"
+for f in "${ALL_READMES[@]}"; do
+  exact "$f" '^\| \*\*CLAUDE\.md\*\* \| ~([0-9,]+) \|' "$(t_for "$f")" "$f cost table"
 done
 exact README.md         'CLAUDE\.md \(~([0-9,]+) tokens, roughly'       "$T" "README economics"
 exact i18n/README.ja.md 'CLAUDE\.md のみ（~([0-9,]+) トークン'            "$T" "ja economics"
@@ -353,6 +368,17 @@ exact README.md         'CLAUDE\.md adds ~([0-9,]+) tokens per session' "$T" "RE
 exact i18n/README.ja.md 'セッションあたり約 ([0-9,]+) トークン'            "$T" "ja hooks-are-free"
 exact i18n/README.ko.md '세션당 약 ([0-9,]+) 토큰'                        "$T" "ko hooks-are-free"
 exact i18n/README.zh.md '每个会话增加约 ([0-9,]+) 个 token'                "$T" "zh hooks-are-free"
+# The non-CJK translations are bound by structure, not wording: the economics
+# figure is the "~N" right after "CLAUDE.md (", and the hooks-are-free figure sits
+# on Philosophy item 4, the only "4. **" line that also states an "N-M%" share.
+# zh-TW's economics figure is structural too (full-width parenthesis); its
+# hooks-are-free figure is bound on its own wording, like ja/ko/zh.
+exact i18n/README.zh-TW.md 'CLAUDE\.md（~([0-9,]+) token'              "$T" "zh-TW economics"
+exact i18n/README.zh-TW.md '^4\. \*\*.*增加約 ([0-9,]+) 個 token'    "$T" "zh-TW hooks-are-free"
+for f in "${I18N_LATIN[@]}"; do
+  exact "$f" 'CLAUDE\.md \(~([0-9,]+) '                     "$T_LATIN" "$f economics"
+  exact "$f" '^4\. \*\*[^~]*~([0-9,]+).*[0-9]+-[0-9]+%'      "$T_LATIN" "$f hooks-are-free"
+done
 exact GETTING-STARTED.md '^\| \*\*CLAUDE\.md\*\* \| ~([0-9,]+) tokens'   "$T" "GETTING-STARTED cost table"
 exact GETTING-STARTED.md 'The blueprint adds ~([0-9,]+) tokens'           "$T" "GETTING-STARTED perspective"
 exact FAQ.md            'CLAUDE\.md adds ~([0-9,]+) tokens per session'  "$T" "FAQ cost answer"
@@ -370,6 +396,13 @@ exact i18n/README.ko.md '일반적인 세션의 약 ([0-9]+-[0-9]+)%'           
 exact i18n/README.ko.md '일반 세션의 약 ([0-9]+-[0-9]+)%'                       "$SHARE" "ko hooks-are-free share"
 exact i18n/README.zh.md '约占典型会话的 ([0-9]+-[0-9]+)%'                       "$SHARE" "zh economics share"
 exact i18n/README.zh.md '大约是典型会话的 ([0-9]+-[0-9]+)%'                     "$SHARE" "zh hooks-are-free share"
+exact i18n/README.zh-TW.md 'CLAUDE\.md（~[0-9,]+ token[^0-9]*([0-9]+-[0-9]+)%'   "$SHARE" "zh-TW economics share"
+for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
+  exact "$f" '^4\. \*\*.*[^0-9]([0-9]+-[0-9]+)%'                   "$SHARE" "$f hooks-are-free share"
+done
+for f in "${I18N_LATIN[@]}"; do
+  exact "$f" 'CLAUDE\.md \(~[0-9,]+ [^)0-9]*([0-9]+-[0-9]+)%'         "$SHARE" "$f economics share"
+done
 exact GETTING-STARTED.md 'tokens \(~([0-9]+-[0-9]+)% overhead\)'                "$SHARE" "GETTING-STARTED share"
 exact FAQ.md            'roughly ([0-9]+-[0-9]+)% overhead'                      "$SHARE" "FAQ share"
 exact docs/CASE-STUDIES.md 'tokens up by ~([0-9]+-[0-9]+)%'                      "$SHARE" "CASE-STUDIES share"
@@ -433,6 +466,11 @@ within README.md 'the full preset keeps ~([0-9,]+) tokens in context' "$(tok "$P
 within i18n/README.ja.md 'full プリセットでは ~([0-9,]+) トークンが常に'   "$(tok "$P_FULL")" "ja full preset"
 within i18n/README.ko.md 'full 프리셋은 ~([0-9,]+) 토큰을 항상'           "$(tok "$P_FULL")" "ko full preset"
 within i18n/README.zh.md 'full 预设始终在上下文中保留 ~([0-9,]+) token'   "$(tok "$P_FULL")" "zh full preset"
+# zh-TW and the non-CJK translations: the first "~N" within 80 characters after
+# "full" / "Full" (word order differs by language: "preset full", "Full-Preset").
+for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
+  within "$f" '[Ff]ull[^~|]{0,80}~([0-9,]+)'   "$(tok "$P_FULL")" "$f full preset"
+done
 # The counts the preset rows name, from the same arrays.
 n_words() { echo $#; }
 # shellcheck disable=SC2086 # the preset lists are space-separated on purpose
@@ -474,10 +512,15 @@ done
 within README.md '\(session-lifecycle\) \| ~([0-9,]+) \|' "$LIFECYCLE" "README always-on rule"
 range_within README.md '\(testing, schema, api\) \| ~([0-9,]+-[0-9,]+) \|' "$NR_LO" "$NR_HI" "README path-scoped rules"
 range_within README.md '\(review-full, test-check, deploy-check\) \| ~([0-9,]+-[0-9,]+) \|' "$NS_LO" "$NS_HI" "README skills"
-for f in i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+for f in "${I18N_CJK[@]}"; do
   within "$f" '（session-lifecycle） \| ~([0-9,]+) \|' "$LIFECYCLE" "$f always-on rule"
   range_within "$f" '（testing、schema、api） \| ~([0-9,]+-[0-9,]+) \|' "$NR_LO" "$NR_HI" "$f path-scoped rules"
   range_within "$f" '（review-full、test-check、deploy-check） \| ~([0-9,]+-[0-9,]+) \|' "$NS_LO" "$NS_HI" "$f skills"
+done
+for f in "${I18N_LATIN[@]}"; do
+  within "$f" '\(session-lifecycle\) \| ~([0-9,]+) \|' "$LIFECYCLE" "$f always-on rule"
+  range_within "$f" '\(testing, schema, api\) \| ~([0-9,]+-[0-9,]+) \|' "$NR_LO" "$NR_HI" "$f path-scoped rules"
+  range_within "$f" '\(review-full, test-check, deploy-check\) \| ~([0-9,]+-[0-9,]+) \|' "$NS_LO" "$NS_HI" "$f skills"
 done
 range_within GETTING-STARTED.md '^\| \*\*Rules\*\* \| ~([0-9,]+-[0-9,]+) ' "$R_MIN" "$R_MAX" "GETTING-STARTED rules"
 range_within GETTING-STARTED.md '^\| \*\*Skills\*\* \| ~([0-9,]+-[0-9,]+) ' "$S_MIN" "$S_MAX" "GETTING-STARTED skills"

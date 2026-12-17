@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**，只复制你需要的，或安装预设（minimal / standard / core / full）
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md)
+[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -54,7 +54,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 所有安装选项（fork / clone / cherry-pick / presets）以及验证清单，请参见 **[SETUP.md](../SETUP.md)**。
 </details>
 
-**刚接触 Claude Code，或想要手把手的版本？** **[初学者指南](../GETTING-STARTED.md)**会一步步带你完成同样的事情。想知道这适合谁？请参见下方的[适用对象](#who-is-this-for)。
+**刚接触 Claude Code，或想要手把手的版本？** [**初学者指南**](../GETTING-STARTED.md)会一步步带你完成同样的事情。想知道这适合谁？请参见下方的[适用对象](#who-is-this-for)。
 
 ---
 
@@ -181,7 +181,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 | PostToolUse (all tools) | context-budget.sh | 上下文达到预算的 60% 和 85% 时各警告一次（从 transcript 读取） |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 工具失败时给出备用指引 |
 | PreCompact | precompact-state.sh | 将状态序列化到磁盘 + 告诉压缩摘要需要保留什么 |
-| Stop | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | 最后防线 + 指标 |
+| Stop | 安全与主张证据检查 + cost-tracker.sh + session-checkpoint.sh | 最后防线 + 指标 |
 | SessionEnd | session-checkpoint.sh | 保证最终保存 |
 
 另外 2 个实用脚本：`verify-mcp-sync.sh`（MCP 配置检查器）和 `status-line.sh`（分支/项目状态），以及配套工具 `check-no-dash-file.py`（用于 `no-dash-check.sh` 的发布前文本检查）。实用脚本均由 full 预设部署。文件夹中的最后一个文件是 `test-hooks.sh`，作为本地测试工具，通过 `bash hooks/test-hooks.sh` 运行以验证所有 hooks。它是唯一不会部署到 `~/.claude/hooks/` 的文件，也不计入“19 hooks”的总数。

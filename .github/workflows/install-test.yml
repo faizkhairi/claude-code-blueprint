@@ -6,7 +6,7 @@
 #                 preset-mismatch bug class.
 # hook-tests      smoke-tests every hook script for crashes.
 # count-check     asserts every published component count ("12 agents", the card
-#                 sources, the three translated READMEs) matches the filesystem,
+#                 sources, the translated READMEs) matches the filesystem,
 #                 that every workflow action is pinned by commit SHA
 #                 (tests/pin-check.sh), and that every published token and size
 #                 figure matches the measured files and CLAUDE.md stays under its

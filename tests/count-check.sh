@@ -2,15 +2,15 @@
 # Verifies every published component count against the filesystem.
 # Run: bash tests/count-check.sh
 #
-# Also covers "i18n table parity": the hooks table and the skills table in the three
-# translations must list the same hook scripts and skill names, in the same order, as
+# Also covers "i18n table parity": the hooks table and the skills table in every
+# translation must list the same hook scripts and skill names, in the same order, as
 # the English README (see the section of that name near the end of this file). And
 # "skills tables equal the filesystem": every skills table, and setup.sh's SKILL_DIRS,
 # must name exactly the directories under skills/ (the last section of this file).
 #
 # WHY THIS EXISTS
 #
-# Counts like "12 agents" are duplicated across the README, three translations, the
+# Counts like "12 agents" are duplicated across the README, its translations, the
 # docs, AGENTS.md, and the HTML card sources. When a component is added, some copies
 # get updated and others do not. At the time this guard was written the repo shipped
 # "11 agents" in AGENTS.md and README.md, "18 skills" in AGENTS.md, "11" in all three
@@ -30,7 +30,7 @@
 #   Misses, all real bugs no <digit> <noun> regex can reach:
 #     AGENTS.md            "11 reusable agent templates" (adjective splits the pair)
 #     README.md            "We give you **11**"          (category is in the prior clause)
-#     i18n ja/ko/zh        "11個" / "11개" / "11 个"      (CJK counter, category in
+#     CJK translations     "11個" / "11개" / "11 个"      (CJK counter, category in
 #                                                          another clause and script)
 #
 # SETUP.md settles it: "+ 4 more hooks, 2 agents" and "+ all 12 agents, 19 skills"
@@ -49,10 +49,11 @@
 #
 # WHY BINDINGS ARE PER-LINE AND NOT PER-FILE
 #
-# A file is not a trust boundary. i18n/README.ko.md states OUR agent count on line 107
-# and Project-AI-MemoryCore's "11 feature extensions" on line 303, in the same CJK
-# counter form. A file-level rule would either miss the bug or corrupt a third-party
-# credit. Anchors bind to surrounding text, so they cannot drift onto the wrong line.
+# A file is not a trust boundary. i18n/README.ko.md states OUR agent count in its
+# comparison line and Project-AI-MemoryCore's feature extensions in the
+# Acknowledgements paragraph, in the same CJK counter form. A file-level rule
+# would either miss the bug or corrupt a third-party credit. Anchors bind to
+# surrounding text, so they cannot drift onto the wrong line.
 #
 # SCOPE
 #
@@ -81,6 +82,10 @@ fail() { echo "  FAIL: $1"; FAIL=$((FAIL + 1)); }
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1
+
+# I18N_FILES, ALL_READMES: the translated READMEs, named in one shared file.
+# shellcheck source=tests/i18n-files.sh
+. tests/i18n-files.sh
 
 echo "=== Component Count Check ==="
 echo "Directory: $ROOT"
@@ -237,11 +242,11 @@ bind AGENTS.md '\| `hooks/` \| ([0-9]+) hook scripts'     "$N_HOOKS"  "hooks/ ro
 bind AGENTS.md '\| `rules/` \| ([0-9]+) example rule'     "$N_RULES"  "rules/ row"
 
 # ============================================================================
-# The headline banner, copied verbatim into all three translations
+# The headline banner, copied verbatim into every translation
 # ============================================================================
 echo ""
 echo "--- Headline banner ---"
-for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+for f in "${ALL_READMES[@]}"; do
   bind "$f" '^\*\*([0-9]+) agents\*\*'                        "$N_AGENTS" "$f banner agents"
   bind "$f" '^\*\*[0-9]+ agents\*\*.*\*\*([0-9]+) skills\*\*' "$N_SKILLS" "$f banner skills"
   bind "$f" '^\*\*[0-9]+ agents\*\*.*\*\*([0-9]+) hooks\*\*'  "$N_HOOKS"  "$f banner hooks"
@@ -250,26 +255,27 @@ done
 
 # ============================================================================
 # The collapsible section headers ("<summary><strong>12 Agents</strong>") above
-# each component table, in all four READMEs. The Chinese copy adds a counter
-# ("12 个 Agents"), so the optional group sits after the number: the number is
+# each component table, in every README. The Chinese copies add a counter
+# ("12 个 Agents", "12 個 Agents"), so the optional group sits after the number: the number is
 # always the first non-empty group.
 # ============================================================================
 echo ""
 echo "--- Section summary headers ---"
-for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
-  bind "$f" '^<summary><strong>([0-9]+)( 个)? Agents</strong>' "$N_AGENTS" "$f summary agents"
-  bind "$f" '^<summary><strong>([0-9]+)( 个)? Skills</strong>' "$N_SKILLS" "$f summary skills"
-  bind "$f" '^<summary><strong>([0-9]+)( 个)? Hooks</strong>'  "$N_HOOKS"  "$f summary hooks"
-  bind "$f" '^<summary><strong>([0-9]+)( 个)? Rules</strong>'  "$N_RULES"  "$f summary rules"
+for f in "${ALL_READMES[@]}"; do
+  bind "$f" '^<summary><strong>([0-9]+)( 个| 個)? Agents</strong>' "$N_AGENTS" "$f summary agents"
+  bind "$f" '^<summary><strong>([0-9]+)( 个| 個)? Skills</strong>' "$N_SKILLS" "$f summary skills"
+  bind "$f" '^<summary><strong>([0-9]+)( 个| 個)? Hooks</strong>'  "$N_HOOKS"  "$f summary hooks"
+  bind "$f" '^<summary><strong>([0-9]+)( 个| 個)? Rules</strong>'  "$N_RULES"  "$f summary rules"
 done
 
 # ============================================================================
 # The "what makes this different" comparison line.
 #
 # English states a bare "**11**" with the category in the preceding clause. The
-# three translations use a CJK counter. Each is anchored on its own surrounding
-# words, which is what keeps these bindings off i18n line 303, where the same
-# counter form describes Project-AI-MemoryCore's feature extensions, not ours.
+# Japanese, Korean and Chinese translations use a CJK counter, the others a bold
+# number. Each is anchored on its own surrounding words, which is what keeps
+# these bindings off the Acknowledgements paragraph, where the same counter form
+# describes Project-AI-MemoryCore's feature extensions, not ours.
 # ============================================================================
 echo ""
 echo "--- Agent-count comparison line ---"
@@ -277,6 +283,14 @@ bind README.md        'We give you \*\*([0-9]+)\*\*'   "$N_AGENTS" "README compa
 bind i18n/README.ja.md '私たちは \*\*([0-9]+)個\*\* だけを提供' "$N_AGENTS" "ja comparison"
 bind i18n/README.ko.md '우리는 \*\*([0-9]+)개\*\*를 제공'       "$N_AGENTS" "ko comparison"
 bind i18n/README.zh.md '我们给你 \*\*([0-9]+) 个\*\*'           "$N_AGENTS" "zh comparison"
+# The translations added in v1.5 (zh-TW and the non-CJK ones) are bound by
+# STRUCTURE, not by translated wording, so a translator can rephrase freely:
+#   comparison     the only bold bare number "**N**" (zh-TW "**N 個**") in the file
+#   hooks-are-free Philosophy item 4, the only "4. **" line that also states a
+#                  "N-M%" share; its first number is the hook total
+for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
+  bind "$f" '\*\*([0-9]+)( 個)?\*\*' "$N_AGENTS" "$f comparison"
+done
 
 # ============================================================================
 # Docs that state a total in running prose
@@ -301,12 +315,15 @@ bind docs/PRESETS.md        'the full ([0-9]+)-skill / [0-9]+-agent set'        
 bind docs/PRESETS.md        'the full [0-9]+-skill / ([0-9]+)-agent set'        "$N_AGENTS" "PRESETS core-vs-full agents"
 bind docs/PRESETS.md        '^- ([0-9]+) specialized agents'                    "$N_AGENTS" "PRESETS full-preset agents"
 bind docs/PRESETS.md        '^- ([0-9]+) natural-language skills'               "$N_SKILLS" "PRESETS full-preset skills"
-# The "Hooks are free" principle, in all four READMEs. The Korean copy said 18
+# The "Hooks are free" principle, in every README. The Korean copy said 18
 # while the others said 19, with nothing to catch it until these were bound.
 bind README.md              'The ([0-9]+) hook scripts cost zero tokens'        "$N_HOOKS"  "README hooks-are-free"
 bind i18n/README.ja.md      '([0-9]+) 個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
 bind i18n/README.ko.md      '([0-9]+)개 hook 스크립트는 토큰 비용 제로'           "$N_HOOKS"  "ko hooks-are-free"
 bind i18n/README.zh.md      '([0-9]+) 个 hook 脚本零 token 成本'                 "$N_HOOKS"  "zh hooks-are-free"
+for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
+  bind "$f" '^4\. \*\*[^0-9]*([0-9]+)[^0-9].*[0-9]+-[0-9]+%' "$N_HOOKS" "$f hooks-are-free"
+done
 
 # ============================================================================
 # The hooks/README.md sum. This line states "13 + 2" and never the digit 15, so
@@ -343,15 +360,18 @@ fi
 # ============================================================================
 # The "not counted in the total" explanations.
 #
-# README.md:179 and its three translations quote the hook total while explaining
+# README.md:185 and its translations quote the hook total while explaining
 # what is EXCLUDED from it. The value is checked like any other, but the wording
 # is load-bearing: never auto-rewrite these lines, edit them by hand.
 # ============================================================================
 echo ""
 echo "--- Exclusion-explanation lines (value checked, wording load-bearing) ---"
-for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
-  # Quote style differs by locale: ASCII in en/ko, full-width in ja/zh.
-  bind "$f" '"([0-9]+) hooks"|“([0-9]+) hooks”|「([0-9]+) hooks」' "$N_HOOKS" "$f hook-total mention"
+for f in "${ALL_READMES[@]}"; do
+  # Quote style differs by locale: ASCII in en/ko/pt-BR/id, full-width corner
+  # brackets in ja/zh/zh-TW, guillemets in fr/ru/es (French may pad them with a
+  # space, a no-break U+00A0 or a narrow U+202F), low-high quotes in de. Each padded form is
+  # its own alternative because bind() takes the first non-empty group as the number.
+  bind "$f" '"([0-9]+) hooks"|“([0-9]+) hooks”|「([0-9]+) hooks」|«([0-9]+) hooks»|« ([0-9]+) hooks »|« ([0-9]+) hooks »|« ([0-9]+) hooks »|„([0-9]+) hooks“' "$N_HOOKS" "$f hook-total mention"
 done
 
 # ============================================================================
@@ -489,7 +509,7 @@ preset_card Full     "$N_FULL"
 # i18n table parity.
 #
 # The banner and prose counts above cannot see a TABLE that fell behind: after v1.3
-# the three translations still listed 10 hooks and 9 skill categories while the
+# the translations that existed then still listed 10 hooks and 9 skill categories while the
 # English README listed 16 and 10, and every count bind stayed green because the
 # totals in the banner were right. So compare the table CONTENT, not just the totals.
 #
@@ -497,7 +517,7 @@ preset_card Full     "$N_FULL"
 # script names in the Hook column of the hooks table (in order, duplicates kept, since
 # session-checkpoint.sh legitimately appears under both Stop and SessionEnd), and the
 # skill names in the Skills column of the skills table (in order). English is the
-# reference. The three translations are named explicitly, never globbed.
+# reference. The translations are named explicitly in tests/i18n-files.sh, never globbed.
 #
 # Hook rows are recognised by an explicit event name in the first cell. If English
 # ever gains a row whose event is not in HOOK_EVENTS, the completeness check below
@@ -564,7 +584,7 @@ elif [ "$EN_HOOK_ROWS" -ne "$EN_HOOK_MATCHED" ]; then
   fail "README.md hooks table has $EN_HOOK_ROWS rows but only $EN_HOOK_MATCHED start with a known event: add the new event to HOOK_EVENTS"
 else
   pass "README.md hooks table: all $EN_HOOK_ROWS rows start with a known event"
-  for f in i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+  for f in "${I18N_FILES[@]}"; do
     rows=$(hook_cells_of "$f" | grep -c .)
     if [ "$rows" -ne "$EN_HOOK_ROWS" ]; then
       fail "$f hooks table has $rows rows, README.md has $EN_HOOK_ROWS (an extra, missing or translated-event row)"
@@ -618,7 +638,7 @@ fs_parity() {
   fi
 }
 
-for f in README.md i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md; do
+for f in "${ALL_READMES[@]}"; do
   fs_parity "$f" "$(skills_of "$f")"
 done
 fs_parity skills/README.md "$(skills_readme_of)"
@@ -635,6 +655,77 @@ setup_skill_dirs() {
   ' setup.sh
 }
 fs_parity "setup.sh SKILL_DIRS" "$(setup_skill_dirs)"
+
+# ============================================================================
+# i18n file inventory and language switcher.
+#
+# The bindings above only check files named in tests/i18n-files.sh. A translation
+# added under i18n/ but not to that list would ship with no count, token or table
+# check at all, so the list must equal the files on disk. And a reader can only find
+# a translation through the language switcher, the "[English](...) | ..." line near
+# the top of every README: each README's switcher must link every README, itself
+# included, resolved relative to that file, exactly once, with the same labels in the
+# same order as README.md's line. Any file under i18n/ counts, so a misnamed
+# translation (README-it.md, it/README.md) is reported rather than skipped.
+# ============================================================================
+echo ""
+echo "--- i18n file inventory and language switcher ---"
+
+FS_I18N=$(find i18n -type f | LC_ALL=C sort)
+LISTED_I18N=$(printf '%s\n' "${I18N_FILES[@]}" | LC_ALL=C sort)
+if [ "$FS_I18N" = "$LISTED_I18N" ]; then
+  pass "tests/i18n-files.sh lists every file under i18n/ ($(printf '%s\n' "$FS_I18N" | grep -c .) files)"
+else
+  missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$FS_I18N") <(printf '%s\n' "$LISTED_I18N") | tr '\n' ' ')
+  extra=$(LC_ALL=C comm -13 <(printf '%s\n' "$FS_I18N") <(printf '%s\n' "$LISTED_I18N") | tr '\n' ' ')
+  fail "tests/i18n-files.sh vs i18n/: not listed [${missing% }] listed but absent [${extra% }]"
+fi
+
+# The CJK translations are bound per file above (their wording, counters and
+# full-width punctuation differ), so a new I18N_CJK entry needs its own bindings.
+BOUND_CJK=" i18n/README.ja.md i18n/README.ko.md i18n/README.zh.md i18n/README.zh-TW.md "
+unbound=""
+for f in "${I18N_CJK[@]}"; do
+  case "$BOUND_CJK" in *" $f "*) ;; *) unbound="$unbound $f" ;; esac
+done
+if [ -z "$unbound" ]; then
+  pass "every I18N_CJK file has per-file bindings"
+else
+  fail "I18N_CJK has no per-file bindings for [${unbound# }]: add them in tests/count-check.sh and tests/token-budget.sh, then add the file to BOUND_CJK"
+fi
+
+WANT_READMES=$(printf '%s\n' "${ALL_READMES[@]}" | LC_ALL=C sort)
+EN_SW=$(grep -E '^\[English\]\(' README.md)
+for f in "${ALL_READMES[@]}"; do
+  [ -f "$f" ] || { fail "$f switcher: file does not exist"; continue; }
+  sw=$(grep -E '^\[English\]\(' "$f")
+  n_sw=$(printf '%s' "$sw" | grep -c .)
+  if [ "$n_sw" -ne 1 ]; then
+    fail "$f switcher: expected 1 line starting [English](, found $n_sw"
+    continue
+  fi
+  dir=$(dirname "$f")
+  got=$(printf '%s\n' "$sw" | grep -oE '\]\([^)]+\)' | sed -e 's/^](//' -e 's/)$//' |
+    while IFS= read -r t; do
+      if [ "$dir" = "." ]; then printf '%s\n' "$t"; else printf '%s\n' "$dir/$t" | sed 's|^[^/]*/\.\./||'; fi
+    done | LC_ALL=C sort)
+  if [ "$got" = "$WANT_READMES" ]; then
+    pass "$f switcher links all $(printf '%s\n' "$got" | grep -c .) READMEs"
+  else
+    missing=$(LC_ALL=C comm -23 <(printf '%s\n' "$WANT_READMES") <(printf '%s\n' "$got" | LC_ALL=C sort -u) | tr '\n' ' ')
+    extra=$(LC_ALL=C comm -13 <(printf '%s\n' "$WANT_READMES") <(printf '%s\n' "$got" | LC_ALL=C sort -u) | tr '\n' ' ')
+    dups=$(printf '%s\n' "$got" | uniq -d | tr '\n' ' ')
+    fail "$f switcher: missing [${missing% }] unknown [${extra% }] twice [${dups% }]"
+  fi
+  if [ "$dir" != "." ]; then
+    norm=$(printf '%s\n' "$sw" | sed -e 's#](README\.#](i18n/README.#g' -e 's#](\.\./README\.md)#](README.md)#')
+    if [ "$norm" = "$EN_SW" ]; then
+      pass "$f switcher has README.md's labels and order"
+    else
+      fail "$f switcher: labels or order differ from README.md's line (copy it, with ../ for English and no i18n/ prefix)"
+    fi
+  fi
+done
 
 echo ""
 echo "=== Results ==="
