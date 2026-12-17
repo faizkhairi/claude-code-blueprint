@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use or write about this blueprint, please cite it as below."
+type: software
+title: "Claude Code Blueprint"
+abstract: "An independent library of ready-to-copy Claude Code files (CLAUDE.md, hooks, agents, skills and rules), with the reasoning behind them."
+authors:
+  - alias: faizkhairi
+repository-code: "https://github.com/faizkhairi/claude-code-blueprint"
+url: "https://github.com/faizkhairi/claude-code-blueprint"
+license: MIT
+version: 1.4.0
+date-released: 2026-12-14
+keywords:
+  - claude-code
+  - claude-md
+  - hooks
+  - agents
+  - skills
+  - reference-architecture

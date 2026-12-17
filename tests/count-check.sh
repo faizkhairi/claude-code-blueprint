@@ -727,6 +727,61 @@ for f in "${ALL_READMES[@]}"; do
   fi
 done
 
+# ============================================================================
+# PRESS.md and CITATION.cff, the media kit
+#
+# Writers and directories copy PRESS.md as it stands, so a stale number there
+# spreads. Its fact-sheet counts are bound like any other doc. Each tagline row
+# must equal the bold line 5 of the README it links, word for word. The latest
+# release named in PRESS.md and CITATION.cff must be the newest released heading
+# in CHANGELOG.md (## [Unreleased] has no version and is skipped), so a release
+# that forgets to update them fails here.
+# ============================================================================
+echo ""
+echo "--- PRESS.md and CITATION.cff ---"
+
+N_LANGS=${#ALL_READMES[@]}
+bind PRESS.md '^\| Agents \| ([0-9]+) \|$'           "$N_AGENTS" "PRESS agents row"
+bind PRESS.md '^\| Skills \| ([0-9]+) \|$'           "$N_SKILLS" "PRESS skills row"
+bind PRESS.md '^\| Hooks \| ([0-9]+) \|$'            "$N_HOOKS"  "PRESS hooks row"
+bind PRESS.md '^\| Rules \| ([0-9]+) \|$'            "$N_RULES"  "PRESS rules row"
+bind PRESS.md '^\| README languages \| ([0-9]+) \|$' "$N_LANGS"  "PRESS languages row"
+bind PRESS.md 'The README is available in ([0-9]+) languages' "$N_LANGS" "PRESS 150-word languages"
+
+for f in "${ALL_READMES[@]}"; do
+  [ -f "$f" ] || { fail "PRESS tagline: $f does not exist"; continue; }
+  want=$(sed -n '5p' "$f")
+  case "$want" in
+    '**'*'**') want=${want#\*\*}; want=${want%\*\*} ;;
+    *) fail "PRESS tagline: $f line 5 is not the bold tagline"; continue ;;
+  esac
+  row=$(grep -F "]($f) | " PRESS.md | grep -E '^\| \[')
+  n_row=$(printf '%s' "$row" | grep -c .)
+  if [ "$n_row" -ne 1 ]; then
+    fail "PRESS tagline: expected 1 row linking ($f), found $n_row"
+    continue
+  fi
+  got=${row#*"]($f) | "}
+  got=${got% |}
+  if [ "$got" = "$want" ]; then
+    pass "PRESS tagline for $f matches its line 5"
+  else
+    fail "PRESS tagline for $f differs from its line 5 (copy the bold line without the **)"
+  fi
+done
+
+LATEST=$(grep -m1 -E '^## \[[0-9]+\.[0-9]+\.[0-9]+\] - [0-9]{4}-[0-9]{2}-[0-9]{2}' CHANGELOG.md)
+LATEST_VER=$(printf '%s' "$LATEST" | sed -E 's/^## \[([0-9.]+)\].*/\1/')
+LATEST_DATE=$(printf '%s' "$LATEST" | sed -E 's/.* - ([0-9-]{10}).*/\1/')
+if [ -z "$LATEST" ]; then
+  fail "CHANGELOG.md has no released '## [x.y.z] - YYYY-MM-DD' heading"
+else
+  bind PRESS.md     '^\| Latest release \| ([0-9.]+), [0-9-]+ \|$' "$LATEST_VER"  "PRESS latest version"
+  bind PRESS.md     '^\| Latest release \| [0-9.]+, ([0-9-]+) \|$' "$LATEST_DATE" "PRESS latest date"
+  bind CITATION.cff '^version: ([0-9.]+)$'                         "$LATEST_VER"  "CITATION version"
+  bind CITATION.cff '^date-released: ([0-9-]+)$'                   "$LATEST_DATE" "CITATION date-released"
+fi
+
 echo ""
 echo "=== Results ==="
 echo "PASS: $PASS"

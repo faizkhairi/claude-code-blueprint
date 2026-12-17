@@ -316,6 +316,10 @@ El patrón del sistema de memoria de este blueprint se inspiró en [Project-AI-M
 
 **En qué se diferencian:** este blueprint cubre la *configuración completa de Claude Code* (agents, skills, hooks, rules, settings) e incluye una memoria opcional integrada en `memory/`. Project-AI-MemoryCore profundiza específicamente en la capa de memoria; son complementarios, no competidores.
 
+## Press
+
+¿Vas a escribir sobre el blueprint? En [PRESS.md](../PRESS.md) tienes descripciones, datos e imágenes que puedes reutilizar.
+
 ## License
 
 MIT

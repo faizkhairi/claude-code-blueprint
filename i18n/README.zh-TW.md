@@ -316,6 +316,10 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 **兩者的差異：** 這份藍圖涵蓋*完整的 Claude Code 設定*（agents、skills、hooks、rules、settings），並在 `memory/` 中內建一套需自行啟用的記憶系統。Project-AI-MemoryCore 則專注深入記憶層；兩者是互補關係，不是競爭關係。
 
+## Press
+
+想撰文介紹這份藍圖？[PRESS.md](../PRESS.md) 提供可直接沿用的介紹文字、基本資料與圖片。
+
 ## License
 
 MIT

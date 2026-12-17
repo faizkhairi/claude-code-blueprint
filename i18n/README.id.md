@@ -316,6 +316,10 @@ Pola memory system di blueprint ini terinspirasi oleh [Project-AI-MemoryCore](ht
 
 **Perbedaannya:** Blueprint ini mencakup *seluruh konfigurasi Claude Code* (agents, skills, hooks, rules, settings) dan menyertakan memory bawaan yang bersifat opt-in di `memory/`. Project-AI-MemoryCore fokus mendalam pada lapisan memori; keduanya saling melengkapi, bukan bersaing.
 
+## Press
+
+Ingin menulis tentang Claude Code Blueprint? [PRESS.md](../PRESS.md) berisi deskripsi, fakta, dan gambar yang bisa Anda gunakan ulang.
+
 ## License
 
 MIT

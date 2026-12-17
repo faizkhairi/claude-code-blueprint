@@ -318,6 +318,10 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 **違いは何か：** このブループリントは*完全な Claude Code 設定*（agents、skills、hooks、rules、settings）をカバーし、ビルトイン opt-in のメモリを `memory/` に同梱しています。Project-AI-MemoryCore はメモリレイヤーに深く掘り下げたものであり、補完的であって競合しません。
 
+## Press
+
+ブループリントについて記事を書く方へ：再利用できる説明文、基本情報、画像は [PRESS.md](../PRESS.md) にまとめています。
+
 ## License
 
 MIT

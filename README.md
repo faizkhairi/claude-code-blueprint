@@ -316,6 +316,10 @@ The memory system pattern in this blueprint was inspired by [Project-AI-MemoryCo
 
 **How they differ:** This blueprint covers the *full Claude Code configuration* (agents, skills, hooks, rules, settings) and ships a built-in opt-in memory in `memory/`. Project-AI-MemoryCore goes deep on the memory layer specifically; they're complementary, not competing.
 
+## Press
+
+Writing about the blueprint? [PRESS.md](PRESS.md) has descriptions, facts and images you can reuse.
+
 ## License
 
 MIT
