@@ -375,10 +375,10 @@ exact i18n/README.zh.md '每个会话增加约 ([0-9,]+) 个 token'             
 # hooks-are-free figure is bound on its own wording, like ja/ko/zh.
 exact i18n/README.zh-TW.md 'CLAUDE\.md（~([0-9,]+) token'              "$T" "zh-TW economics"
 exact i18n/README.zh-TW.md '^4\. \*\*.*增加約 ([0-9,]+) 個 token'    "$T" "zh-TW hooks-are-free"
-# ".{0,2}%": French writes a non-breaking space before %, the others nothing.
+# "[^0-9]{0,2}%": French writes a non-breaking space before %, the others nothing.
 for f in "${I18N_LATIN[@]}"; do
   exact "$f" 'CLAUDE\.md \(~([0-9,]+) '                     "$T_LATIN" "$f economics"
-  exact "$f" '^4\. \*\*[^~]*~([0-9,]+).*[0-9]+-[0-9]+.{0,2}%'      "$T_LATIN" "$f hooks-are-free"
+  exact "$f" '^4\. \*\*[^~]*~([0-9,]+).*[0-9]+-[0-9]+[^0-9]{0,2}%'      "$T_LATIN" "$f hooks-are-free"
 done
 exact GETTING-STARTED.md '^\| \*\*CLAUDE\.md\*\* \| ~([0-9,]+) tokens'   "$T" "GETTING-STARTED cost table"
 exact GETTING-STARTED.md 'The blueprint adds ~([0-9,]+) tokens'           "$T" "GETTING-STARTED perspective"
@@ -398,12 +398,12 @@ exact i18n/README.ko.md '일반 세션의 약 ([0-9]+-[0-9]+)%'                 
 exact i18n/README.zh.md '约占典型会话的 ([0-9]+-[0-9]+)%'                       "$SHARE" "zh economics share"
 exact i18n/README.zh.md '大约是典型会话的 ([0-9]+-[0-9]+)%'                     "$SHARE" "zh hooks-are-free share"
 exact i18n/README.zh-TW.md 'CLAUDE\.md（~[0-9,]+ token[^0-9]*([0-9]+-[0-9]+)%'   "$SHARE" "zh-TW economics share"
-# ".{0,2}%": French writes a non-breaking space before %, the others nothing.
+# "[^0-9]{0,2}%": French writes a non-breaking space before %, the others nothing.
 for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
-  exact "$f" '^4\. \*\*.*[^0-9]([0-9]+-[0-9]+).{0,2}%'                   "$SHARE" "$f hooks-are-free share"
+  exact "$f" '^4\. \*\*.*[^0-9]([0-9]+-[0-9]+)[^0-9]{0,2}%'                   "$SHARE" "$f hooks-are-free share"
 done
 for f in "${I18N_LATIN[@]}"; do
-  exact "$f" 'CLAUDE\.md \(~[0-9,]+ [^)0-9]*([0-9]+-[0-9]+).{0,2}%'         "$SHARE" "$f economics share"
+  exact "$f" 'CLAUDE\.md \(~[0-9,]+ [^)0-9]*([0-9]+-[0-9]+)[^0-9]{0,2}%'         "$SHARE" "$f economics share"
 done
 exact GETTING-STARTED.md 'tokens \(~([0-9]+-[0-9]+)% overhead\)'                "$SHARE" "GETTING-STARTED share"
 exact FAQ.md            'roughly ([0-9]+-[0-9]+)% overhead'                      "$SHARE" "FAQ share"

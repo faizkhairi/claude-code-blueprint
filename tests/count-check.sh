@@ -318,12 +318,12 @@ bind docs/PRESETS.md        '^- ([0-9]+) natural-language skills'               
 # The "Hooks are free" principle, in every README. The Korean copy said 18
 # while the others said 19, with nothing to catch it until these were bound.
 bind README.md              'The ([0-9]+) hook scripts cost zero tokens'        "$N_HOOKS"  "README hooks-are-free"
-bind i18n/README.ja.md      '([0-9]+) ?個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
+bind i18n/README.ja.md      '([0-9]+)個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
 bind i18n/README.ko.md      '([0-9]+)개 hook 스크립트는 토큰 비용 제로'           "$N_HOOKS"  "ko hooks-are-free"
 bind i18n/README.zh.md      '([0-9]+) 个 hook 脚本零 token 成本'                 "$N_HOOKS"  "zh hooks-are-free"
-# ".{0,2}%": French writes a non-breaking space before %, the others nothing.
+# "[^0-9]{0,2}%": French writes a non-breaking space before %, the others nothing.
 for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
-  bind "$f" '^4\. \*\*[^0-9]*([0-9]+)[^0-9].*[0-9]+-[0-9]+.{0,2}%' "$N_HOOKS" "$f hooks-are-free"
+  bind "$f" '^4\. \*\*[^0-9]*([0-9]+)[^0-9].*[0-9]+-[0-9]+[^0-9]{0,2}%' "$N_HOOKS" "$f hooks-are-free"
 done
 
 # ============================================================================
