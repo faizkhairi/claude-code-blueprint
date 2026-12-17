@@ -732,7 +732,8 @@ done
 #
 # Writers and directories copy PRESS.md as it stands, so a stale number there
 # spreads. Its fact-sheet counts are bound like any other doc. Each tagline row
-# must equal the bold line 5 of the README it links, word for word. The latest
+# must equal the bold line 5 of the README it links, word for word, and the
+# CITATION.cff abstract must equal PRESS.md's one-line description. The latest
 # release named in PRESS.md and CITATION.cff must be the newest released heading
 # in CHANGELOG.md (## [Unreleased] has no version and is skipped), so a release
 # that forgets to update them fails here.
@@ -761,8 +762,12 @@ for f in "${ALL_READMES[@]}"; do
     fail "PRESS tagline: expected 1 row linking ($f), found $n_row"
     continue
   fi
+  # A tagline cannot contain "|": the table would need it escaped as "\|" while
+  # README line 5 has it bare, so the two could never compare equal.
   got=${row#*"]($f) | "}
+  got=${got%"${got##*[![:space:]]}"}
   got=${got% |}
+  got=${got%"${got##*[![:space:]]}"}
   if [ "$got" = "$want" ]; then
     pass "PRESS tagline for $f matches its line 5"
   else
@@ -770,16 +775,29 @@ for f in "${ALL_READMES[@]}"; do
   fi
 done
 
-LATEST=$(grep -m1 -E '^## \[[0-9]+\.[0-9]+\.[0-9]+\] - [0-9]{4}-[0-9]{2}-[0-9]{2}' CHANGELOG.md)
-LATEST_VER=$(printf '%s' "$LATEST" | sed -E 's/^## \[([0-9.]+)\].*/\1/')
-LATEST_DATE=$(printf '%s' "$LATEST" | sed -E 's/.* - ([0-9-]{10}).*/\1/')
-if [ -z "$LATEST" ]; then
-  fail "CHANGELOG.md has no released '## [x.y.z] - YYYY-MM-DD' heading"
+# CITATION.cff's abstract is PRESS.md's one-line description; they change together.
+ONE_LINE=$(sed -n '/^\*\*One line\*\*$/,/^\*\*About 50 words\*\*$/p' PRESS.md | sed -e '1d' -e '$d' | grep -v '^$')
+ABSTRACT=$(sed -n 's/^abstract: "\(.*\)"$/\1/p' CITATION.cff)
+if [ -n "$ONE_LINE" ] && [ "$ONE_LINE" = "$ABSTRACT" ]; then
+  pass "CITATION.cff abstract equals PRESS.md's one-line description"
 else
+  fail "CITATION.cff abstract differs from PRESS.md's one-line description (or either is missing): keep them identical"
+fi
+
+# The newest release is the first "## " heading other than [Unreleased]. It must
+# have the exact "## [x.y.z] - YYYY-MM-DD" shape: a heading in any other shape
+# fails here, rather than being skipped in favour of an older release.
+LATEST=$(grep -E '^## ' CHANGELOG.md | grep -vi '^## \[unreleased\]' | head -n 1)
+LATEST_RE='^## \[([0-9]+\.[0-9]+\.[0-9]+)\] - ([0-9]{4}-[0-9]{2}-[0-9]{2})$'
+if [[ $LATEST =~ $LATEST_RE ]]; then
+  LATEST_VER=${BASH_REMATCH[1]}
+  LATEST_DATE=${BASH_REMATCH[2]}
   bind PRESS.md     '^\| Latest release \| ([0-9.]+), [0-9-]+ \|$' "$LATEST_VER"  "PRESS latest version"
   bind PRESS.md     '^\| Latest release \| [0-9.]+, ([0-9-]+) \|$' "$LATEST_DATE" "PRESS latest date"
   bind CITATION.cff '^version: ([0-9.]+)$'                         "$LATEST_VER"  "CITATION version"
   bind CITATION.cff '^date-released: ([0-9-]+)$'                   "$LATEST_DATE" "CITATION date-released"
+else
+  fail "CHANGELOG.md newest release heading '${LATEST:-none}' is not in the form '## [x.y.z] - YYYY-MM-DD' (ASCII hyphen, no v prefix)"
 fi
 
 echo ""

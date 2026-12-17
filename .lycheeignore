@@ -19,3 +19,10 @@ https://gitea.mycompany.com
 # This repo's own release compare links in CHANGELOG.md. A release PR adds a
 # link to a tag that is only pushed after the PR merges, so it cannot resolve yet.
 ^https://github\.com/faizkhairi/claude-code-blueprint/compare/
+
+# Third-party pages in PRESS.md "Featured in". Directory sites can be slow, geo-limited
+# or gone without notice, and a required link check must not block unrelated PRs on
+# them. Those rows are re-checked by hand when the list changes.
+^https://2rdh\.com/
+^https://cultofclaude\.com/
+^https://skills\.lc/
