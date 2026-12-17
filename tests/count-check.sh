@@ -318,11 +318,12 @@ bind docs/PRESETS.md        '^- ([0-9]+) natural-language skills'               
 # The "Hooks are free" principle, in every README. The Korean copy said 18
 # while the others said 19, with nothing to catch it until these were bound.
 bind README.md              'The ([0-9]+) hook scripts cost zero tokens'        "$N_HOOKS"  "README hooks-are-free"
-bind i18n/README.ja.md      '([0-9]+) 個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
+bind i18n/README.ja.md      '([0-9]+) ?個の hook スクリプトはトークンコストゼロ'   "$N_HOOKS"  "ja hooks-are-free"
 bind i18n/README.ko.md      '([0-9]+)개 hook 스크립트는 토큰 비용 제로'           "$N_HOOKS"  "ko hooks-are-free"
 bind i18n/README.zh.md      '([0-9]+) 个 hook 脚本零 token 成本'                 "$N_HOOKS"  "zh hooks-are-free"
+# ".{0,2}%": French writes a non-breaking space before %, the others nothing.
 for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
-  bind "$f" '^4\. \*\*[^0-9]*([0-9]+)[^0-9].*[0-9]+-[0-9]+%' "$N_HOOKS" "$f hooks-are-free"
+  bind "$f" '^4\. \*\*[^0-9]*([0-9]+)[^0-9].*[0-9]+-[0-9]+.{0,2}%' "$N_HOOKS" "$f hooks-are-free"
 done
 
 # ============================================================================
@@ -662,7 +663,7 @@ fs_parity "setup.sh SKILL_DIRS" "$(setup_skill_dirs)"
 # The bindings above only check files named in tests/i18n-files.sh. A translation
 # added under i18n/ but not to that list would ship with no count, token or table
 # check at all, so the list must equal the files on disk. And a reader can only find
-# a translation through the language switcher, the "[English](...) | ..." line near
+# a translation through the language switcher, the "<sub>[English](...) · ...</sub>" line near
 # the top of every README: each README's switcher must link every README, itself
 # included, resolved relative to that file, exactly once, with the same labels in the
 # same order as README.md's line. Any file under i18n/ counts, so a misnamed
@@ -695,13 +696,13 @@ else
 fi
 
 WANT_READMES=$(printf '%s\n' "${ALL_READMES[@]}" | LC_ALL=C sort)
-EN_SW=$(grep -E '^\[English\]\(' README.md)
+EN_SW=$(grep -E '^(<sub>)?\[English\]\(' README.md)
 for f in "${ALL_READMES[@]}"; do
   [ -f "$f" ] || { fail "$f switcher: file does not exist"; continue; }
-  sw=$(grep -E '^\[English\]\(' "$f")
+  sw=$(grep -E '^(<sub>)?\[English\]\(' "$f")
   n_sw=$(printf '%s' "$sw" | grep -c .)
   if [ "$n_sw" -ne 1 ]; then
-    fail "$f switcher: expected 1 line starting [English](, found $n_sw"
+    fail "$f switcher: expected 1 line starting [English]( or <sub>[English](, found $n_sw"
     continue
   fi
   dir=$(dirname "$f")

@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ### Fixed
 - Three bold links in the Korean and Simplified Chinese READMEs rendered with literal `**`, because the closing marker sat between `)` and a CJK character. The bold now wraps the link text.
 - The Stop hook row in the Japanese, Korean and Simplified Chinese READMEs left "security and claim-evidence check" in English; it is translated.
+- Proofreading pass over all ten translations: typos, grammar, English left in table cells and link texts, Title Case where the language uses sentence case, and per-language punctuation (French non-breaking spaces before `: ; ? ! %`). Meaning fixes include "memory" rendered as RAM (内存) and "schema" as 架构 in Simplified Chinese, and "override" rendered as "ignore" in Korean. The Japanese, Korean and Simplified Chinese hook lines drop a "100%" claim the English removed earlier. Each change was checked by a second, independent review; native-speaker review is still welcome.
+- The language line at the top of every README fits on one line on desktop: it is set in small type with ` · ` separators, matching the counts line above it.
+- The AI-assistant pointer to `AGENTS.md` near the top of the Japanese, Korean and Simplified Chinese READMEs is now in every README, the English one included.
 
 ## [1.4.0] - 2026-12-14
 

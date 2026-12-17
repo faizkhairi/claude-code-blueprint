@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**、必要なものだけコピーするか、プリセット（minimal / standard / core / full）をインストール
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -49,12 +49,12 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 ./setup.sh --preset=standard
 ```
 
-または Claude に設定を任せましょう。Claude Code セッションに貼り付け: *「Claude Code Blueprint をセットアップしてください。CLAUDE.md を ~/.claude/CLAUDE.md にインストールし、hooks と設定を ~/.claude/ に設定してください。各ステップを見せてください。」*
+または Claude に設定を任せましょう。Claude Code セッションに貼り付けてください：*「Claude Code Blueprint をセットアップしてください。CLAUDE.md を ~/.claude/CLAUDE.md にインストールし、hooks と設定を ~/.claude/ にセットアップしてください。各ステップを見せてください。」*
 
 すべてのセットアップオプション（fork / clone / cherry-pick / presets）と検証チェックリストについては **[SETUP.md](../SETUP.md)** をご覧ください。
 </details>
 
-**Claude Code は初めてですか？ ガイド付きで進めたいですか？** **[初心者ガイド](../GETTING-STARTED.md)** が同じ内容をステップごとに案内します。誰のためのものか知りたい方は、下の [対象者](#who-is-this-for) をご覧ください。
+**Claude Code は初めてですか？ ガイド付きで進めたいですか？** **[初心者ガイド](../GETTING-STARTED.md)** が同じ内容をステップごとに案内します。誰のためのものか知りたい方は、下の[対象者](#who-is-this-for)をご覧ください。
 
 ---
 
@@ -67,7 +67,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | **CLAUDE.md** | ~3,300 | 毎セッション開始時 |
 | **常時オンのルール**（session-lifecycle） | ~770 | 毎セッション |
 | **パススコープルール**（testing、schema、api） | ~1,070-1,670 | 対象ファイルを編集するときのみ。それ以外は**ゼロ** |
-| **スキル**（review-full、test-check、deploy-check） | ~540-1,490 | そのトリガーフレーズが使われたときのみ |
+| **Skill**（review-full、test-check、deploy-check） | ~540-1,490 | そのトリガーフレーズが使われたときのみ |
 | **Hooks**（すべて） | **ゼロ** | Claude のコンテキスト外で実行される |
 | **agent**（スポーンごと） | フルコンテキストウィンドウ | 呼び出したときのみ |
 
@@ -83,9 +83,9 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 |---------|-----------|---------------|
 | **完全な初心者** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1分：CLAUDE.md をコピーするだけ |
 | **ソロ開発、小規模プロジェクト** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5分 |
-| **小規模スタートアップ（2-5 開発者）** | 上記 + 共有ルール + 2-3 agents | [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) を参照 |
-| **確立されたチーム（5 開発者以上）** | 完全なブループリント、適応版 | Fork、カスタマイズ、共有設定をコミット |
-| **コーディング学習中** | [GETTING-STARTED.md](../GETTING-STARTED.md) のみ | 快適になるまで agents/skills/memory は無視 |
+| **小規模スタートアップ（開発者 2-5 人）** | 上記 + 共有ルール + 2-3 agents | [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) を参照 |
+| **成熟したチーム（開発者 5 人以上）** | ブループリント全体を自分たちに合わせて調整 | Fork、カスタマイズ、共有設定をコミット |
+| **コーディング学習中** | [GETTING-STARTED.md](../GETTING-STARTED.md) のみ | 慣れるまで agents/skills/memory は無視 |
 | **別のツールからの移行** | [CROSS-TOOL-GUIDE.md](../docs/CROSS-TOOL-GUIDE.md) | 概念は転用可能。*Copilot/Cursor in depth* セクションを参照 |
 
 ### Your Progression
@@ -96,16 +96,16 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 ## What Makes This Different
 
-他のリポジトリは **何十もの agent** を大量に提供します。私たちは **12個** だけを提供し、それぞれが存在する理由を説明します。
+他のリポジトリは **何十もの agent** を一方的に押し付けてきます。私たちは **12個** だけを提供し、それぞれが存在する理由を説明します。
 
 | このブループリント | 汎用設定リポジトリ |
 |---------------|---------------------|
-| すべてのコンポーネントに[戦闘報告](../docs/WHY.md)があり、なぜ存在するのか説明 | コンテキストなしの設定 |
+| すべてのコンポーネントに[実戦の記録](../docs/WHY.md)があり、なぜ存在するのか説明 | コンテキストなしの設定 |
 | AI コーディングミスを防ぐ[4つの行動ルール](../CLAUDE.md) | コピーする設定リスト |
 | [クロスツールガイド](../docs/CROSS-TOOL-GUIDE.md)：Copilot、Cursor、Cline、Roo Code、OpenCode 他10ツール対応 | 単一ツールのみ |
 | [初心者向け](../GETTING-STARTED.md)：6つの採用ペルソナ | 専門知識を前提 |
 | [スモークテスト済み hook](../hooks/test-hooks.sh)：1,000件を超える自動チェック | テストなしのスクリプト |
-| 安全性優先：[設定配置ガイド](../GETTING-STARTED.md#where-config-belongs-project-vs-personal)、プライバシー警告、[段階的劣化](../agents/README.md#agents-are-not-infallible) | 安全性ガイダンスなし |
+| 安全性優先：[設定配置ガイド](../GETTING-STARTED.md#where-config-belongs-project-vs-personal)、プライバシー警告、[グレースフルデグラデーション](../agents/README.md#agents-are-not-infallible) | 安全性ガイダンスなし |
 | [フレームワーク非依存](../FAQ.md#what-framework-or-language-does-this-work-with)：あらゆる言語とスタックで動作 | 特定の言語/フレームワークを前提 |
 
 ---
@@ -113,7 +113,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 ## What's Inside
 
 <details>
-<summary><strong>12 Agents</strong>：モデル層別（opus/sonnet/haiku）の専用 sub-agent</summary>
+<summary><strong>12 Agents</strong>：モデル階層（opus/sonnet/haiku）別の専用 sub-agent</summary>
 
 &nbsp;
 
@@ -147,7 +147,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | PR レビュー | pr-review | "この PR をレビュー"、"PR #N をレビュー"、"PR レビューを投稿" |
 | テスト | test-check、e2e-check | "テスト実行"、"ブラウザテスト"、"テストパスしてますか？" |
 | デプロイ | deploy-check | "デプロイ"、"本番へプッシュ"、"リリース準備完了" |
-| 計画 | sprint-plan、elicit-requirements、self-audit | "ビルドしよう"、"新機能"、"自己監査"、"全部確認した?" |
+| 計画 | sprint-plan、elicit-requirements、self-audit | "ビルドしよう"、"新機能"、"自己監査"、"全部確認した？" |
 | 影響分析 | blast-radius | "影響範囲"、"これで何が壊れる？"、"誰が使っている？" |
 | セッション | load-session、save-session、session-end、save-diary | セッション開始/終了、"保存"、"さようなら"、"完了" |
 | プロジェクト | scaffold-project、register-project、status、changelog | "新規プロジェクト"、"ステータス"、"チェンジログ" |
@@ -155,12 +155,12 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | デバッグ | diagnose-before-finding | "診断"、"根本原因"、"これはバグ？"、"必須修正" |
 | ユーティリティ | tech-radar | "新機能は？"、"アップグレードすべき？" |
 
-カスタマイズとプレースホルダ変数設定については [skills/README.md](../skills/README.md) を参照。
+カスタマイズとプレースホルダ変数の設定については [skills/README.md](../skills/README.md) を参照してください。
 
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>：決定的なライフサイクル自動化（決定的に毎回発火、CLAUDE.md ルールは必ずしも守られない点と異なり）</summary>
+<summary><strong>19 Hooks</strong>：決定論的なライフサイクル自動化（毎回必ず発火します。モデルに優先度を下げられることがある CLAUDE.md のルールとは異なります）</summary>
 
 &nbsp;
 
@@ -170,8 +170,8 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | InstructionsLoaded | instructions-loaded.sh | どのルールが、なぜロードされたかを記録 |
 | PreToolUse (Bash, PowerShell) | block-git-push.sh | リモートリポジトリを保護 |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | シークレットを含むコミットをブロック |
-| PreToolUse (Write/Edit) | protect-config.sh | Linter/ビルド設定をガード |
-| PreToolUse (Write/Edit) | protect-claude-settings.sh | 自分の settings.json の安全性キーの編集を確認し、保護パスに対して効果のない allow ルールを警告 |
+| PreToolUse (Write/Edit) | protect-config.sh | linter/ビルド設定をガード |
+| PreToolUse (Write/Edit) | protect-claude-settings.sh | 自分の settings.json の安全に関わるキーを編集するときに確認を求め、保護パスに対して効果のない allow ルールを警告 |
 | PreToolUse (Write/Edit/Bash) | agent-write-guard.sh | 読み取り専用 agent を、どのパーミッションモードでも読み取り専用に保つ |
 | PreToolUse (ExitPlanMode) | guard-exit-plan.sh | プランに自己監査が含まれるまで、プランモードの終了を拒否 |
 | PostToolUse (Write/Edit) | notify-file-changed.sh | 検証リマインダー |
@@ -184,16 +184,16 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | Stop | セキュリティと主張根拠のチェック + cost-tracker.sh + session-checkpoint.sh | 最終防御 + メトリクス |
 | SessionEnd | session-checkpoint.sh | 保証された最終保存 |
 
-プラス2つのユーティリティスクリプト：`verify-mcp-sync.sh`（MCP 設定チェッカー）と`status-line.sh`（ブランチ/プロジェクトステータス）、およびコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前プローズ検査）。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行しすべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「19 hooks」の合計には含まれません。
+ほかにユーティリティスクリプトが 2 つあります：`verify-mcp-sync.sh`（MCP 設定チェッカー）と `status-line.sh`（ブランチ/プロジェクトステータス）、およびコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前の文章チェック）。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行して、すべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「19 hooks」の合計には含まれません。
 
 すべての hook が動作することを確認するには `bash hooks/test-hooks.sh` を実行してください（1,000件を超える自動チェック）。
 
-詳細は [hooks/README.md](../hooks/README.md) のフルライフサイクル、テストガイド、デザイン原則を参照。
+フルライフサイクル、テストガイド、設計原則の詳細は [hooks/README.md](../hooks/README.md) を参照してください。
 
 </details>
 
 <details>
-<summary><strong>6 Rules</strong>：パススコープの動作制約（マッチングファイル編集時のみロード）</summary>
+<summary><strong>6 Rules</strong>：パススコープの動作制約（一致するファイルの編集時のみロード）</summary>
 
 &nbsp;
 
@@ -206,7 +206,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | session-lifecycle | 常に | セッション開始/終了の動作 |
 | memory-session | `**/memory/**` | メモリリポジトリのセッション管理 |
 
-カスタムルール作成については [rules/README.md](../rules/README.md) を参照。
+カスタムルールの作成方法は [rules/README.md](../rules/README.md) を参照してください。
 
 </details>
 
@@ -215,20 +215,20 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | コンポーネント | 目的 |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | 本番環境で検証された行動ルールテンプレート |
-| [**Settings Template**](../examples/settings-template.json) | Hook とパーミッション設定完全版 |
-| [**Memory System**](../memory/) | 組み込みのオプトイン式：Claude が実行間で設定とセッションコンテキストを記憶（プライバシーのため git 無視） |
+| [**Settings Template**](../examples/settings-template.json) | hook とパーミッションの完全な設定 |
+| [**Memory System**](../memory/) | 組み込みのオプトイン式：Claude が実行をまたいで好みの設定とセッションコンテキストを記憶（プライバシー保護のため git の追跡対象外） |
 
 ---
 
 ## Philosophy
 
-1. **強制には hook、ガイダンスには CLAUDE.md を使う**：Hook は 100% の確率で発火します。CLAUDE.md の指示はほとんどの場合従われますが、保証はありません。モデルがルールを忘れたり、優先度を下げることがあります。何かが「必須」なら、hook にしましょう。
+1. **強制には hook、ガイダンスには CLAUDE.md を使う**：hook は毎回確実に発火します。CLAUDE.md の指示はほとんどの場合従われますが、保証はありません。モデルがルールを忘れたり、優先度を下げることがあります。何かが「必須」なら、hook にしましょう。
 
-2. **エージェント単位のナレッジを持ち、グローバルな肥大化を避ける**：デザイン原則は frontend agent に置くべきであり、毎セッションのコンテキストに置くべきではありません。セキュリティパターンは security-reviewer に置くべきで、CLAUDE.md にはありません。
+2. **グローバルな肥大化を避け、agent 単位でナレッジを持つ**：デザイン原則は frontend agent に置くべきであり、毎セッションのコンテキストに置くべきではありません。セキュリティパターンは security-reviewer に置くべきで、CLAUDE.md に置くべきではありません。
 
 3. **コンテキストは通貨である**：コンテキストに読み込まれるすべてのトークンは、コードに使えないトークンです。MEMORY.md は 100 行以下に保ちましょう。topic ファイルに抽出します。パススコープルールを使って、無関係なルールがロードされないようにします。
 
-4. **Hook は無料、コンテキストは安い**：19 個の hook スクリプトはトークンコストゼロです（Claude のコンテキスト外で実行されます）。CLAUDE.md はセッションあたり約 3,300 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはリトライサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
+4. **hook は無料、コンテキストは安い**：19個の hook スクリプトはトークンコストゼロです（Claude のコンテキスト外で実行されます）。CLAUDE.md はセッションあたり約 3,300 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはやり直しサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
 
 5. **理論より実戦経験**：このリポジトリのすべてのルールは、それがなければ何か問題が起きたから存在します。「WHY」が「WHAT」より重要です。
 
@@ -242,11 +242,11 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 ### Recommended adoption path
 
-1. **[CLAUDE.md](../CLAUDE.md) から始める**：動作ルールのテンプレート。セットアップなしで最大の効果。
-2. **2～3 個の hook を追加する**：[`protect-config.sh`](../hooks/protect-config.sh) + [`notify-file-changed.sh`](../hooks/notify-file-changed.sh) + [`cost-tracker.sh`](../hooks/cost-tracker.sh)。`~/.claude/hooks/` にコピーして [`settings.json`](../examples/settings-template.json) に接続します。
+1. **[CLAUDE.md](../CLAUDE.md) から始める**：行動ルールのテンプレート。セットアップなしで最大の効果。
+2. **2-3 個の hook を追加する**：[`protect-config.sh`](../hooks/protect-config.sh) + [`notify-file-changed.sh`](../hooks/notify-file-changed.sh) + [`cost-tracker.sh`](../hooks/cost-tracker.sh)。`~/.claude/hooks/` にコピーして [`settings.json`](../examples/settings-template.json) に接続します。
 3. **[WHY.md](../docs/WHY.md) を読む**：理由を理解するためです。盲目的にコピーするのではなく、適応させます。
 4. **ワークフロー成熟時に agent を追加する**：`verify-plan` と `code-reviewer` から始めます。
-5. **[Memory system](../memory/) は `./setup.sh` 中の opt-in** です。Y と答えてセッション間で永続的なコンテキストを有効化します。
+5. **[Memory system](../memory/) は `./setup.sh` 中のオプトイン** です。Y と答えてセッション間で永続的なコンテキストを有効化します。
 
 ---
 
@@ -255,11 +255,11 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | | | |
 |:--|:--|:--|
 | **[Architecture](../docs/ARCHITECTURE.md)** | **[Settings Guide](../docs/SETTINGS-GUIDE.md)** | **[Battle Stories](../docs/WHY.md)** |
-| システム設計、hook ライフサイクル、コンポーネント関係 | すべての環境変数、パーミッション、hook と根拠を説明 | すべてのコンポーネント背景にあるインシデントと教訓 |
+| システム設計、hook ライフサイクル、コンポーネント関係 | すべての環境変数、パーミッション、hook を根拠とともに説明 | すべてのコンポーネントの背景にあるインシデントと教訓 |
 | **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Cross-Tool Guide](../docs/CROSS-TOOL-GUIDE.md)** |
-| トークン削減、コスト影響、品質メトリクス | ソロ、チーム、CI/CD 用のコピー可能設定 | Copilot、Cursor、Cline、Roo Code、OpenCode 他10ツール |
+| トークン削減、コスト影響、品質メトリクス | ソロ、チーム、CI/CD 用のそのままコピーできる設定 | Copilot、Cursor、Cline、Roo Code、OpenCode 他10ツール |
 | **[FAQ](../FAQ.md)** | **[Getting Started](../GETTING-STARTED.md)** | **[Troubleshooting](../TROUBLESHOOTING.md)** |
-| コミュニティからのよくある質問 | ゼロから生産的に 30 分で | 一般的な問題と解決策 |
+| コミュニティからのよくある質問 | ゼロから 30 分で使いこなせるように | 一般的な問題と解決策 |
 | **[Setup Guide](../SETUP.md)** | **[Case Studies](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
 | 自動インストーラー + 検証チェックリスト | 採用者のストーリーと before/after メトリクス（最初の事例はメンテナー自身のもの。採用者の投稿を歓迎） | プロジェクトの方向性と今後の予定 |
 | **[Self-Monitoring](../docs/SELF-MONITORING.md)** | | |
@@ -280,19 +280,19 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 ---
 
 <details>
-<summary><strong>Plugin Compatibility</strong></summary>
+<summary><strong>プラグイン互換性</strong></summary>
 
 &nbsp;
 
 このブループリントは**スタンドアロン設定**として設計されています。プラグインは不要です。実際、プラグインはカスタムセットアップに干渉することがあります：
 
 **既知の問題：**
-- **CLAUDE.md を修正するプラグイン** はカスタム動作ルールを上書きすることがあります
-- **Hook を追加するプラグイン** は同じイベント（Stop、PreToolUse など）で積み重なる可能性があり、これは低下や競合指示を引き起こします
+- **CLAUDE.md を修正するプラグイン** はカスタム行動ルールを上書きすることがあります
+- **Hook を追加するプラグイン** は同じイベント（Stop、PreToolUse など）で積み重なる可能性があり、動作の低速化や指示の競合を引き起こすことがあります
 - **コンテキスト注入プラグイン** はコンテキストウィンドウからトークンを消費し、agents とメモリシステム用の領域が減ります
-- **MCP サーバープラグイン** はこのセットアップと並行して機能します。ツールを追加するだけで、ルールを追加するわけではないため競合しません
+- **MCP サーバープラグイン** はこのセットアップと問題なく併用できます。ツールを追加するだけで、ルールを追加するわけではないため競合しません
 
-**任意：4 つのガード hook をプラグインとして。** ガード（block-git-push、pre-commit-secret-scan、protect-config、protect-claude-settings）だけが必要な場合は、このリポジトリのマーケットプレイスからインストールできます：
+**任意：4 つのガード hook だけをプラグインとして導入することもできます。** ガード（block-git-push、pre-commit-secret-scan、protect-config、protect-claude-settings）だけが必要な場合は、このリポジトリのマーケットプレイスからインストールできます：
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
@@ -304,9 +304,9 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 **推奨事項：** このブループリントを導入する場合、インストール済みプラグインを監査して、以下を実行するプラグインを無効にしてください：
 1. CLAUDE.md または settings.json hook をオーバーライド
 2. SessionStart にプロンプト注入（セッションライフサイクルルールと競合）
-3. パーミッション制限をバイパスする広範パーミッション追加
+3. パーミッション制限をバイパスする広範なパーミッションを追加
 
-カスタムセットアップ > 汎用プラグイン。あなたのセットアップはあなたのプロジェクトのドメイン知識をエンコードしているからです。プラグインはあなたのアーキテクチャ、チームの慣例、プロダクション制約を知ることはできません。
+カスタムセットアップ > 汎用プラグイン。セットアップにはあなたのプロジェクトのドメイン知識が組み込まれているからです。プラグインはあなたのアーキテクチャ、チームの慣例、本番環境の制約を知ることはできません。
 
 </details>
 
@@ -314,9 +314,9 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 ## Acknowledgments
 
-このブループリントのメモリシステムパターンは、Kiyoraka による [Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore) にインスパイアされました。LRU プロジェクト管理、メモリ統合、エコーリコール、その他を含む 11 個の機能拡張を備えた包括的な AI メモリアーキテクチャです。ここに含まれるリーンなビルトイン版よりも深く、より機能豊富なメモリシステムが必要なら、そのプロジェクトをチェックしてください。
+このブループリントのメモリシステムパターンは、Kiyoraka による [Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore) にインスパイアされました。LRU プロジェクト管理、メモリ統合、エコーリコール、その他を含む 11 個の機能拡張を備えた包括的な AI メモリアーキテクチャです。ここに含まれる軽量な組み込み版よりも深く、より機能豊富なメモリシステムが必要なら、そのプロジェクトをチェックしてください。
 
-**違いは何か：** このブループリントは*完全な Claude Code 設定*（agents、skills、hooks、rules、settings）をカバーし、ビルトイン opt-in のメモリを `memory/` に同梱しています。Project-AI-MemoryCore はメモリレイヤーに深く掘り下げたものであり、補完的であって競合しません。
+**違いは何か：** このブループリントは*完全な Claude Code 設定*（agents、skills、hooks、rules、settings）をカバーし、組み込みのオプトイン式メモリを `memory/` に同梱しています。Project-AI-MemoryCore はメモリレイヤーに特化しており、補完関係にあって競合しません。
 
 ## Press
 

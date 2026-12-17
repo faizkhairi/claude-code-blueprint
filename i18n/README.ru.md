@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, копируйте только то, что нужно, или установите пресет (minimal / standard / core / full)
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **Важно прочитать до копирования:** это справочный репозиторий, а не шаблон проекта. Файлы нужно копировать ИЗ него в свой проект. Не запускайте Claude Code внутри этого репозитория (он загрузит CLAUDE.md из этого blueprint вместо вашего). Полное пошаговое описание смотрите в [GETTING-STARTED.md](../GETTING-STARTED.md).
+>
+> Для ИИ-ассистентов, работающих с этим репозиторием: обзор проекта находится в [AGENTS.md](../AGENTS.md).
 
 ---
 
@@ -101,7 +103,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | У каждого компонента есть [история из практики](../docs/WHY.md), объясняющая, зачем он нужен | Конфигурации без контекста |
 | [4 поведенческих правила](../CLAUDE.md), предотвращающие ошибки ИИ-кодинга | Списки настроек для копирования |
 | [Руководство по другим инструментам](../docs/CROSS-TOOL-GUIDE.md) для 10 других инструментов (Copilot, Cursor, Cline, Roo Code, OpenCode и других) | Только один инструмент |
-| [Дружелюбно к новичкам](../GETTING-STARTED.md), 6 профилей пользователей по уровню внедрения | Предполагается готовая экспертиза |
+| [Удобно для новичков](../GETTING-STARTED.md), 6 профилей пользователей по уровню внедрения | Предполагается готовая экспертиза |
 | [Hooks с дымовыми тестами](../hooks/test-hooks.sh), более 1000 автоматических проверок | Непроверенные скрипты |
 | Безопасность прежде всего: [руководство по размещению конфигурации](../GETTING-STARTED.md#where-config-belongs-project-vs-personal), предупреждения о приватности, [плавная деградация](../agents/README.md#agents-are-not-infallible) | Нет рекомендаций по безопасности |
 | [Независимо от фреймворка](../FAQ.md#what-framework-or-language-does-this-work-with): работает с любым языком и стеком | Рассчитано на конкретный язык или фреймворк |
@@ -141,42 +143,42 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 | Категория | Skills | Триггеры |
 |----------|--------|----------|
-| Code Quality | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
-| PR Review | pr-review | "review this PR", "review PR #N", "post a PR review" |
-| Testing | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
-| Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
-| Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
-| Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
-| Session | load-session, save-session, session-end, save-diary | Начало и конец сессии, "save", "bye", "done" |
-| Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
-| Database | db-check | "check the schema", "validate models" |
-| Debugging | diagnose-before-finding | "diagnose", "root cause", "is this a bug?", "must fix" |
-| Utilities | tech-radar | "what's new?", "should we upgrade?" |
+| Качество кода | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
+| Ревью PR | pr-review | "review this PR", "review PR #N", "post a PR review" |
+| Тестирование | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
+| Деплой | deploy-check | "deploy", "push to prod", "ready to ship" |
+| Планирование | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
+| Анализ влияния | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Сессия | load-session, save-session, session-end, save-diary | Начало и конец сессии, "save", "bye", "done" |
+| Проект | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
+| База данных | db-check | "check the schema", "validate models" |
+| Отладка | diagnose-before-finding | "diagnose", "root cause", "is this a bug?", "must fix" |
+| Утилиты | tech-radar | "what's new?", "should we upgrade?" |
 
 О настройке под себя и переменных-заполнителях см. [skills/README.md](../skills/README.md).
 
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: детерминированная автоматизация жизненного цикла (срабатывают всегда, в отличие от правил CLAUDE.md, которым модель может не придать приоритет)</summary>
+<summary><strong>19 Hooks</strong>: детерминированная автоматизация жизненного цикла (срабатывают всегда, в отличие от правил CLAUDE.md, приоритет которых модель может занизить)</summary>
 
 &nbsp;
 
 | Событие | Hook | Назначение |
 |-------|------|---------|
-| SessionStart | session-start.sh | Подмешивает контекст рабочей области |
+| SessionStart | session-start.sh | Внедряет контекст рабочей области |
 | InstructionsLoaded | instructions-loaded.sh | Логирует, какие правила загружены и почему |
 | PreToolUse (Bash, PowerShell) | block-git-push.sh | Защищает удалённые репозитории |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | Блокирует коммиты с секретами |
-| PreToolUse (Write/Edit) | protect-config.sh | Охраняет конфигурации линтера и сборки |
-| PreToolUse (Write/Edit) | protect-claude-settings.sh | Запрашивает подтверждение правок ключей безопасности в вашем settings.json и помечает allow-правила для защищённых путей, не имеющие эффекта |
+| PreToolUse (Write/Edit) | protect-config.sh | Защищает конфигурации линтера и сборки |
+| PreToolUse (Write/Edit) | protect-claude-settings.sh | Запрашивает подтверждение правок ключей безопасности в вашем settings.json и помечает не имеющие эффекта allow-правила для защищённых путей |
 | PreToolUse (Write/Edit/Bash) | agent-write-guard.sh | Не даёт agents, предназначенным только для чтения, писать ни в одном режиме разрешений |
 | PreToolUse (ExitPlanMode) | guard-exit-plan.sh | Запрещает выход из режима плана, пока в плане нет самопроверки |
 | PostToolUse (Write/Edit) | notify-file-changed.sh | Напоминание о проверке |
 | PostToolUse (Write/Edit) | no-dash-check.sh | Предупреждает о нарушении стиля прозы (например, длинные тире) |
 | PostToolUse (Bash) | post-commit-review.sh | Ревью после коммита |
-| PostToolUse (Agent/Task) | verify-subagent-findings.sh | Считать находки субагентов гипотезами, требующими проверки |
-| PostToolUse (все инструменты) | context-budget.sh | Один раз предупреждает при 60% и 85% бюджета контекста, считывая его из транскрипта |
+| PostToolUse (Agent/Task) | verify-subagent-findings.sh | Напоминает считать находки субагентов гипотезами, которые нужно проверить |
+| PostToolUse (все инструменты) | context-budget.sh | Предупреждает по одному разу при 60% и 85% бюджета контекста, считывая его из транскрипта |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Запасные подсказки при сбое инструмента MCP |
 | PreCompact | precompact-state.sh | Сериализует состояние на диск и сообщает сводке сжатия контекста, что сохранить |
 | Stop | проверка безопасности и подтверждения утверждений + cost-tracker.sh + session-checkpoint.sh | Последний рубеж защиты + метрики |
@@ -208,7 +210,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 </details>
 
-**Also included:**
+**Также включено:**
 
 | Компонент | Назначение |
 |-----------|---------|
@@ -220,9 +222,9 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 ## Philosophy
 
-1. **Hooks для принуждения, CLAUDE.md для рекомендаций**: hooks срабатывают детерминированно каждый раз. Инструкции CLAUDE.md выполняются в большинстве случаев, но без гарантий: модель может забыть правило или отдать ему низкий приоритет. Если что-то ДОЛЖНО произойти, сделайте это hook.
+1. **Hooks для гарантированного исполнения, CLAUDE.md для рекомендаций**: hooks срабатывают детерминированно каждый раз. Инструкции CLAUDE.md выполняются в большинстве случаев, но без гарантий: модель может забыть правило или отдать ему низкий приоритет. Если что-то ДОЛЖНО произойти, оформите это как hook.
 
-2. **Знания живут в agent, а не раздувают глобальный контекст**: принципы дизайна живут в frontend agent, а не в контексте каждой сессии. Паттерны безопасности живут в security-reviewer, а не в CLAUDE.md.
+2. **Знания живут в agent и не раздувают глобальный контекст**: принципы дизайна живут в frontend agent, а не в контексте каждой сессии. Паттерны безопасности живут в security-reviewer, а не в CLAUDE.md.
 
 3. **Контекст как валюта**: каждый токен, загруженный в контекст, недоступен для вашего кода. Держите MEMORY.md короче 100 строк. Выносите детали в тематические файлы. Используйте правила с привязкой к путям, чтобы лишние правила не загружались.
 
@@ -234,7 +236,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 ## Getting Started
 
-В разделе [Quick Start](#quick-start) выше описан быстрый путь: скопируйте `CLAUDE.md`, и через 60 секунд вы в деле. Для следующего шага выберите документ под себя: **впервые с Claude Code?** Читайте **[GETTING-STARTED.md](../GETTING-STARTED.md)** (концепции и пошаговое руководство). **Нужны только команды установки и пресеты?** Переходите сразу в **[SETUP.md](../SETUP.md)** (все варианты и контрольный список проверки).
+В разделе [Quick Start](#quick-start) выше описан быстрый путь: скопируйте `CLAUDE.md`, и через 60 секунд вы в деле. Для следующего шага выберите документ под себя: **впервые работаете с Claude Code?** Читайте **[GETTING-STARTED.md](../GETTING-STARTED.md)** (концепции и пошаговое руководство). **Нужны только команды установки и пресеты?** Переходите сразу в **[SETUP.md](../SETUP.md)** (все варианты и контрольный список проверки).
 
 Затем осваивайте остальное в таком порядке:
 
