@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, copy only what you need, or install a preset (minimal / standard / core / full)
 
-[English](README.md) | [日本語](i18n/README.ja.md) | [한국어](i18n/README.ko.md) | [简体中文](i18n/README.zh.md) | [繁體中文](i18n/README.zh-TW.md) | [Français](i18n/README.fr.md) | [Deutsch](i18n/README.de.md) | [Русский](i18n/README.ru.md) | [Español](i18n/README.es.md) | [Português (Brasil)](i18n/README.pt-BR.md) | [Bahasa Indonesia](i18n/README.id.md)
+<sub>[English](README.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [简体中文](i18n/README.zh.md) · [繁體中文](i18n/README.zh-TW.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [Русский](i18n/README.ru.md) · [Español](i18n/README.es.md) · [Português (Brasil)](i18n/README.pt-BR.md) · [Bahasa Indonesia](i18n/README.id.md)</sub>
 
 <img src="assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **Heads up before you copy:** This is a reference repo, not a project template. You'll copy files OUT of it into your own project. Don't run Claude Code inside this repository (it'll load this blueprint's CLAUDE.md instead of yours). See [GETTING-STARTED.md](GETTING-STARTED.md) for the full walkthrough.
+>
+> For AI assistants working in this repo: see [AGENTS.md](AGENTS.md) for orientation.
 
 ---
 

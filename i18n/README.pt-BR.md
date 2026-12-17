@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, copie só o que precisar ou instale um preset (minimal / standard / core / full)
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **Atenção antes de copiar:** este é um repositório de referência, não um template de projeto. Você vai copiar arquivos DAQUI para o seu próprio projeto. Não rode o Claude Code dentro deste repositório (ele carregaria o CLAUDE.md deste blueprint em vez do seu). Veja o passo a passo completo em [GETTING-STARTED.md](../GETTING-STARTED.md).
+>
+> Para assistentes de IA que trabalham neste repositório: consulte [AGENTS.md](../AGENTS.md) para se orientar.
 
 ---
 
@@ -62,7 +64,7 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 
 | Componente | Custo em tokens | Quando é carregado |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~3300 | Em toda abertura de sessão |
+| **CLAUDE.md** | ~3300 | No início de toda sessão |
 | **Uma regra sempre ativa** (session-lifecycle) | ~770 | Em toda sessão |
 | **Uma regra com escopo de caminho** (testing, schema, api) | ~1070-1670 | Somente ao editar arquivos correspondentes, senão **zero** |
 | **Uma skill** (review-full, test-check, deploy-check) | ~540-1490 | Somente quando a frase de ativação é usada |
@@ -81,7 +83,7 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 |---------|-----------|---------------|
 | **Iniciante completo** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 minuto: basta copiar o CLAUDE.md |
 | **Dev solo, projeto pequeno** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5 minutos |
-| **Startup pequena (2-5 devs)** | O acima + regras compartilhadas + 2-3 agents | Veja [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) |
+| **Startup pequena (2-5 devs)** | Tudo acima + regras compartilhadas + 2-3 agents | Veja [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) |
 | **Time estabelecido (5+ devs)** | Blueprint completo, adaptado | Faça um fork, personalize, versione a configuração compartilhada |
 | **Aprendendo a programar** | Somente [GETTING-STARTED.md](../GETTING-STARTED.md) | Ignore agents/skills/memory até se sentir confortável |
 | **Vindo de outra ferramenta** | [CROSS-TOOL-GUIDE.md](../docs/CROSS-TOOL-GUIDE.md) | Os conceitos se transferem; veja as seções *Copilot/Cursor in depth* |
@@ -96,11 +98,11 @@ Cresça conforme a necessidade: comece pelo CLAUDE.md (acima), adicione alguns h
 
 Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, e explicamos por que cada um existe.
 
-| Este Blueprint | Repositórios de config genéricos |
+| Este blueprint | Repositórios de config genéricos |
 |---------------|---------------------|
 | Cada componente tem uma [história real](../docs/WHY.md) que explica por que existe | Configs sem contexto |
 | [4 regras de comportamento](../CLAUDE.md) que evitam erros de programação com IA | Listas de settings para copiar |
-| [Guia entre ferramentas](../docs/CROSS-TOOL-GUIDE.md) para outras 10 ferramentas (Copilot, Cursor, Cline, Roo Code, OpenCode e mais) | Apenas uma ferramenta |
+| [Guia multiferramentas](../docs/CROSS-TOOL-GUIDE.md) para outras 10 ferramentas (Copilot, Cursor, Cline, Roo Code, OpenCode e mais) | Apenas uma ferramenta |
 | [Amigável para iniciantes](../GETTING-STARTED.md) com 6 personas de adoção | Pressupõe experiência |
 | [Hooks com smoke test](../hooks/test-hooks.sh) e mais de 1000 verificações automatizadas | Scripts sem teste |
 | Segurança em primeiro lugar: [guia de onde colocar a config](../GETTING-STARTED.md#where-config-belongs-project-vs-personal), avisos de privacidade, [degradação graciosa](../agents/README.md#agents-are-not-infallible) | Sem orientação de segurança |
@@ -111,7 +113,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 ## What's Inside
 
 <details>
-<summary><strong>12 Agents</strong>: Subagents especializados com níveis de modelo (opus/sonnet/haiku)</summary>
+<summary><strong>12 Agents</strong>: subagents especializados com níveis de modelo (opus/sonnet/haiku)</summary>
 
 &nbsp;
 
@@ -130,12 +132,12 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 | architecture-reviewer | sonnet | Direção de dependências, arquivos gigantes, código morto, modularidade (somente leitura por intenção) |
 | memory-curator | sonnet | Audita seu diretório de memória em busca de órfãos, índice desatualizado, links quebrados e entradas obsoletas (apenas relatório) |
 
-"Somente leitura por intenção" significa `permissionMode: plan`, que só vale quando a sua sessão principal roda no modo default ou dontAsk; agents que definem `memory` ainda podem escrever. Veja [agents/README.md](../agents/README.md) para modos de permissão, níveis relativos de custo, campos do frontmatter e maxTurns. Os aliases `opus`, `sonnet` e `haiku` apontam para o modelo mais novo de cada família (Opus 5.5, Sonnet 5.5 e Haiku 5.5 na API da Anthropic até novembro de 2026), então os arquivos de agent não precisam de edição quando um novo modelo é lançado.
+"Somente leitura por intenção" significa `permissionMode: plan`, que só vale quando a sua sessão principal roda no modo default ou dontAsk; agents que definem `memory` ainda podem escrever. Veja [agents/README.md](../agents/README.md) para modos de permissão, níveis relativos de custo, campos do frontmatter e maxTurns. Os aliases `opus`, `sonnet` e `haiku` apontam para o modelo mais novo de cada família (Opus 5.5, Sonnet 5.5 e Haiku 5.5 na API da Anthropic em novembro de 2026), então os arquivos de agent não precisam de edição quando um novo modelo é lançado.
 
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: Workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
+<summary><strong>21 Skills</strong>: workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
 
 &nbsp;
 
@@ -158,7 +160,7 @@ Veja [skills/README.md](../skills/README.md) para personalização e configuraç
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: Automação determinística do ciclo de vida (sempre disparam, ao contrário das regras do CLAUDE.md, que o modelo pode deixar em segundo plano)</summary>
+<summary><strong>19 Hooks</strong>: automação determinística do ciclo de vida (sempre disparam, ao contrário das regras do CLAUDE.md, que o modelo pode deixar em segundo plano)</summary>
 
 &nbsp;
 
@@ -171,7 +173,7 @@ Veja [skills/README.md](../skills/README.md) para personalização e configuraç
 | PreToolUse (Write/Edit) | protect-config.sh | Protege configs de linter e de build |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | Pede confirmação para edições nas chaves de segurança do seu próprio settings.json e sinaliza regras allow sem efeito para caminhos protegidos |
 | PreToolUse (Write/Edit/Bash) | agent-write-guard.sh | Mantém os agents somente leitura realmente somente leitura em qualquer modo de permissão |
-| PreToolUse (ExitPlanMode) | guard-exit-plan.sh | Nega a saída do modo de plano até que o plano traga sua autoauditoria |
+| PreToolUse (ExitPlanMode) | guard-exit-plan.sh | Nega a saída do modo de planejamento até que o plano traga sua autoauditoria |
 | PostToolUse (Write/Edit) | notify-file-changed.sh | Lembrete de verificação |
 | PostToolUse (Write/Edit) | no-dash-check.sh | Avisa sobre violação de estilo de prosa (exemplo: travessões) |
 | PostToolUse (Bash) | post-commit-review.sh | Revisão pós-commit |
@@ -191,7 +193,7 @@ Veja [hooks/README.md](../hooks/README.md) para o ciclo de vida completo, o guia
 </details>
 
 <details>
-<summary><strong>6 Rules</strong>: Restrições de comportamento com escopo de caminho (carregadas somente ao editar arquivos correspondentes)</summary>
+<summary><strong>6 Rules</strong>: restrições de comportamento com escopo de caminho (carregadas somente ao editar arquivos correspondentes)</summary>
 
 &nbsp;
 
@@ -213,8 +215,8 @@ Veja [rules/README.md](../rules/README.md) para criar regras personalizadas.
 | Componente | Finalidade |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Template de regras de comportamento validadas em projetos reais |
-| [**Settings Template**](../examples/settings-template.json) | Configuração completa de hooks + permissões |
-| [**Memory System**](../memory/) | Opcional e já incluído: o Claude lembra preferências e o contexto das sessões entre execuções (ignorado pelo git, por privacidade) |
+| [**Template de settings**](../examples/settings-template.json) | Configuração completa de hooks + permissões |
+| [**Sistema de memória**](../memory/) | Opcional e já incluído: o Claude lembra preferências e o contexto das sessões entre execuções (ignorado pelo git, por privacidade) |
 
 ---
 
@@ -252,9 +254,9 @@ Depois, avance para o resto nesta ordem:
 
 | | | |
 |:--|:--|:--|
-| **[Arquitetura](../docs/ARCHITECTURE.md)** | **[Guia de Settings](../docs/SETTINGS-GUIDE.md)** | **[Histórias de batalha](../docs/WHY.md)** |
+| **[Arquitetura](../docs/ARCHITECTURE.md)** | **[Guia de settings](../docs/SETTINGS-GUIDE.md)** | **[Histórias de batalha](../docs/WHY.md)** |
 | Design do sistema, ciclo de vida dos hooks, relações entre componentes | Cada variável de ambiente, permissão e hook explicados com a justificativa | Os incidentes e as lições por trás de cada componente |
-| **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Guia entre ferramentas](../docs/CROSS-TOOL-GUIDE.md)** |
+| **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Guia multiferramentas](../docs/CROSS-TOOL-GUIDE.md)** |
 | Economia de tokens, impacto no custo, métricas de qualidade | Configs prontas para copiar para uso solo, em equipe e em CI/CD | Copilot, Cursor, Cline, Roo Code, OpenCode e mais (10 outras ferramentas) |
 | **[FAQ](../FAQ.md)** | **[Primeiros passos](../GETTING-STARTED.md)** | **[Solução de problemas](../TROUBLESHOOTING.md)** |
 | As principais perguntas da comunidade respondidas | Do zero ao produtivo em 30 minutos | Problemas comuns e correções |
@@ -271,14 +273,14 @@ Depois, avance para o resto nesta ordem:
 
 **É avançado demais para mim?** Não. Comece com um arquivo (CLAUDE.md). Adicione mais só quando precisar. [Saiba mais...](../FAQ.md#im-a-juniorintermediate-developer-is-this-for-me)
 
-**Qual plano eu preciso?** Funciona no Pro, Max, Team, Enterprise e na API. Hooks são gratuitos em todos os planos. [Saiba mais...](../FAQ.md#which-claude-code-plan-do-i-need-does-this-work-with-pro--max--api)
+**De qual plano eu preciso?** Funciona no Pro, Max, Team, Enterprise e na API. Hooks são gratuitos em todos os planos. [Saiba mais...](../FAQ.md#which-claude-code-plan-do-i-need-does-this-work-with-pro--max--api)
 
 **Um colega te mandou isto?** Comece aqui: [guia rápido para quem veio por indicação](../FAQ.md#a-colleague-sent-me-this-link-what-do-i-do-first).
 
 ---
 
 <details>
-<summary><strong>Plugin Compatibility</strong></summary>
+<summary><strong>Compatibilidade com plugins</strong></summary>
 
 &nbsp;
 
@@ -312,7 +314,7 @@ Configuração própria > plugins genéricos, porque a sua configuração codifi
 
 ## Acknowledgments
 
-O padrão do sistema de memória deste blueprint foi inspirado no [Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore) de Kiyoraka, uma arquitetura de memória de IA abrangente com 11 extensões de recursos (gerenciamento de projetos com LRU, consolidação de memória, echo recall e mais). Se você quer um sistema de memória mais profundo e com mais recursos do que a versão enxuta embutida aqui, conheça esse projeto.
+O padrão do sistema de memória deste blueprint foi inspirado no [Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore) de Kiyoraka, uma arquitetura de memória de IA abrangente com 11 extensões de recursos (gerenciamento de projetos com LRU, consolidação de memória, recuperação por eco e mais). Se você quer um sistema de memória mais profundo e com mais recursos do que a versão enxuta embutida aqui, conheça esse projeto.
 
 **Como eles se diferenciam:** este blueprint cobre a *configuração completa do Claude Code* (agents, skills, hooks, rules, settings) e traz uma memória embutida e opcional em `memory/`. O Project-AI-MemoryCore se aprofunda especificamente na camada de memória; eles são complementares, não concorrentes.
 

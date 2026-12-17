@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**，只複製你需要的，或安裝預設組合（minimal / standard / core / full）
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **複製前請注意：** 這是參考用的儲存庫，不是專案範本。你要把檔案從這裡複製到自己的專案中。請**不要**在本儲存庫內執行 Claude Code（它會載入這份藍圖的 CLAUDE.md，而不是你專案的 CLAUDE.md）。完整流程請參閱 [GETTING-STARTED.md](../GETTING-STARTED.md)。
+>
+> 協助使用此儲存庫的 AI 助理：請參閱 [AGENTS.md](../AGENTS.md) 取得指引。
 
 ---
 
@@ -81,14 +83,14 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 |---------|-----------|---------------|
 | **完全新手** | [從這裡開始](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 分鐘：只要複製 CLAUDE.md |
 | **獨立開發者，小專案** | [CLAUDE.md](../CLAUDE.md) + 2 個 hook | 5 分鐘 |
-| **小型新創（2-5 位開發者）** | 以上 + 共用規則 + 2-3 個 agents | 請參閱 [團隊設定](../GETTING-STARTED.md#setting-up-for-teams) |
+| **小型新創（2-5 位開發者）** | 以上 + 共用規則 + 2-3 個 agents | 請參閱[團隊設定](../GETTING-STARTED.md#setting-up-for-teams) |
 | **成熟團隊（5 位以上開發者）** | 完整藍圖，依需求調整 | Fork、客製化、提交共用設定 |
 | **學習寫程式中** | 只看 [GETTING-STARTED.md](../GETTING-STARTED.md) | 在熟悉之前先忽略 agents/skills/memory |
 | **從其他工具轉過來** | [CROSS-TOOL-GUIDE.md](../docs/CROSS-TOOL-GUIDE.md) | 概念可以沿用；請參閱 *Copilot/Cursor in depth* 各節 |
 
 ### Your Progression
 
-依需求循序成長：先從 CLAUDE.md（見上）開始，加入幾個 hooks，等工作流程成熟後再加入 agents/skills/rules。`core` 預設是不錯的中間一步。確切順序請見下方的[建議導入路徑](#recommended-adoption-path)，而 [預設組合](../docs/PRESETS.md) 提供各個層級可直接複製的設定。
+依需求循序成長：先從 CLAUDE.md（見上）開始，加入幾個 hooks，等工作流程成熟後再加入 agents/skills/rules。`core` 預設是不錯的中間一步。確切順序請見下方的[建議導入路徑](#recommended-adoption-path)，而[預設組合](../docs/PRESETS.md) 提供各個層級可直接複製的設定。
 
 ---
 
@@ -182,7 +184,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | Stop | 安全與主張佐證檢查 + cost-tracker.sh + session-checkpoint.sh | 最後一道防線 + 指標 |
 | SessionEnd | session-checkpoint.sh | 保證最後一次儲存 |
 
-另外還有 2 個工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署；以及一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「19 hooks」的總數。
+另外還有 2 個工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署，以及一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「19 hooks」的總數。
 
 執行 `bash hooks/test-hooks.sh` 即可確認所有 hooks 都通過（超過 1,000 項自動化檢查）。
 

@@ -15,7 +15,7 @@ In 60 Sekunden startklar. Eine Datei kopieren. Mehr hinzufügen, wenn dein Proje
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, kopiere nur, was du brauchst, oder installiere ein Preset (minimal / standard / core / full)
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@ In 60 Sekunden startklar. Eine Datei kopieren. Mehr hinzufügen, wenn dein Proje
 ---
 
 > **Kurzer Hinweis vor dem Kopieren:** Dies ist ein Referenz-Repository, keine Projektvorlage. Du kopierst Dateien von hier in dein eigenes Projekt. Starte Claude Code nicht in diesem Repository (es würde die CLAUDE.md dieses Blueprints laden statt deiner eigenen). Die vollständige Anleitung findest du in [GETTING-STARTED.md](../GETTING-STARTED.md).
+>
+> Für KI-Assistenten, die in diesem Repository arbeiten: Einen Überblick bietet [AGENTS.md](../AGENTS.md).
 
 ---
 
@@ -65,7 +67,7 @@ Jede Datei, die du kopierst, verursacht wiederkehrende Kontextkosten pro Sitzung
 | **CLAUDE.md** | ~3300 | Bei jedem Sitzungsstart |
 | **Eine immer aktive Regel** (session-lifecycle) | ~770 | In jeder Sitzung |
 | **Eine pfadbezogene Regel** (testing, schema, api) | ~1070-1670 | Nur beim Bearbeiten passender Dateien, sonst **null** |
-| **Ein Skill** (review-full, test-check, deploy-check) | ~540-1490 | Nur, wenn seine Auslöse-Formulierung verwendet wird |
+| **Ein Skill** (review-full, test-check, deploy-check) | ~540-1490 | Nur, wenn seine Auslöseformulierung verwendet wird |
 | **Hooks** (alle zusammen) | **Null** | Sie laufen außerhalb von Claudes Kontext |
 | **Ein Agent** (pro Start) | Volles Kontextfenster | Nur, wenn du ihn aufrufst |
 
@@ -94,7 +96,7 @@ Wachse nach Bedarf: Beginne mit CLAUDE.md (siehe oben), füge ein paar Hooks hin
 
 ## What Makes This Different
 
-Andere Repos kippen dir dutzende Agents vor die Tür. Wir geben dir **12** und erklären, warum es jeden einzelnen gibt.
+Andere Repos kippen dir Dutzende Agents vor die Tür. Wir geben dir **12** und erklären, warum es jeden einzelnen gibt.
 
 | Dieses Blueprint | Generische Konfigurations-Repos |
 |---------------|---------------------|
@@ -111,7 +113,7 @@ Andere Repos kippen dir dutzende Agents vor die Tür. Wir geben dir **12** und e
 ## What's Inside
 
 <details>
-<summary><strong>12 Agents</strong>: Spezialisierte Subagents mit Modellstufen (opus/sonnet/haiku)</summary>
+<summary><strong>12 Agents</strong>: spezialisierte Subagents mit Modellstufen (opus/sonnet/haiku)</summary>
 
 &nbsp;
 
@@ -135,30 +137,30 @@ Andere Repos kippen dir dutzende Agents vor die Tür. Wir geben dir **12** und e
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: Per natürlicher Sprache ausgelöste Workflows (jeder läuft auch als `/name`-Befehl)</summary>
+<summary><strong>21 Skills</strong>: per natürlicher Sprache ausgelöste Workflows (jeder läuft auch als `/name`-Befehl)</summary>
 
 &nbsp;
 
 | Kategorie | Skills | Auslöser |
 |----------|--------|----------|
-| Code Quality | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
-| PR Review | pr-review | "review this PR", "review PR #N", "post a PR review" |
-| Testing | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
+| Codequalität | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
+| PR-Review | pr-review | "review this PR", "review PR #N", "post a PR review" |
+| Tests | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
-| Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
-| Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
-| Session | load-session, save-session, session-end, save-diary | Sitzungsstart/-ende, "save", "bye", "done" |
-| Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
-| Database | db-check | "check the schema", "validate models" |
+| Planung | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
+| Auswirkungsanalyse | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Sitzung | load-session, save-session, session-end, save-diary | Sitzungsstart/-ende, "save", "bye", "done" |
+| Projekt | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
+| Datenbank | db-check | "check the schema", "validate models" |
 | Debugging | diagnose-before-finding | "diagnose", "root cause", "is this a bug?", "must fix" |
-| Utilities | tech-radar | "what's new?", "should we upgrade?" |
+| Hilfswerkzeuge | tech-radar | "what's new?", "should we upgrade?" |
 
 Anpassung und Einrichtung der Platzhaltervariablen findest du in [skills/README.md](../skills/README.md).
 
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: Deterministische Lifecycle-Automatisierung (feuert immer, anders als CLAUDE.md-Regeln, die das Modell geringer gewichten kann)</summary>
+<summary><strong>19 Hooks</strong>: deterministische Lifecycle-Automatisierung (feuert immer, anders als CLAUDE.md-Regeln, die das Modell geringer gewichten kann)</summary>
 
 &nbsp;
 
@@ -173,25 +175,25 @@ Anpassung und Einrichtung der Platzhaltervariablen findest du in [skills/README.
 | PreToolUse (Write/Edit/Bash) | agent-write-guard.sh | Schreibgeschützte Agents in jedem Berechtigungsmodus schreibgeschützt halten |
 | PreToolUse (ExitPlanMode) | guard-exit-plan.sh | Das Verlassen des Plan-Modus verweigern, bis der Plan sein Self-Audit enthält |
 | PostToolUse (Write/Edit) | notify-file-changed.sh | Erinnerung zur Verifizierung |
-| PostToolUse (Write/Edit) | no-dash-check.sh | Vor einem Verstoß gegen den Prosa-Stil warnen (Beispiel: Gedankenstriche) |
+| PostToolUse (Write/Edit) | no-dash-check.sh | Vor einem Verstoß gegen den Prosa-Stil warnen (Beispiel: Geviertstriche) |
 | PostToolUse (Bash) | post-commit-review.sh | Review nach dem Commit |
 | PostToolUse (Agent/Task) | verify-subagent-findings.sh | Ergebnisse von Subagents als zu prüfende Hypothesen behandeln |
 | PostToolUse (alle Tools) | context-budget.sh | Einmal bei 60% und 85% des Kontextbudgets warnen, aus dem Transkript gelesen |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Ausweichhinweise, wenn ein MCP-Tool fehlschlägt |
-| PreCompact | precompact-state.sh | Zustand auf Platte serialisieren + der Kompaktierungs-Zusammenfassung sagen, was erhalten bleiben soll |
+| PreCompact | precompact-state.sh | Zustand auf den Datenträger serialisieren + der Kompaktierungszusammenfassung sagen, was erhalten bleiben soll |
 | Stop | Sicherheits- und Belegprüfung + cost-tracker.sh + session-checkpoint.sh | Letzte Verteidigungslinie + Metriken |
 | SessionEnd | session-checkpoint.sh | Garantierte abschließende Sicherung |
 
-Dazu 2 Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet, sowie ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger vor dem Veröffentlichen für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zu den „19 hooks“ der Gesamtzahl.
+Dazu 2 Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet, sowie ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger, der vor dem Veröffentlichen läuft, für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zur Gesamtzahl „19 hooks“.
 
-Führe `bash hooks/test-hooks.sh` aus, um zu prüfen, dass alle Hooks bestehen (über 1000 automatisierte Prüfungen).
+Führe `bash hooks/test-hooks.sh` aus, um zu prüfen, dass alle Hooks die Tests bestehen (über 1000 automatisierte Prüfungen).
 
 Den vollständigen Lifecycle, den Testleitfaden und die Designprinzipien findest du in [hooks/README.md](../hooks/README.md).
 
 </details>
 
 <details>
-<summary><strong>6 Rules</strong>: Pfadbezogene Verhaltensvorgaben (werden nur beim Bearbeiten passender Dateien geladen)</summary>
+<summary><strong>6 Rules</strong>: pfadbezogene Verhaltensvorgaben (werden nur beim Bearbeiten passender Dateien geladen)</summary>
 
 &nbsp;
 
@@ -286,7 +288,7 @@ Dieses Blueprint ist als **eigenständige Konfiguration** konzipiert; es werden 
 
 **Bekannte Probleme:**
 - **Plugins, die CLAUDE.md ändern**, können deine eigenen Verhaltensregeln überschreiben
-- **Plugins, die Hooks auf denselben Events hinzufügen** (z. B. Stop, PreToolUse), addieren sich zu deinen Hooks; das kann zu Verlangsamungen oder widersprüchlichen Anweisungen führen
+- **Plugins, die Hooks auf denselben Events hinzufügen** (z. B. Stop, PreToolUse), laufen zusätzlich zu deinen Hooks; das kann zu Verlangsamungen oder widersprüchlichen Anweisungen führen
 - **Plugins, die Kontext einspeisen**, verbrauchen Tokens aus deinem Kontextfenster und lassen weniger Platz für deine Agents und dein Memory-System
 - **MCP-Server-Plugins** funktionieren gut neben dieser Einrichtung: Sie fügen Tools hinzu, keine Regeln, daher gibt es keinen Konflikt
 

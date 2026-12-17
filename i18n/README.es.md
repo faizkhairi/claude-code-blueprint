@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, copia solo lo que necesites o instala un preset (minimal / standard / core / full)
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **Aviso antes de copiar:** Este es un repositorio de referencia, no una plantilla de proyecto. Vas a copiar archivos DESDE aquí hacia tu propio proyecto. No ejecutes Claude Code dentro de este repositorio (cargaría el CLAUDE.md de este blueprint en lugar del tuyo). Consulta [GETTING-STARTED.md](../GETTING-STARTED.md) para ver el recorrido completo.
+>
+> Para asistentes de IA que trabajan en este repositorio: consulta [AGENTS.md](../AGENTS.md) para orientarte.
 
 ---
 
@@ -96,7 +98,7 @@ Crece según lo necesites: empieza con CLAUDE.md (arriba), añade unos pocos hoo
 
 Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te explicamos por qué existe cada uno.
 
-| Este Blueprint | Repositorios de configuración genéricos |
+| Este blueprint | Repositorios de configuración genéricos |
 |---------------|---------------------|
 | Cada componente tiene una [historia real](../docs/WHY.md) que explica por qué existe | Configuraciones sin contexto |
 | [4 reglas de comportamiento](../CLAUDE.md) que evitan errores de programación con IA | Listas de ajustes para copiar |
@@ -111,7 +113,7 @@ Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te ex
 ## What's Inside
 
 <details>
-<summary><strong>12 Agents</strong>: Subagentes especializados con niveles de modelo (opus/sonnet/haiku)</summary>
+<summary><strong>12 Agents</strong>: subagents especializados con niveles de modelo (opus/sonnet/haiku)</summary>
 
 &nbsp;
 
@@ -130,12 +132,12 @@ Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te ex
 | architecture-reviewer | sonnet | Dirección de dependencias, archivos gigantes, código muerto, modularidad (pensado como solo lectura) |
 | memory-curator | sonnet | Audita tu directorio de memoria en busca de huérfanos, desfase del índice, enlaces rotos y entradas obsoletas (solo informa) |
 
-"Pensado como solo lectura" significa `permissionMode: plan`, que solo se cumple cuando tu sesión principal se ejecuta en modo default o dontAsk; los agents que definen `memory` aún pueden escribir. Consulta [agents/README.md](../agents/README.md) para ver los modos de permisos, los niveles de coste relativo, los campos del frontmatter y maxTurns. Los alias `opus`, `sonnet` y `haiku` apuntan al modelo más reciente de cada familia (Opus 5.5, Sonnet 5.5 y Haiku 5.5 en la API de Anthropic a noviembre de 2026), así que los archivos de los agents no necesitan cambios cuando sale un modelo nuevo.
+«Pensado como solo lectura» significa `permissionMode: plan`, que solo se cumple cuando tu sesión principal se ejecuta en modo default o dontAsk; los agents que definen `memory` aún pueden escribir. Consulta [agents/README.md](../agents/README.md) para ver los modos de permisos, los niveles de coste relativo, los campos del frontmatter y maxTurns. Los alias `opus`, `sonnet` y `haiku` apuntan al modelo más reciente de cada familia (Opus 5.5, Sonnet 5.5 y Haiku 5.5 en la API de Anthropic a noviembre de 2026), así que los archivos de los agents no necesitan cambios cuando sale un modelo nuevo.
 
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: Flujos de trabajo activados con lenguaje natural (cada uno también se ejecuta como comando `/name`)</summary>
+<summary><strong>21 Skills</strong>: flujos de trabajo activados con lenguaje natural (cada uno también se ejecuta como comando `/name`)</summary>
 
 &nbsp;
 
@@ -158,7 +160,7 @@ Consulta [skills/README.md](../skills/README.md) para la personalización y la c
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: Automatización determinista del ciclo de vida (siempre se ejecutan, a diferencia de las reglas de CLAUDE.md, a las que el modelo puede restar prioridad)</summary>
+<summary><strong>19 Hooks</strong>: automatización determinista del ciclo de vida (siempre se ejecutan, a diferencia de las reglas de CLAUDE.md, a las que el modelo puede restar prioridad)</summary>
 
 &nbsp;
 
@@ -175,7 +177,7 @@ Consulta [skills/README.md](../skills/README.md) para la personalización y la c
 | PostToolUse (Write/Edit) | notify-file-changed.sh | Recordatorio de verificación |
 | PostToolUse (Write/Edit) | no-dash-check.sh | Avisar de una infracción de estilo en la prosa (ejemplo: rayas largas) |
 | PostToolUse (Bash) | post-commit-review.sh | Revisión posterior al commit |
-| PostToolUse (Agent/Task) | verify-subagent-findings.sh | Tratar los hallazgos de los subagentes como hipótesis por verificar |
+| PostToolUse (Agent/Task) | verify-subagent-findings.sh | Tratar los hallazgos de los subagents como hipótesis por verificar |
 | PostToolUse (todas las herramientas) | context-budget.sh | Avisar una vez al 60% y al 85% del presupuesto de contexto, leído de la transcripción |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Orientación alternativa cuando falla una herramienta MCP |
 | PreCompact | precompact-state.sh | Serializar el estado a disco e indicar al resumen de compactación qué conservar |
@@ -191,7 +193,7 @@ Consulta [hooks/README.md](../hooks/README.md) para ver el ciclo de vida complet
 </details>
 
 <details>
-<summary><strong>6 Rules</strong>: Restricciones de comportamiento con alcance por ruta (se cargan solo al editar archivos que coinciden)</summary>
+<summary><strong>6 Rules</strong>: restricciones de comportamiento con alcance por ruta (se cargan solo al editar archivos que coinciden)</summary>
 
 &nbsp;
 
@@ -213,8 +215,8 @@ Consulta [rules/README.md](../rules/README.md) para crear reglas personalizadas.
 | Componente | Propósito |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Plantilla de reglas de comportamiento contrastada en proyectos reales |
-| [**Settings Template**](../examples/settings-template.json) | Configuración completa de hooks y permisos |
-| [**Memory System**](../memory/) | Opcional e integrado: Claude recuerda preferencias y contexto de sesión entre ejecuciones (excluido de git por privacidad) |
+| [**Plantilla de ajustes**](../examples/settings-template.json) | Configuración completa de hooks y permisos |
+| [**Sistema de memoria**](../memory/) | Opcional e integrado: Claude recuerda preferencias y contexto de sesión entre ejecuciones (excluido de git por privacidad) |
 
 ---
 
@@ -252,15 +254,15 @@ Después ve incorporando el resto en este orden:
 
 | | | |
 |:--|:--|:--|
-| **[Architecture](../docs/ARCHITECTURE.md)** | **[Settings Guide](../docs/SETTINGS-GUIDE.md)** | **[Battle Stories](../docs/WHY.md)** |
+| **[Architecture](../docs/ARCHITECTURE.md)** | **[Guía de ajustes](../docs/SETTINGS-GUIDE.md)** | **[Historias reales](../docs/WHY.md)** |
 | Diseño del sistema, ciclo de vida de los hooks, relaciones entre componentes | Cada variable de entorno, permiso y hook explicado con su justificación | Los incidentes y lecciones detrás de cada componente |
-| **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Cross-Tool Guide](../docs/CROSS-TOOL-GUIDE.md)** |
+| **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Guía multiherramienta](../docs/CROSS-TOOL-GUIDE.md)** |
 | Ahorro de tokens, impacto en costes, métricas de calidad | Configuraciones listas para copiar para uso individual, equipos y CI/CD | Copilot, Cursor, Cline, Roo Code, OpenCode y más (10 herramientas más) |
-| **[FAQ](../FAQ.md)** | **[Getting Started](../GETTING-STARTED.md)** | **[Troubleshooting](../TROUBLESHOOTING.md)** |
+| **[FAQ](../FAQ.md)** | **[Primeros pasos](../GETTING-STARTED.md)** | **[Solución de problemas](../TROUBLESHOOTING.md)** |
 | Respuestas a las preguntas más frecuentes de la comunidad | De cero a productivo en 30 minutos | Problemas comunes y soluciones |
-| **[Setup Guide](../SETUP.md)** | **[Case Studies](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
+| **[Guía de instalación](../SETUP.md)** | **[Casos de estudio](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
 | Instalador automático + lista de verificación | Historias de adopción y métricas de antes y después (la primera entrada es la del propio mantenedor; se aceptan aportes de quienes lo adopten) | Dirección del proyecto y próximos pasos |
-| **[Self-Monitoring](../docs/SELF-MONITORING.md)** | | |
+| **[Autosupervisión](../docs/SELF-MONITORING.md)** | | |
 | Patrones opcionales: gitleaks en pre-commit + agent memory-curator | | |
 
 ---
@@ -278,7 +280,7 @@ Después ve incorporando el resto en este orden:
 ---
 
 <details>
-<summary><strong>Plugin Compatibility</strong></summary>
+<summary><strong>Compatibilidad con plugins</strong></summary>
 
 &nbsp;
 

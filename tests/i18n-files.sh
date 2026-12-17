@@ -7,8 +7,9 @@
 # translation cannot ship without its bindings. To add a language, see "Adding a
 # translation" in CONTRIBUTING.md.
 #
-# CJK translations write the cost-table names with full-width parentheses and the
-# 、 separator. I18N_LATIN holds every other translation, Latin or Cyrillic script:
+# ja, zh and zh-TW write the cost-table names with full-width parentheses and the
+# 、 separator; ko writes ASCII ones and has its own rows in token-budget.sh.
+# I18N_LATIN holds every other translation, Latin or Cyrillic script:
 # ASCII parentheses and commas, and four-digit token figures with no separator
 # ("3300"), because a comma is the decimal mark in those languages. The two groups
 # are read with different anchors. An I18N_LATIN entry gets the structural bindings

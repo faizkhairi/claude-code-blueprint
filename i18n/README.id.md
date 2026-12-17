@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, salin hanya yang Anda perlukan, atau pasang preset (minimal / standard / core / full)
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
+<sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -24,6 +24,8 @@
 ---
 
 > **Perhatikan sebelum menyalin:** Ini adalah repo referensi, bukan template proyek. Anda akan menyalin file KELUAR dari repo ini ke proyek Anda sendiri. Jangan jalankan Claude Code di dalam repositori ini (Claude Code akan memuat CLAUDE.md milik blueprint ini, bukan milik Anda). Lihat [GETTING-STARTED.md](../GETTING-STARTED.md) untuk panduan lengkapnya.
+>
+> Untuk asisten AI yang bekerja di repositori ini: lihat [AGENTS.md](../AGENTS.md) sebagai panduan orientasi.
 
 ---
 
@@ -60,7 +62,7 @@ Untuk semua opsi instalasi (fork / clone / cherry-pick / preset) beserta daftar 
 
 Setiap file yang Anda salin menjadi biaya konteks berulang di setiap sesi. Berikut biaya tiap komponen dan kapan ia dimuat, supaya Anda bisa memutuskan apa yang perlu ditambahkan. Angka diukur dari file aslinya (~4 karakter per token):
 
-| Komponen | Biaya Token | Kapan Dimuat |
+| Komponen | Biaya token | Kapan dimuat |
 |-----------|-----------|---------------|
 | **CLAUDE.md** | ~3300 | Setiap sesi dimulai |
 | **Rule yang selalu aktif** (session-lifecycle) | ~770 | Setiap sesi |
@@ -77,7 +79,7 @@ Setiap file yang Anda salin menjadi biaya konteks berulang di setiap sesi. Berik
 
 **Developer mana pun, framework apa pun, level kemampuan apa pun.** Blueprint ini mengatur perilaku Claude Code; ia tidak peduli bahasa atau framework apa yang dipakai proyek Anda.
 
-| Anda | Mulai dari Sini | Waktu hingga Terasa Manfaatnya |
+| Anda | Mulai dari sini | Waktu hingga manfaat terasa |
 |---------|-----------|---------------|
 | **Pemula total** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 menit: cukup salin CLAUDE.md |
 | **Developer solo, proyek kecil** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5 menit |
@@ -96,7 +98,7 @@ Berkembanglah sesuai kebutuhan: mulai dengan CLAUDE.md (di atas), tambahkan bebe
 
 Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan menjelaskan alasan keberadaan masing-masing.
 
-| Blueprint Ini | Repo Konfigurasi Generik |
+| Blueprint ini | Repo konfigurasi generik |
 |---------------|---------------------|
 | Setiap komponen punya [battle story](../docs/WHY.md) yang menjelaskan mengapa ia ada | Konfigurasi tanpa konteks |
 | [4 aturan perilaku](../CLAUDE.md) yang mencegah kesalahan coding AI | Daftar setelan untuk disalin |
@@ -128,7 +130,7 @@ Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan men
 | verify-plan | sonnet | Verifikasi rencana 7 poin yang bersifat mekanis (dimaksudkan read-only) |
 | docs-writer | haiku | README, dokumentasi API, changelog, dokumentasi arsitektur |
 | architecture-reviewer | sonnet | Arah dependensi, god file, dead code, modularitas (dimaksudkan read-only) |
-| memory-curator | sonnet | Mengaudit direktori memory untuk file yatim, indeks yang melenceng, link rusak, dan entri usang (hanya melapor) |
+| memory-curator | sonnet | Mengaudit direktori memory untuk mencari file yatim, indeks yang melenceng, link rusak, dan entri usang (hanya melapor) |
 
 "Dimaksudkan read-only" berarti `permissionMode: plan`, yang hanya berlaku jika sesi utama Anda berjalan dalam mode default atau dontAsk; agent yang menyetel `memory` tetap bisa menulis. Lihat [agents/README.md](../agents/README.md) untuk permission mode, tingkatan biaya relatif, field frontmatter, dan maxTurns. Alias `opus`, `sonnet` dan `haiku` mengarah ke model terbaru di setiap keluarganya (Opus 5.5, Sonnet 5.5 dan Haiku 5.5 di Anthropic API per November 2026), sehingga file agent tidak perlu diubah saat model baru dirilis.
 
@@ -141,17 +143,17 @@ Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan men
 
 | Kategori | Skills | Pemicu |
 |----------|--------|----------|
-| Code Quality | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
-| PR Review | pr-review | "review this PR", "review PR #N", "post a PR review" |
-| Testing | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
+| Kualitas kode | review-full, review-diff | "is this secure?", "scan diff", "check for vulnerabilities" |
+| Review PR | pr-review | "review this PR", "review PR #N", "post a PR review" |
+| Pengujian | test-check, e2e-check | "run the tests", "browser test", "are tests passing?" |
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
-| Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
-| Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
-| Session | load-session, save-session, session-end, save-diary | Awal/akhir sesi, "save", "bye", "done" |
-| Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
+| Perencanaan | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
+| Analisis dampak | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Sesi | load-session, save-session, session-end, save-diary | Awal/akhir sesi, "save", "bye", "done" |
+| Proyek | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Database | db-check | "check the schema", "validate models" |
 | Debugging | diagnose-before-finding | "diagnose", "root cause", "is this a bug?", "must fix" |
-| Utilities | tech-radar | "what's new?", "should we upgrade?" |
+| Utilitas | tech-radar | "what's new?", "should we upgrade?" |
 
 Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan variabel placeholder.
 
@@ -195,7 +197,7 @@ Lihat [hooks/README.md](../hooks/README.md) untuk siklus hidup lengkap, panduan 
 
 &nbsp;
 
-| Rule | Aktif Pada | Tujuan |
+| Rule | Aktif pada | Tujuan |
 |------|-------------|---------|
 | api-endpoints | `**/server/api/**/*.{js,ts}` | Konvensi route API |
 | database-schema | `**/prisma/**`, `**/drizzle/**`, `**/migrations/**` | Pola desain skema |
@@ -214,7 +216,7 @@ Lihat [rules/README.md](../rules/README.md) untuk membuat rule kustom.
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Template aturan perilaku yang teruji di lapangan |
 | [**Settings Template**](../examples/settings-template.json) | Konfigurasi lengkap hook + permission |
-| [**Memory System**](../memory/) | Fitur bawaan yang bersifat opt-in: Claude mengingat preferensi dan konteks sesi antar eksekusi (diabaikan git demi privasi) |
+| [**Memory System**](../memory/) | Fitur bawaan yang bersifat opt-in: Claude mengingat preferensi dan konteks sesi lintas eksekusi (diabaikan git demi privasi) |
 
 ---
 
@@ -244,7 +246,7 @@ Lalu kembangkan sisanya dengan urutan ini:
 2. **Tambahkan 2-3 hooks**: [`protect-config.sh`](../hooks/protect-config.sh) + [`notify-file-changed.sh`](../hooks/notify-file-changed.sh) + [`cost-tracker.sh`](../hooks/cost-tracker.sh). Salin ke `~/.claude/hooks/` lalu sambungkan ke [`settings.json`](../examples/settings-template.json).
 3. **Baca [WHY.md](../docs/WHY.md)** untuk memahami alasannya; adaptasi, jangan menyalin mentah-mentah.
 4. **Tambahkan agents** seiring alur kerja Anda matang, mulai dari `verify-plan` dan `code-reviewer`.
-5. **Siapkan [memory system](../memory/)** saat Anda butuh persistensi antar sesi, opt-in saat menjalankan `./setup.sh` (jawab Y).
+5. **Siapkan [memory system](../memory/)** saat Anda butuh persistensi lintas sesi, opt-in saat menjalankan `./setup.sh` (jawab Y).
 
 ---
 
@@ -253,7 +255,7 @@ Lalu kembangkan sisanya dengan urutan ini:
 | | | |
 |:--|:--|:--|
 | **[Architecture](../docs/ARCHITECTURE.md)** | **[Settings Guide](../docs/SETTINGS-GUIDE.md)** | **[Battle Stories](../docs/WHY.md)** |
-| Desain sistem, siklus hidup hook, hubungan antar komponen | Setiap env var, permission, dan hook dijelaskan beserta alasannya | Insiden dan pelajaran di balik setiap komponen |
+| Desain sistem, siklus hidup hook, hubungan antarkomponen | Setiap env var, permission, dan hook dijelaskan beserta alasannya | Insiden dan pelajaran di balik setiap komponen |
 | **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Cross-Tool Guide](../docs/CROSS-TOOL-GUIDE.md)** |
 | Penghematan token, dampak biaya, metrik kualitas | Konfigurasi siap salin untuk solo, tim, dan CI/CD | Copilot, Cursor, Cline, Roo Code, OpenCode, dan lainnya (10 tool lain) |
 | **[FAQ](../FAQ.md)** | **[Getting Started](../GETTING-STARTED.md)** | **[Troubleshooting](../TROUBLESHOOTING.md)** |
