@@ -15,7 +15,7 @@
 
 **12 agents** · **21 skills** · **19 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
 
-[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md)
+[English](../README.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [简体中文](README.zh.md) | [繁體中文](README.zh-TW.md) | [Français](README.fr.md) | [Deutsch](README.de.md) | [Русский](README.ru.md) | [Español](README.es.md) | [Português (Brasil)](README.pt-BR.md) | [Bahasa Indonesia](README.id.md)
 
 <img src="../assets/walkthrough.gif" alt="Claude Code Blueprint Walkthrough" width="680">
 
@@ -51,10 +51,10 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 또는 Claude에게 맡기세요. Claude Code 세션에 붙여넣기: *"Claude Code Blueprint을 설정해 주세요. CLAUDE.md를 ~/.claude/CLAUDE.md에 설치하고, hooks와 설정을 ~/.claude/에 설정해 주세요. 각 단계를 보여주세요."*
 
-모든 설치 옵션(fork / clone / cherry-pick / presets)과 검증 체크리스트는 **[SETUP.md](../SETUP.md)**를 참조하세요.
+모든 설치 옵션(fork / clone / cherry-pick / presets)과 검증 체크리스트는 [**SETUP.md**](../SETUP.md)를 참조하세요.
 </details>
 
-**Claude Code가 처음이거나 안내를 따라 하고 싶으신가요?** **[초보자 가이드](../GETTING-STARTED.md)**가 같은 내용을 단계별로 안내합니다. 누구를 위한 것인지 궁금하다면 아래 [대상자](#who-is-this-for)를 확인하세요.
+**Claude Code가 처음이거나 안내를 따라 하고 싶으신가요?** [**초보자 가이드**](../GETTING-STARTED.md)가 같은 내용을 단계별로 안내합니다. 누구를 위한 것인지 궁금하다면 아래 [대상자](#who-is-this-for)를 확인하세요.
 
 ---
 
@@ -181,7 +181,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | PostToolUse (all tools) | context-budget.sh | 컨텍스트가 예산의 60%와 85%에 도달하면 각각 한 번만 경고 (transcript에서 읽음) |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 도구가 실패할 때의 대체 안내 |
 | PreCompact | precompact-state.sh | 상태를 디스크에 직렬화 + 압축 요약에 무엇을 남길지 알림 |
-| Stop | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | 최후 방어 + 메트릭 |
+| Stop | 보안 및 주장 근거 검사 + cost-tracker.sh + session-checkpoint.sh | 최후 방어 + 메트릭 |
 | SessionEnd | session-checkpoint.sh | 보장된 최종 저장 |
 
 추가 2개 유틸리티 스크립트: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 컴패니언 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 프로즈 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "19 hooks" 총합에도 포함되지 않습니다.

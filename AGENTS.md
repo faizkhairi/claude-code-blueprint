@@ -37,7 +37,7 @@ The user typically does one of three things:
 | `examples/` | Reference `settings.json` template (framework-agnostic) |
 | `memory/` | Built-in memory system: enabled via setup.sh (Y/n), git-ignored by default for privacy |
 | `docs/` | Deep reference docs (architecture, benchmarks, settings, etc.) |
-| `i18n/` | Translated READMEs (ja, ko, zh) |
+| `i18n/` | Translated READMEs (Japanese, Korean, Simplified and Traditional Chinese, French, German, Russian, Spanish, Brazilian Portuguese, Indonesian) |
 | `.claude-plugin/` | `marketplace.json`: this repo as a plugin marketplace that lists one plugin, `blueprint-guards` |
 | `plugins/` | `blueprint-guards/`: the optional guards-only plugin (four guard hooks and a generated `hooks.json`). Generated; do not edit by hand, except `.claude-plugin/icon.png`, rendered by hand from `assets/icon-blueprint-guards.html` |
 | `scripts/` | `build-plugin.sh`: regenerates `plugins/blueprint-guards/` from `hooks/` and `examples/settings-template.json`; `--check` fails on drift (runs in CI) |

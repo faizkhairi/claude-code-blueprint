@@ -7,7 +7,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [Unreleased]
 
 ### Added
+- README translations in seven more languages: French, German, Russian, Spanish, Brazilian Portuguese, Traditional Chinese and Indonesian (`i18n/README.{fr,de,ru,es,pt-BR,zh-TW,id}.md`). Every README's language line links all eleven. The list of translations lives in one file, `tests/i18n-files.sh`, read by `tests/count-check.sh` and `tests/token-budget.sh`; each new file has its own bindings for the published counts and token figures.
+- Two guards in `tests/count-check.sh`: the files in `i18n/` must match that list, and the language line in every README must link every other README. `CONTRIBUTING.md` has a new "Adding a translation" section.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
+
+### Fixed
+- Four bold links in the Korean and Simplified Chinese READMEs rendered with literal `**`, because the closing marker sat between `)` and a CJK character. The bold now wraps the link text.
+- The Stop hook row in the Japanese, Korean and Simplified Chinese READMEs left "security and claim-evidence check" in English; it is translated.
 
 ## [1.4.0] - 2026-12-14
 
