@@ -2701,18 +2701,36 @@ if section_selected 12; then
 # 12. status-line.sh prints "folder @ branch", with * for uncommitted changes, and
 # notify-file-changed.sh reminds after a source edit but not for tests, docs or config.
 echo "--- Status Line and File-Changed Reminder ---"
-T12=$(mktemp -d)
-sl_run() {  # sl_run <dir>: what status-line.sh prints when run from <dir>
-  (cd "$1" && bash "$HOOKS_DIR/status-line.sh" 2>/dev/null)
-}
-mkdir "$T12/my-project" "$T12/plain-folder"
-git init -q "$T12/my-project"
-# A branch name no default uses, so a hook that hardcodes main or master fails.
-git -C "$T12/my-project" symbolic-ref HEAD refs/heads/trunk
-expect "status-line: a clean repo shows folder @ branch" "my-project @ trunk" "$(sl_run "$T12/my-project")"
-: > "$T12/my-project/untracked.txt"
-expect "status-line: an untracked file adds *" "my-project @ trunk*" "$(sl_run "$T12/my-project")"
-expect "status-line: a folder without git shows no-git" "plain-folder @ no-git" "$(sl_run "$T12/plain-folder")"
+if ! command -v git >/dev/null 2>&1; then
+  skip "status-line: cases need git"
+else
+  T12=$(mktemp -d)
+  # Call in a subshell before git or the hook. A git hook that runs this suite exports GIT_DIR
+  # and others that point git at that repository, and TMPDIR may sit inside a repository.
+  sl_env() {
+    local v
+    for v in $(git rev-parse --local-env-vars); do unset "$v"; done
+    export GIT_CEILING_DIRECTORIES="$T12"
+  }
+  sl_run() {  # sl_run <dir>: what status-line.sh prints when run from <dir>
+    (sl_env; cd "$1" && bash "$HOOKS_DIR/status-line.sh" 2>/dev/null)
+  }
+  mkdir "$T12/my-project" "$T12/plain-folder"
+  (
+    sl_env
+    git init -q "$T12/my-project"
+    # A branch name no default uses, so a hook that hardcodes main or master fails.
+    git -C "$T12/my-project" symbolic-ref HEAD refs/heads/trunk
+    # Personal config must not hide the untracked file.
+    git -C "$T12/my-project" config status.showUntrackedFiles normal
+    git -C "$T12/my-project" config core.excludesFile ""
+  )
+  expect "status-line: a clean repo shows folder @ branch" "my-project @ trunk" "$(sl_run "$T12/my-project")"
+  : > "$T12/my-project/untracked.txt"
+  expect "status-line: an untracked file adds *" "my-project @ trunk*" "$(sl_run "$T12/my-project")"
+  expect "status-line: a folder without git shows no-git" "plain-folder @ no-git" "$(sl_run "$T12/plain-folder")"
+  rm -rf "$T12"
+fi
 
 # Without Python the hook prints nothing for any file, so the silent cases would pass falsely.
 if [ -z "$PYTHON" ]; then
@@ -2733,7 +2751,6 @@ else
   expect "notify-file-changed: a doc is silent" silent "$(nf_say README.md)"
   expect "notify-file-changed: a config file is silent" silent "$(nf_say config.json)"
 fi
-rm -rf "$T12"
 echo ""
 fi
 
