@@ -20,6 +20,8 @@
 # backticks, package runners, download tools, Monitor, PowerShell .NET writes) and its false
 # positives (heredoc bodies, $HOME in a path, own-memory-dir rm, cp, touch and mkdir).
 # Section 11 holds context-budget (warn once at 60% and 85%, run against a throwaway HOME).
+# Section 12 holds what status-line prints (run from throwaway folders) and which files
+# notify-file-changed reminds about.
 # A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
@@ -46,7 +48,7 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # new section whose header is not right inside its wrapper fails at once. The check
 # reads lines, not structure: it cannot tell that a section's cases end before its
 # "fi", so keep each section's cases between its wrapper and that "fi".
-LAST_SECTION=11
+LAST_SECTION=12
 
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
@@ -2692,6 +2694,46 @@ with open(sys.argv[1], 'w') as f:
 
   rm -rf "$T11"
 fi
+echo ""
+fi
+
+if section_selected 12; then
+# 12. status-line.sh prints "folder @ branch", with * for uncommitted changes, and
+# notify-file-changed.sh reminds after a source edit but not for tests, docs or config.
+echo "--- Status Line and File-Changed Reminder ---"
+T12=$(mktemp -d)
+sl_run() {  # sl_run <dir>: what status-line.sh prints when run from <dir>
+  (cd "$1" && bash "$HOOKS_DIR/status-line.sh" 2>/dev/null)
+}
+mkdir "$T12/my-project" "$T12/plain-folder"
+git init -q "$T12/my-project"
+# A branch name no default uses, so a hook that hardcodes main or master fails.
+git -C "$T12/my-project" symbolic-ref HEAD refs/heads/trunk
+expect "status-line: a clean repo shows folder @ branch" "my-project @ trunk" "$(sl_run "$T12/my-project")"
+: > "$T12/my-project/untracked.txt"
+expect "status-line: an untracked file adds *" "my-project @ trunk*" "$(sl_run "$T12/my-project")"
+expect "status-line: a folder without git shows no-git" "plain-folder @ no-git" "$(sl_run "$T12/plain-folder")"
+
+# Without Python the hook prints nothing for any file, so the silent cases would pass falsely.
+if [ -z "$PYTHON" ]; then
+  skip "notify-file-changed: cases need Python (the hook is silent without it)"
+else
+  nf_say() {  # nf_say <file_path>: "silent", "reminder" for a systemMessage, else the raw output
+    local out
+    out=$(printf '{"tool_input":{"file_path":"%s"}}' "$1" | bash "$HOOKS_DIR/notify-file-changed.sh" 2>/dev/null)
+    if [ -z "$out" ]; then echo silent
+    elif [ -n "$(json_field "$out" systemMessage)" ]; then echo reminder
+    else printf '%s' "$out"
+    fi
+  }
+  expect "notify-file-changed: a source file gets a reminder" reminder "$(nf_say src/app.ts)"
+  expect "notify-file-changed: a .test. file is silent" silent "$(nf_say src/app.test.ts)"
+  expect "notify-file-changed: a .spec. file is silent" silent "$(nf_say src/app.spec.ts)"
+  expect "notify-file-changed: a file under /tests/ is silent" silent "$(nf_say src/tests/helper.ts)"
+  expect "notify-file-changed: a doc is silent" silent "$(nf_say README.md)"
+  expect "notify-file-changed: a config file is silent" silent "$(nf_say config.json)"
+fi
+rm -rf "$T12"
 echo ""
 fi
 
