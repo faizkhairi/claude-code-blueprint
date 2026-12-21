@@ -101,7 +101,7 @@ D'autres dépôts vous déversent des dizaines d'agents. Nous vous en donnons **
 | Ce blueprint | Dépôts de configuration génériques |
 |---------------|---------------------|
 | Chaque composant a une [histoire vécue](../docs/WHY.md) qui explique pourquoi il existe | Des configurations sans contexte |
-| [4 règles de comportement](../CLAUDE.md) qui évitent les erreurs de codage IA | Des listes de paramètres à copier |
+| [4 règles de conduite](../CLAUDE.md) qui évitent les erreurs les plus fréquentes du code généré par IA | Des listes de paramètres à copier |
 | [Guide multi-outils](../docs/CROSS-TOOL-GUIDE.md) pour 10 autres outils (Copilot, Cursor, Cline, Roo Code, OpenCode, et d'autres) | Un seul outil couvert |
 | [Accessible aux débutants](../GETTING-STARTED.md) avec 6 profils d'adoption | Expertise supposée acquise |
 | [Hooks testés par smoke tests](../hooks/test-hooks.sh) avec plus de 1000 vérifications automatisées | Scripts non testés |
@@ -261,7 +261,7 @@ Montez ensuite en puissance dans cet ordre :
 | **[FAQ](../FAQ.md)** | **[Premiers pas](../GETTING-STARTED.md)** | **[Dépannage](../TROUBLESHOOTING.md)** |
 | Réponses aux questions les plus fréquentes de la communauté | De zéro à productif en 30 minutes | Problèmes courants et solutions |
 | **[Guide d'installation](../SETUP.md)** | **[Études de cas](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
-| Installeur automatisé + liste de vérification | Témoignages d'adopteurs et métriques avant/après (la première étude est celle du mainteneur ; les contributions d'adopteurs sont bienvenues) | Orientation du projet et prochaines étapes |
+| Script d'installation automatisé + liste de vérification | Témoignages d'adopteurs et métriques avant/après (la première étude est celle du mainteneur ; les contributions d'adopteurs sont bienvenues) | Orientation du projet et prochaines étapes |
 | **[Auto-surveillance](../docs/SELF-MONITORING.md)** | | |
 | Patterns optionnels : gitleaks en pre-commit + agent memory-curator | | |
 
