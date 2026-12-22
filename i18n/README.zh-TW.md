@@ -54,7 +54,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 所有安裝選項（fork / clone / cherry-pick / presets）與驗證清單，請參閱 **[SETUP.md](../SETUP.md)**。
 </details>
 
-**剛接觸 Claude Code，或想要有人帶著走的版本？** [**新手指南**](../GETTING-STARTED.md)會一步步帶你完成同樣的事。想知道這適合誰？請參閱下方的[適用對象](#who-is-this-for)。
+**剛接觸 Claude Code，或想要有指引的版本？** [**新手指南**](../GETTING-STARTED.md)會一步步帶你完成同樣的事。想知道這適合誰？請參閱下方的[適用對象](#who-is-this-for)。
 
 ---
 
@@ -275,7 +275,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 **我需要哪個方案？** Pro、Max、Team、Enterprise 與 API 都能用。所有方案的 hooks 都是免費的。[更多...](../FAQ.md#which-claude-code-plan-do-i-need-does-this-work-with-pro--max--api)
 
-**是同事傳給你的嗎？** 從這裡開始：[轉介者快速入門](../FAQ.md#a-colleague-sent-me-this-link-what-do-i-do-first)。
+**是同事傳給你的嗎？** 從這裡開始：[收到分享連結的快速上手](../FAQ.md#a-colleague-sent-me-this-link-what-do-i-do-first)。
 
 ---
 
