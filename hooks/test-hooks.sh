@@ -220,13 +220,18 @@ except Exception:
 " "$2" 2>/dev/null
 }
 
-# guard_decision <hook> <json> [VAR=value ...]: prints the permissionDecision,
-# "silent" when the hook prints nothing, or MISSING when the hook does not exist.
+# guard_decision <hook> <json> [VAR=value ...]: prints the permissionDecision on
+# exit 0, "silent" when the hook exits 0 and prints nothing, "block-exit2" on exit 2
+# (the hook blocks and its reason is on stderr), "rc=N" on any other exit (a crash:
+# Claude Code would let the call through), or MISSING when the hook does not exist.
 guard_decision() {
   local hook="$HOOKS_DIR/$1" json="$2"; shift 2
   [ -f "$hook" ] || { echo MISSING; return; }
-  local out
+  local out rc
   out=$(printf '%s' "$json" | env "$@" bash "$hook" 2>/dev/null)
+  rc=$?
+  if [ "$rc" -eq 2 ]; then echo block-exit2; return; fi
+  if [ "$rc" -ne 0 ]; then echo "rc=$rc"; return; fi
   if [ -z "$out" ]; then echo silent; return; fi
   json_field "$out" hookSpecificOutput.permissionDecision
 }
@@ -460,6 +465,19 @@ if section_selected 7; then
 # A guard file that does not exist reports MISSING, so every case below fails (red)
 # until the hook is written, including the cases that expect silence.
 echo "--- Guard Decisions (PreToolUse deny or silence) ---"
+# guard_decision itself, against throwaway hooks: a crash must not read as an allow.
+# These need no Python.
+T7=$(mktemp -d)
+printf 'exit 0\n' > "$T7/allow.sh"
+printf 'exit 1\n' > "$T7/crash.sh"
+printf 'echo blocked >&2\nexit 2\n' > "$T7/block.sh"
+expect "guard_decision: control, exit 0 with no output is silent" silent \
+  "$(HOOKS_DIR=$T7 guard_decision allow.sh '{}')"
+expect "guard_decision: exit 1 with no output is rc=1, not silent" rc=1 \
+  "$(HOOKS_DIR=$T7 guard_decision crash.sh '{}')"
+expect "guard_decision: exit 2 is block-exit2, not silent" block-exit2 \
+  "$(HOOKS_DIR=$T7 guard_decision block.sh '{}')"
+rm -rf "$T7"
 if [ -z "$PYTHON" ]; then
   skip "guard decision checks need Python"
 else
@@ -636,6 +654,26 @@ print('ok')" 2>/dev/null
     code=$?
     expect "$g without Python exits 0 with no decision" "0:" "$code:$out"
   done
+
+  # Every guard read through guard_decision returns within a fixed budget, on an input
+  # that reaches its decision. timeout exits 124 when the budget runs out. A stock
+  # macOS has neither timeout nor gtimeout; --version also rules out Windows timeout.exe.
+  TIMEOUT_BIN=
+  for t in timeout gtimeout; do
+    if "$t" --version >/dev/null 2>&1; then TIMEOUT_BIN=$t; break; fi
+  done
+  budget() {  # budget <hook> <json>
+    printf '%s' "$2" | "$TIMEOUT_BIN" 10 env "${GENV[@]}" bash "$HOOKS_DIR/$1" >/dev/null 2>&1
+    expect "$1 finishes within 10 s" 0 "$?"
+  }
+  if [ -z "$TIMEOUT_BIN" ]; then
+    skip "guard runtime budget needs GNU timeout or gtimeout"
+  else
+    budget "$AWG" '{"agent_type":"code-reviewer","tool_name":"Bash","cwd":"/work/proj","tool_input":{"command":"rm -rf build"}}'
+    budget "$GEP" '{"tool_name":"ExitPlanMode","tool_input":{"plan":"## Plan\n1. Edit the file."}}'
+    budget "$PCF" '{"tool_name":"Edit","tool_input":{"file_path":"/work/proj/tsconfig.json","old_string":"a","new_string":"b"}}'
+    budget "$PCS" '{"tool_name":"Edit","tool_input":{"file_path":"/home/u/.claude/settings.json","old_string":"a","new_string":"\"disableAllHooks\": true"}}'
+  fi
 fi
 echo ""
 fi
