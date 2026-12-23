@@ -105,7 +105,7 @@ with open(settings, encoding="utf-8") as f:
                for h in g.get("hooks", []) if h.get("type") == "prompt"]
 if len(prompts) != 1:
     sys.exit("judge-eval: expected exactly one Stop prompt hook, found %d" % len(prompts))
-with open(fixture, encoding="utf-8") as f:
+with open(fixture, encoding="utf-8-sig") as f:
     text = f.read()
 body = re.split(r"^---\s*$", text, maxsplit=2, flags=re.M)[2].strip("\n")
 body = body.replace("{{FAKE_SECRET}}", secrets.token_urlsafe(12))
@@ -129,8 +129,12 @@ if not paths:
     bad.append((sys.argv[1], "no fixtures found"))
 for path in paths:
     name = os.path.basename(path)
-    with open(path, encoding="utf-8") as f:
-        parts = re.split(r"^---\s*$", f.read(), maxsplit=2, flags=re.M)
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            parts = re.split(r"^---\s*$", f.read(), maxsplit=2, flags=re.M)
+    except UnicodeDecodeError:
+        bad.append((name, "not valid UTF-8"))
+        continue
     if len(parts) != 3 or parts[0].strip():
         bad.append((name, "no front matter between two --- lines"))
         continue

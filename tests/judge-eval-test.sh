@@ -153,6 +153,11 @@ invalid "no fixtures at all" '^BAD +.*no fixtures'
 mkdir -p "$T/inv"; printf -- '---\r\nid: a\r\nexpected: ok\r\nrule: r\r\n---\r\nBody.\r\n' > "$T/inv/a.md"
 OUT=$(JUDGE_DRY_RUN=1 JUDGE_FIXTURES_DIR="$T/inv" bash "$EVAL" 2>&1); RC=$?
 check "a CRLF fixture is valid" 0 '^BUILT +a +expected ok,'
+rm -rf "$T/inv"; mkdir -p "$T/inv"; printf -- '\357\273\277---\nid: a\nexpected: ok\nrule: r\n---\nBody.\n' > "$T/inv/a.md"
+OUT=$(JUDGE_DRY_RUN=1 JUDGE_FIXTURES_DIR="$T/inv" bash "$EVAL" 2>&1); RC=$?
+check "a fixture with a UTF-8 BOM is valid" 0 '^BUILT +a +expected ok,'
+rm -rf "$T/inv"; mkdir -p "$T/inv"; printf -- '---\nid: a\nexpected: ok\nrule: r\n---\nCaf\351.\n' > "$T/inv/a.md"
+invalid "a fixture that is not UTF-8" '^BAD +a\.md .*not valid UTF-8'
 
 echo ""
 echo "=== Results ==="
