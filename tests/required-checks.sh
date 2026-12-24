@@ -56,7 +56,8 @@ API="https://api.github.com/repos/${REPO}/rules/branches/${BRANCH}"
 ADVISORY="required-checks
 shellcheck
 plugin-validate
-install-portability"
+install-portability
+judge-eval-offline"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT" || exit 1

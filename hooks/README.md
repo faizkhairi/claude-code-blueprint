@@ -211,7 +211,7 @@ echo 'not json' | bash hooks/block-git-push.sh
 
 **Automated smoke test:** Run `bash hooks/test-hooks.sh` to verify all hooks pass syntax checks and handle empty/malformed/missing-field input gracefully. Run this after making any changes to hook scripts. It also replays named allow and deny cases through `agent-write-guard.sh` and `guard-exit-plan.sh`, so a guard that stops deciding fails the run.
 
-**The Stop prompt is evaluated separately, by hand.** `test-hooks.sh` cannot see what a prompt hook decides. `tests/judge-eval.sh` replays the labelled messages in `tests/judge-fixtures/` through the Stop prompt in `examples/settings-template.json` and reports how often the judge agreed with each label. It calls the Anthropic API, so it needs `ANTHROPIC_API_KEY`, costs money, and is manual only, never a CI job. Run it after you edit the Stop prompt; `JUDGE_DRY_RUN=1` builds every request without a key or a call.
+**The Stop prompt is evaluated separately, by hand.** `test-hooks.sh` cannot see what a prompt hook decides. `tests/judge-eval.sh` replays the labelled messages in `tests/judge-fixtures/` through the Stop prompt in `examples/settings-template.json` and reports how often the judge agreed with each label. A live run calls the Anthropic API, so it needs `ANTHROPIC_API_KEY`, costs money, and is manual only. Run it after you edit the Stop prompt. A case that passes without being unanimous is reported as FLAKY, and API or schema errors are counted apart from disagreement; the script header lists the settings and exit codes. CI runs only the free parts: `JUDGE_DRY_RUN=1` (validates the fixtures and builds every request) and `tests/judge-eval-test.sh` (scores canned responses), neither with a key or a call.
 
 ## Guard notes
 

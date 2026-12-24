@@ -14,6 +14,10 @@
 #                 the blueprint-guards plugin matches its sources
 #                 (scripts/build-plugin.sh --check) and that the plugin's hooks.json
 #                 commands deny and allow as the source hooks do (tests/plugin-hooks.sh).
+# judge-eval-offline
+#                 advisory: dry-runs tests/judge-eval.sh (fixture validation and request
+#                 building) and runs tests/judge-eval-test.sh (scoring of canned
+#                 responses). No API key, no API call. Not a required status check.
 # required-checks advisory: warns when a CI job is not a required status check, or
 #                 when a required check names a job that no longer exists, or
 #                 when ROADMAP.md or CONTRIBUTING.md misstates what gates a merge.
@@ -99,6 +103,21 @@ jobs:
 
       - name: Run the plugin's hooks.json commands on deny and allow fixtures
         run: bash tests/plugin-hooks.sh
+
+  # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
+  # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). Neither step calls the API
+  # or reads a secret; live judge runs stay manual.
+  judge-eval-offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Validate the judge fixtures and build every request
+        run: JUDGE_DRY_RUN=1 bash tests/judge-eval.sh
+
+      - name: Test the judge eval's scoring on canned responses
+        run: bash tests/judge-eval-test.sh
 
   # Advisory, and deliberately NOT a required status check.
   #

@@ -7,11 +7,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [Unreleased]
 
 ### Added
+- `judge-eval-offline`, an advisory CI job that runs `JUDGE_DRY_RUN=1 bash tests/judge-eval.sh` and the new `tests/judge-eval-test.sh`, which feeds canned API responses through the eval's scoring (`JUDGE_REPLAY_DIR`). No API key, no API call; live runs stay manual.
+- `tests/judge-eval.sh` reports a case that passes without being unanimous as FLAKY, prints a PASS / FLAKY / FAIL / ERROR summary, and takes `JUDGE_MIN_AGREEMENT`, `JUDGE_FAIL_ON_FLAKY` and `JUDGE_FIXTURES_DIR`. It validates the fixtures first, in every mode.
 - README translations in seven more languages: French, German, Russian, Spanish, Brazilian Portuguese, Traditional Chinese and Indonesian (`i18n/README.{fr,de,ru,es,pt-BR,zh-TW,id}.md`). Every README's language line links all eleven. The list of translations lives in one file, `tests/i18n-files.sh`, read by `tests/count-check.sh` and `tests/token-budget.sh`; each new file has its own bindings for the published counts and token figures.
 - Two guards in `tests/count-check.sh`: the files in `i18n/` must match that list, and the language line in every README must link every README, itself included, with the English line's labels and order. A CJK entry with no bindings of its own fails, and so does a misnamed file under `i18n/`. `CONTRIBUTING.md` has a new "Adding a translation" section.
 - `PRESS.md`, a media kit for writers and directories: descriptions at three lengths, the tagline in every README language, a fact sheet, reusable images, what the blueprint is and is not, and third-party coverage. Every README links it from a new Press section.
 - `CITATION.cff`, so GitHub shows "Cite this repository". `tests/count-check.sh` binds the PRESS.md counts and taglines, requires the `CITATION.cff` abstract to equal the PRESS.md one-line description, and checks that PRESS.md and `CITATION.cff` name the newest released version and date in this changelog, so a release has to update both.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
+
+### Changed
+- `tests/judge-eval.sh` checks each judge reply against the prompt hook response schema (boolean `ok`, a non-empty `reason` when `ok` is false, boolean `impossible` if present). Schema, API and curl errors are no longer counted as disagreement: agreement is computed over valid verdicts, a case with too few of them reports ERROR, and the script exits 2.
 
 ### Fixed
 - Hook tests: `guard_decision` in `hooks/test-hooks.sh` reads the hook's exit code. A guard that crashed with no output used to read as `silent`, the same as an allow, so an "allow" case passed on a crash. Exit 2 now reads `block-exit2` and any other non-zero exit `rc=N`. New cases cover those results and give each guard it reads a 10 s budget (skipped where there is no GNU `timeout` or `gtimeout`, as on a stock macOS).
