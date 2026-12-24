@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**，只复制你需要的，或安装预设（minimal / standard / core / full）
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**，只复制你需要的，或安装预设（minimal / standard / core / full）
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 | **Hooks**（全部） | **为零** | 在 Claude 上下文之外运行 |
 | **agent**（每次生成） | 完整上下文窗口 | 仅当你调用时 |
 
-**经济性分析：** hooks 不消耗任何 token，路径范围规则在你修改对应文件之前不产生任何成本。使用 minimal 预设时，循环产生的基础成本只有 CLAUDE.md（~3,300 token，约占典型会话的 2-7%）；full 预设始终在上下文中保留 ~6,600 token（[按预设](../docs/BENCHMARKS.md#always-loaded-per-preset)）。避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
+**经济性分析：** hooks 不消耗任何 token，路径范围规则在你修改对应文件之前不产生任何成本。使用 minimal 预设时，循环产生的基础成本只有 CLAUDE.md（~3,300 token，约占典型会话的 2-7%）；full 预设始终在上下文中保留 ~6,800 token（[按预设](../docs/BENCHMARKS.md#always-loaded-per-preset)）。避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 ---
 
@@ -137,7 +137,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 </details>
 
 <details>
-<summary><strong>21 个 Skills</strong>：自然语言触发的工作流（每个也可作为 `/name` 命令运行）</summary>
+<summary><strong>22 个 Skills</strong>：自然语言触发的工作流（每个也可作为 `/name` 命令运行）</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Delivery Documents | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Session | load-session, save-session, session-end, save-diary | 会话开始/结束, "save", "bye", "done" |
 | Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Database | db-check | "check the schema", "validate models" |

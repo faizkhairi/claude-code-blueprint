@@ -33,4 +33,4 @@ Initialize a new project at {PROJECTS_ROOT}/$ARGUMENTS:
 
 6. **Register in memory**: Create project entry in `./memory/projects/active/` using the coding template at `./memory/templates/coding-template.md`
 
-7. **Report**: Show project structure and next steps. For templates, remind user to set env vars (e.g. DATABASE_URL, NEXTAUTH_SECRET, JWT_SECRET) per template README.
+7. **Report**: Show project structure and next steps. For templates, remind user to set env vars (e.g. DATABASE_URL, NEXTAUTH_SECRET, JWT_SECRET) per template README. If the project will be handed over to someone else, mention the `delivery-docs` skill: a charter and a risk log are cheapest on day one.

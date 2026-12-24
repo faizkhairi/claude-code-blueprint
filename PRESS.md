@@ -60,7 +60,7 @@ The bold line at the top of each README, word for word.
 | First release | 1.0.0, 2026-03-25 |
 | Latest release | 1.4.0, 2026-12-14 |
 | Agents | 12 |
-| Skills | 21 |
+| Skills | 22 |
 | Hooks | 19 |
 | Rules | 6 |
 | Presets | minimal, standard, core, full |

@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, copie só o que precisar ou instale um preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copie só o que precisar ou instale um preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 | **Hooks** (todos eles) | **Zero** | Rodam fora do contexto do Claude |
 | **Um agent** (por execução) | Janela de contexto completa | Somente quando você o aciona |
 
-**A economia:** hooks custam zero tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3300 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6600 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
+**A economia:** hooks custam zero tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3300 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6800 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
+<summary><strong>22 Skills</strong>: workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 | Deploy | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planejamento | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Análise de impacto | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Documentos de entrega | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Sessão | load-session, save-session, session-end, save-diary | Início/fim de sessão, "save", "bye", "done" |
 | Projeto | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Banco de dados | db-check | "check the schema", "validate models" |

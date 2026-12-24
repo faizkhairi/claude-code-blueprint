@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, copy only what you need, or install a preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copy only what you need, or install a preset (minimal / standard / core / full)
 
 <sub>[English](README.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [简体中文](i18n/README.zh.md) · [繁體中文](i18n/README.zh-TW.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [Русский](i18n/README.ru.md) · [Español](i18n/README.es.md) · [Português (Brasil)](i18n/README.pt-BR.md) · [Bahasa Indonesia](i18n/README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Every file you copy is a recurring per-session context cost. Here is what each c
 | **Hooks** (all of them) | **Zero** | They run outside Claude's context |
 | **An agent** (per spawn) | Full context window | Only when you invoke it |
 
-**The economics:** hooks cost zero tokens, and path-scoped rules cost nothing until you touch a matching file. With the minimal preset the recurring baseline is just CLAUDE.md (~3,300 tokens, roughly 2-7% of a typical session); the full preset keeps ~6,600 tokens in context ([per preset](docs/BENCHMARKS.md#always-loaded-per-preset)). A single prevented redo cycle saves far more than that. See the [full breakdown and savings math](docs/BENCHMARKS.md#token-cost-per-component).
+**The economics:** hooks cost zero tokens, and path-scoped rules cost nothing until you touch a matching file. With the minimal preset the recurring baseline is just CLAUDE.md (~3,300 tokens, roughly 2-7% of a typical session); the full preset keeps ~6,800 tokens in context ([per preset](docs/BENCHMARKS.md#always-loaded-per-preset)). A single prevented redo cycle saves far more than that. See the [full breakdown and savings math](docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ Other repos dump dozens of agents on you. We give you **12**, and explain why ea
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: Natural-language-triggered workflows (each also runs as a `/name` command)</summary>
+<summary><strong>22 Skills</strong>: Natural-language-triggered workflows (each also runs as a `/name` command)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Other repos dump dozens of agents on you. We give you **12**, and explain why ea
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Delivery Documents | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Session | load-session, save-session, session-end, save-diary | Session start/end, "save", "bye", "done" |
 | Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Database | db-check | "check the schema", "validate models" |
