@@ -1166,6 +1166,40 @@ else
     push "PowerShell: \$out=git push gh main 2>&1 resolves gh, not a guessed target" allow "$RP" '$out=git push gh main 2>&1' PowerShell
     push "PowerShell: \$r += git push origin is a push" block "$RP" '$r += git push origin' PowerShell
   }
+  # PowerShell's all-streams redirect (*>, *>>, *>&1) and its file name are not push arguments.
+  # shellcheck disable=SC2016
+  {
+    push "PowerShell: git push *> <file> is judged as a default push" allow "$RQ" 'git push *> push.log' PowerShell
+    push "PowerShell: git push *>> <file> is judged as a default push" allow "$RQ" 'git push *>> push.log' PowerShell
+    push "PowerShell: git push *>&1 is judged as a default push" allow "$RQ" 'git push *>&1' PowerShell
+    push 'PowerShell: git push *>$null gh resolves gh' allow "$RP" 'git push *>$null gh' PowerShell
+    push "PowerShell: a remote named after *> <file> is still judged" block "$RP" 'git push *> push.log internal' PowerShell
+    has_err "block-git-push: that block names the blocked domain, not the redirect" 'internal\.example\.com'
+  }
+  # In sh, >| (and 2>|) is one redirect operator: the | in it does not start a new command.
+  push ">| <file> does not hide the remote named after it" block "$RX" 'git push >| push.log internal main'
+  push ">|<file> does not hide the remote named after it" block "$RX" 'git push >|push.log internal main'
+  push "2>| <file> does not hide the remote named after it" block "$RX" 'git push 2>| push.log internal main'
+  push "control: >| <file> before an allowed remote passes" allow "$RX" 'git push >| push.log origin main'
+  push "control: a pipe after the refspec is still a pipe" allow "$RX" 'git push origin main | cat'
+  push "control: a push fed by a pipe is still judged" block "$RX" 'echo x | git push internal main'
+  push "control: a quoted \">|\" is text, not a redirect" block "$RX" 'echo ">|" ; git push internal main'
+  push "control: an escaped \\>| is a literal > and then a pipe" block "$RX" 'echo \>| git push internal main'
+  push "control: PowerShell reads >| as before" allow "$RQ" 'git push >| push.log internal main' PowerShell
+  # In sh a redirect needs no space before it, its file name may be quoted, and <<< is not a heredoc.
+  push "git push>log does not hide the remote named after it" block "$RX" 'git push>push.log internal main'
+  push "git push&>log does not hide the remote named after it" block "$RX" 'git push&>push.log internal main'
+  push "git push>&2 does not hide the remote named after it" block "$RX" 'git push>&2 internal main'
+  push "git push <> <file> does not hide the remote named after it" block "$RX" 'git push <> push.log internal main'
+  push "git>log push is a push" block "$RX" 'git>push.log push internal main'
+  # shellcheck disable=SC2016
+  push "a here-string does not hide the push on the next line" block "$RX" "$(printf 'grep x <<< "$v"\ngit push internal main')"
+  push "a remote with a redirect glued to it passes" allow "$RX" 'git push origin>push.log'
+  push "a quoted redirect target is not a remote" allow "$RX" 'git push >"my push.log" origin main'
+  push "control: a quoted redirect target before a blocked remote" block "$RX" 'git push >"my push.log" internal main'
+  has_err "block-git-push: that block names the blocked domain, not the log file" 'internal\.example\.com'
+  push "control: an escaped \\> is text, not a redirect" allow "$RX" 'echo a\>b git push internal main'
+  push "control: a heredoc body is still not a command" allow "$RX" "$(printf 'cat <<EOF>out\ngit push internal main\nEOF')"
   push "git -c remote.origin.pushurl=<blocked> push origin is blocked" block "$RQ" \
     'git -c remote.origin.pushurl=https://internal.example.com/z.git push origin'
   push "git -c url.<blocked>.insteadOf=<allowed> push origin is blocked" block "$RQ" \
@@ -1283,6 +1317,11 @@ FAKEEOF
   scan "control: echo \"git commit\" is not a commit" allow "$S1" 'echo "git commit -m x"'
   expect "pre-commit-secret-scan: a PowerShell commit is scanned too" block \
     "$(verdict $PCS_HOOK "$S1" 'git commit -m x' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  expect "pre-commit-secret-scan: a PowerShell pathspec commit with *> <file> still scans the pathspec" block \
+    "$(verdict $PCS_HOOK "$S2" 'git commit -m x base.txt *> commit.log' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  scan "a pathspec commit redirected with >| <file> still scans the pathspec" block "$S2" 'git commit -m x >| commit.log base.txt'
+  scan "a pathspec commit with a quoted redirect target still scans the pathspec" block "$S2" 'git commit -m x >"commit.log" base.txt'
+  scan "a pathspec with a redirect glued to it is still scanned" block "$S2" 'git commit -m x base.txt>commit.log'
   rm -f "$T9/cnt"
   scan "a clean first gitleaks result is re-run and the second call blocks" block "$S5" 'git commit -m x' "FAKE_GL_COUNTER=$T9/cnt"
   expect "pre-commit-secret-scan: the re-run made 2 gitleaks calls" 2 "$(cat "$T9/cnt" 2>/dev/null)"
