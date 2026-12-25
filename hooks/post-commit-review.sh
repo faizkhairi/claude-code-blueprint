@@ -45,7 +45,9 @@ _PSVAR = re.compile(r'^\$[A-Za-z_][A-Za-z0-9_:.]*$')
 _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
-_REDIR = re.compile(r'^(?:\d*|&)(?:>>|>\|?|<{1,3})&?(.*)$')
+_REDIR = re.compile(r'^(?:\d*|&)(?:>>|>\|?|<>|<{1,3})&?(.*)$')
+_REDOP = re.compile(r'^(?:\d*|&)[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
+_REDPRE = re.compile(r'^(?:\d*|&)[<>]?$')  # sh: what may stand directly before a < or > and belong to it
 _PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
@@ -142,6 +144,8 @@ def _scan(s, i=0, sub=False, ps=False):
 
     while i < n:
         c = s[i]
+        if cur and not ps and not q and c not in '<>&|' and _REDOP.match(''.join(cur)):
+            word()  # the operator is complete: what follows is its target
         if c == '\\':
             nx = s[i + 1:i + 2]
             if nx == '\n' and not ps:
@@ -150,6 +154,7 @@ def _scan(s, i=0, sub=False, ps=False):
                 i += 3
             elif nx and (not ps or nx in ' \t"\'$;&|()<>\\'):
                 cur.append(nx); i += 2
+                q = q or (not ps and nx in '<>')
             else:
                 cur.append(c); i += 1
         elif c == "'":
@@ -205,6 +210,12 @@ def _scan(s, i=0, sub=False, ps=False):
             i += e
         elif c == '`':
             i = tick(i)
+        elif c in '<>' and not ps and (s.startswith('<<<', i) or not s.startswith('<<', i)):
+            # sh: a redirect needs no space before it (`push>log` is the word push and a redirect).
+            if q or not _REDPRE.match(''.join(cur)):
+                word()
+            op = '<<<' if s.startswith('<<<', i) else c
+            cur.append(op); i += len(op)
         elif c == '<' and s.startswith('<<', i) and not s.startswith('<<<', i):
             j = i + 2
             strip = s[j:j + 1] == '-'
@@ -231,12 +242,14 @@ def _scan(s, i=0, sub=False, ps=False):
                     body.append(line)
                 items.append(('h', '\n'.join(body)))
             hd = []
-        elif c == '|' and not ps and s[i - 1:i] == '>' and s[i - 2:i - 1] not in ('<', '>', '\\'):
+        elif c == '|' and not ps and cur and cur[-1] == '>' and not q:
             cur.append(c); i += 1  # sh: >| is one redirect operator, not a pipe
         elif c in ';|':
             cmd(); i += 1
         elif c == '&':
             if s[i + 1:i + 2] == '>' or (cur and cur[-1] in '<>' and not q):
+                if s[i + 1:i + 2] == '>' and not ps:
+                    word()  # sh: `push&>log` is the word push and a redirect
                 cur.append(c)
             else:
                 cmd()
