@@ -54,7 +54,7 @@ A skill's or agent's body loads only when it runs, but its name and description 
 | minimal | CLAUDE.md | ~3,300 |
 | standard | CLAUDE.md + 2 agent descriptions | ~3,400 |
 | core | CLAUDE.md + 4 agent and 6 skill descriptions | ~4,000 |
-| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 21 skill descriptions | ~6,600 |
+| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 22 skill descriptions | ~6,800 |
 
 ### Typical Session Overhead
 
@@ -76,6 +76,21 @@ A rule or skill here is the mean measured size (~1,000 and ~900 tokens). Each to
 | Path-scoped rules vs global | ~2,000-4,800/session | Only loads database rules when editing schema, not in every session |
 
 **Net token impact:** The blueprint is **token-negative** for any session longer than a few turns: it saves more tokens than it costs. The ~3,300-token upfront cost of CLAUDE.md pays for itself the first time it prevents a single redo cycle.
+
+### What Refills the Context After Compaction
+
+Compaction does not start you from an empty context. Claude Code puts these back every time, before your next message:
+
+| Comes back | Size you control | What to do |
+|-----------|------------------|------------|
+| The compaction summary | Partly | Use `/compact <what to keep>` when only one thread still matters |
+| The whole plan file | Yes | Keep only the active plan in it. When a phase is done, move it to `~/.claude/plans/archive/` and leave one line pointing there |
+| Skills used in the session | Partly | Claude Code limits each one, so splitting a skill gains little. Start unrelated work in a new session |
+| CLAUDE.md, rules, and the skill, agent and tool lists | Yes | Keep CLAUDE.md short, scope rules by path, and turn off MCP servers you do not use |
+
+The plan file is the one to watch, because it grows without anyone noticing. A larger plan leaves less room after each compaction, so the next compaction comes sooner and re-reads the whole plan again. As a rule of thumb, archive finished phases once the file passes about 20 KB.
+
+Long subagent runs have the same shape: every turn re-reads the run so far. Several short runs, each with a clear brief, usually cost less than one long run that does everything.
 
 ---
 

@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**，只複製你需要的，或安裝預設組合（minimal / standard / core / full）
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**，只複製你需要的，或安裝預設組合（minimal / standard / core / full）
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -54,7 +54,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 所有安裝選項（fork / clone / cherry-pick / presets）與驗證清單，請參閱 **[SETUP.md](../SETUP.md)**。
 </details>
 
-**剛接觸 Claude Code，或想要有人帶著走的版本？** [**新手指南**](../GETTING-STARTED.md)會一步步帶你完成同樣的事。想知道這適合誰？請參閱下方的[適用對象](#who-is-this-for)。
+**剛接觸 Claude Code，或想要有指引的版本？** [**新手指南**](../GETTING-STARTED.md)會一步步帶你完成同樣的事。想知道這適合誰？請參閱下方的[適用對象](#who-is-this-for)。
 
 ---
 
@@ -71,7 +71,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | **Hooks**（全部） | **為零** | 在 Claude 的上下文之外執行 |
 | **Agent**（每次啟動） | 完整的上下文視窗 | 僅在你呼叫時 |
 
-**經濟效益：** hooks 不耗用任何 token，路徑範圍規則在你碰到相符檔案之前也不花一毛。使用 minimal 預設時，每次固定的基本成本只有 CLAUDE.md（~3,300 token，約佔典型工作階段的 2-7%）；full 預設在上下文中保留 ~6,600 token（[各預設組合明細](../docs/BENCHMARKS.md#always-loaded-per-preset)）。只要避免一次重做，省下的遠比這多。請參閱[完整明細與節省試算](../docs/BENCHMARKS.md#token-cost-per-component)。
+**經濟效益：** hooks 不耗用任何 token，路徑範圍規則在你碰到相符檔案之前也不花一毛。使用 minimal 預設時，每次固定的基本成本只有 CLAUDE.md（~3,300 token，約佔典型工作階段的 2-7%）；full 預設在上下文中保留 ~6,800 token（[各預設組合明細](../docs/BENCHMARKS.md#always-loaded-per-preset)）。只要避免一次重做，省下的遠比這多。請參閱[完整明細與節省試算](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 ---
 
@@ -137,7 +137,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 </details>
 
 <details>
-<summary><strong>21 個 Skills</strong>：以自然語言觸發的工作流程（每個也能當作 `/name` 指令執行）</summary>
+<summary><strong>22 個 Skills</strong>：以自然語言觸發的工作流程（每個也能當作 `/name` 指令執行）</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planning | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Impact Analysis | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Delivery Documents | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Session | load-session, save-session, session-end, save-diary | 工作階段開始/結束, "save", "bye", "done" |
 | Project | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Database | db-check | "check the schema", "validate models" |
@@ -275,7 +276,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 **我需要哪個方案？** Pro、Max、Team、Enterprise 與 API 都能用。所有方案的 hooks 都是免費的。[更多...](../FAQ.md#which-claude-code-plan-do-i-need-does-this-work-with-pro--max--api)
 
-**是同事傳給你的嗎？** 從這裡開始：[轉介者快速入門](../FAQ.md#a-colleague-sent-me-this-link-what-do-i-do-first)。
+**是同事傳給你的嗎？** 從這裡開始：[收到分享連結的快速上手](../FAQ.md#a-colleague-sent-me-this-link-what-do-i-do-first)。
 
 ---
 

@@ -33,7 +33,7 @@ The user typically does one of three things:
 | `CITATION.cff` | Citation metadata; GitHub shows "Cite this repository" from it |
 | `setup.sh` | Interactive installer |
 | `agents/` | 12 reusable agent templates the user can drop into `~/.claude/agents/` |
-| `skills/` | 21 reusable skill templates for `~/.claude/skills/` |
+| `skills/` | 22 reusable skill templates for `~/.claude/skills/` |
 | `hooks/` | 19 hook scripts for `~/.claude/hooks/` (plus `test-hooks.sh`, the local test harness; not deployed) |
 | `rules/` | 6 example rule files for `~/.claude/rules/` |
 | `examples/` | Reference `settings.json` template (framework-agnostic) |

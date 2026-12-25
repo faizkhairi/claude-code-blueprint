@@ -20,6 +20,8 @@
 # backticks, package runners, download tools, Monitor, PowerShell .NET writes) and its false
 # positives (heredoc bodies, $HOME in a path, own-memory-dir rm, cp, touch and mkdir).
 # Section 11 holds context-budget (warn once at 60% and 85%, run against a throwaway HOME).
+# Section 12 holds what status-line prints (run from throwaway folders) and which files
+# notify-file-changed reminds about.
 # A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
@@ -46,7 +48,7 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # new section whose header is not right inside its wrapper fails at once. The check
 # reads lines, not structure: it cannot tell that a section's cases end before its
 # "fi", so keep each section's cases between its wrapper and that "fi".
-LAST_SECTION=11
+LAST_SECTION=12
 
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
@@ -218,13 +220,18 @@ except Exception:
 " "$2" 2>/dev/null
 }
 
-# guard_decision <hook> <json> [VAR=value ...]: prints the permissionDecision,
-# "silent" when the hook prints nothing, or MISSING when the hook does not exist.
+# guard_decision <hook> <json> [VAR=value ...]: prints the permissionDecision on
+# exit 0, "silent" when the hook exits 0 and prints nothing, "block-exit2" on exit 2
+# (the hook blocks and its reason is on stderr), "rc=N" on any other exit (a crash:
+# Claude Code would let the call through), or MISSING when the hook does not exist.
 guard_decision() {
   local hook="$HOOKS_DIR/$1" json="$2"; shift 2
   [ -f "$hook" ] || { echo MISSING; return; }
-  local out
+  local out rc
   out=$(printf '%s' "$json" | env "$@" bash "$hook" 2>/dev/null)
+  rc=$?
+  if [ "$rc" -eq 2 ]; then echo block-exit2; return; fi
+  if [ "$rc" -ne 0 ]; then echo "rc=$rc"; return; fi
   if [ -z "$out" ]; then echo silent; return; fi
   json_field "$out" hookSpecificOutput.permissionDecision
 }
@@ -448,6 +455,39 @@ else
   else
     fail "precompact-state.sh still writes its state file"
   fi
+  # The snapshot names this session's own plan. Plan files carry the session id
+  # (<words>-of-<session id>.md), and another session's plan is often the newest one.
+  mkdir -p "$TMP_HOME/.claude/plans"
+  : > "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
+  : > "$TMP_HOME/.claude/plans/other-plan-of-sess-b.md"
+  touch -t 202001010000 "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
+  precompact_state() {
+    printf '%s' "$1" | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
+    cat "$TMP_HOME/.claude/precompact-state.json" 2>/dev/null
+  }
+  case "$(precompact_state '{"session_id":"sess-a"}')" in
+    *my-plan-of-sess-a.md*) pass "precompact-state.sh names this session's plan, not the newest one" ;;
+    *) fail "precompact-state.sh names this session's plan, not the newest one" ;;
+  esac
+  case "$(precompact_state '{"session_id":"sess-a"}')" in
+    *'"session_id": "sess-a"'*) pass "precompact-state.sh records the session id" ;;
+    *) fail "precompact-state.sh records the session id" ;;
+  esac
+  case "$(PYTHONIOENCODING=cp1252:strict precompact_state "$(printf '{"session_id":"sess-a","cwd":"/home/\343\201\202"}')")" in
+    *my-plan-of-sess-a.md*) pass "precompact-state.sh reads the id next to a non-ASCII path" ;;
+    *) fail "precompact-state.sh reads the id next to a non-ASCII path" ;;
+  esac
+  # The snapshot path is shared by all sessions, so the summary text must carry this session's plan.
+  case "$(printf '{"session_id":"sess-a"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" 2>/dev/null)" in
+    *"active plan file"*my-plan-of-sess-a.md*) pass "precompact-state.sh puts this session's plan in the summary text" ;;
+    *) fail "precompact-state.sh puts this session's plan in the summary text" ;;
+  esac
+  for payload in '{"session_id":"sess-c"}' '{}' 'not json' '{"session_id":"*"}' '{"session_id":"../x"}'; do
+    case "$(precompact_state "$payload")" in
+      *'"plan": "none"'*) pass "precompact-state.sh names no plan for $payload" ;;
+      *) fail "precompact-state.sh names no plan for $payload" ;;
+    esac
+  done
   rm -rf "$TMP_HOME"
 fi
 echo ""
@@ -458,6 +498,19 @@ if section_selected 7; then
 # A guard file that does not exist reports MISSING, so every case below fails (red)
 # until the hook is written, including the cases that expect silence.
 echo "--- Guard Decisions (PreToolUse deny or silence) ---"
+# guard_decision itself, against throwaway hooks: a crash must not read as an allow.
+# These need no Python.
+T7=$(mktemp -d)
+printf 'exit 0\n' > "$T7/allow.sh"
+printf 'exit 1\n' > "$T7/crash.sh"
+printf 'echo blocked >&2\nexit 2\n' > "$T7/block.sh"
+expect "guard_decision: control, exit 0 with no output is silent" silent \
+  "$(HOOKS_DIR=$T7 guard_decision allow.sh '{}')"
+expect "guard_decision: exit 1 with no output is rc=1, not silent" rc=1 \
+  "$(HOOKS_DIR=$T7 guard_decision crash.sh '{}')"
+expect "guard_decision: exit 2 is block-exit2, not silent" block-exit2 \
+  "$(HOOKS_DIR=$T7 guard_decision block.sh '{}')"
+rm -rf "$T7"
 if [ -z "$PYTHON" ]; then
   skip "guard decision checks need Python"
 else
@@ -634,6 +687,26 @@ print('ok')" 2>/dev/null
     code=$?
     expect "$g without Python exits 0 with no decision" "0:" "$code:$out"
   done
+
+  # Every guard read through guard_decision returns within a fixed budget, on an input
+  # that reaches its decision. timeout exits 124 when the budget runs out. A stock
+  # macOS has neither timeout nor gtimeout; --version also rules out Windows timeout.exe.
+  TIMEOUT_BIN=
+  for t in timeout gtimeout; do
+    if "$t" --version >/dev/null 2>&1; then TIMEOUT_BIN=$t; break; fi
+  done
+  budget() {  # budget <hook> <json>
+    printf '%s' "$2" | "$TIMEOUT_BIN" 10 env "${GENV[@]}" bash "$HOOKS_DIR/$1" >/dev/null 2>&1
+    expect "$1 finishes within 10 s" 0 "$?"
+  }
+  if [ -z "$TIMEOUT_BIN" ]; then
+    skip "guard runtime budget needs GNU timeout or gtimeout"
+  else
+    budget "$AWG" '{"agent_type":"code-reviewer","tool_name":"Bash","cwd":"/work/proj","tool_input":{"command":"rm -rf build"}}'
+    budget "$GEP" '{"tool_name":"ExitPlanMode","tool_input":{"plan":"## Plan\n1. Edit the file."}}'
+    budget "$PCF" '{"tool_name":"Edit","tool_input":{"file_path":"/work/proj/tsconfig.json","old_string":"a","new_string":"b"}}'
+    budget "$PCS" '{"tool_name":"Edit","tool_input":{"file_path":"/home/u/.claude/settings.json","old_string":"a","new_string":"\"disableAllHooks\": true"}}'
+  fi
 fi
 echo ""
 fi
@@ -1093,6 +1166,40 @@ else
     push "PowerShell: \$out=git push gh main 2>&1 resolves gh, not a guessed target" allow "$RP" '$out=git push gh main 2>&1' PowerShell
     push "PowerShell: \$r += git push origin is a push" block "$RP" '$r += git push origin' PowerShell
   }
+  # PowerShell's all-streams redirect (*>, *>>, *>&1) and its file name are not push arguments.
+  # shellcheck disable=SC2016
+  {
+    push "PowerShell: git push *> <file> is judged as a default push" allow "$RQ" 'git push *> push.log' PowerShell
+    push "PowerShell: git push *>> <file> is judged as a default push" allow "$RQ" 'git push *>> push.log' PowerShell
+    push "PowerShell: git push *>&1 is judged as a default push" allow "$RQ" 'git push *>&1' PowerShell
+    push 'PowerShell: git push *>$null gh resolves gh' allow "$RP" 'git push *>$null gh' PowerShell
+    push "PowerShell: a remote named after *> <file> is still judged" block "$RP" 'git push *> push.log internal' PowerShell
+    has_err "block-git-push: that block names the blocked domain, not the redirect" 'internal\.example\.com'
+  }
+  # In sh, >| (and 2>|) is one redirect operator: the | in it does not start a new command.
+  push ">| <file> does not hide the remote named after it" block "$RX" 'git push >| push.log internal main'
+  push ">|<file> does not hide the remote named after it" block "$RX" 'git push >|push.log internal main'
+  push "2>| <file> does not hide the remote named after it" block "$RX" 'git push 2>| push.log internal main'
+  push "control: >| <file> before an allowed remote passes" allow "$RX" 'git push >| push.log origin main'
+  push "control: a pipe after the refspec is still a pipe" allow "$RX" 'git push origin main | cat'
+  push "control: a push fed by a pipe is still judged" block "$RX" 'echo x | git push internal main'
+  push "control: a quoted \">|\" is text, not a redirect" block "$RX" 'echo ">|" ; git push internal main'
+  push "control: an escaped \\>| is a literal > and then a pipe" block "$RX" 'echo \>| git push internal main'
+  push "control: PowerShell reads >| as before" allow "$RQ" 'git push >| push.log internal main' PowerShell
+  # In sh a redirect needs no space before it, its file name may be quoted, and <<< is not a heredoc.
+  push "git push>log does not hide the remote named after it" block "$RX" 'git push>push.log internal main'
+  push "git push&>log does not hide the remote named after it" block "$RX" 'git push&>push.log internal main'
+  push "git push>&2 does not hide the remote named after it" block "$RX" 'git push>&2 internal main'
+  push "git push <> <file> does not hide the remote named after it" block "$RX" 'git push <> push.log internal main'
+  push "git>log push is a push" block "$RX" 'git>push.log push internal main'
+  # shellcheck disable=SC2016
+  push "a here-string does not hide the push on the next line" block "$RX" "$(printf 'grep x <<< "$v"\ngit push internal main')"
+  push "a remote with a redirect glued to it passes" allow "$RX" 'git push origin>push.log'
+  push "a quoted redirect target is not a remote" allow "$RX" 'git push >"my push.log" origin main'
+  push "control: a quoted redirect target before a blocked remote" block "$RX" 'git push >"my push.log" internal main'
+  has_err "block-git-push: that block names the blocked domain, not the log file" 'internal\.example\.com'
+  push "control: an escaped \\> is text, not a redirect" allow "$RX" 'echo a\>b git push internal main'
+  push "control: a heredoc body is still not a command" allow "$RX" "$(printf 'cat <<EOF>out\ngit push internal main\nEOF')"
   push "git -c remote.origin.pushurl=<blocked> push origin is blocked" block "$RQ" \
     'git -c remote.origin.pushurl=https://internal.example.com/z.git push origin'
   push "git -c url.<blocked>.insteadOf=<allowed> push origin is blocked" block "$RQ" \
@@ -1210,6 +1317,11 @@ FAKEEOF
   scan "control: echo \"git commit\" is not a commit" allow "$S1" 'echo "git commit -m x"'
   expect "pre-commit-secret-scan: a PowerShell commit is scanned too" block \
     "$(verdict $PCS_HOOK "$S1" 'git commit -m x' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  expect "pre-commit-secret-scan: a PowerShell pathspec commit with *> <file> still scans the pathspec" block \
+    "$(verdict $PCS_HOOK "$S2" 'git commit -m x base.txt *> commit.log' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  scan "a pathspec commit redirected with >| <file> still scans the pathspec" block "$S2" 'git commit -m x >| commit.log base.txt'
+  scan "a pathspec commit with a quoted redirect target still scans the pathspec" block "$S2" 'git commit -m x >"commit.log" base.txt'
+  scan "a pathspec with a redirect glued to it is still scanned" block "$S2" 'git commit -m x base.txt>commit.log'
   rm -f "$T9/cnt"
   scan "a clean first gitleaks result is re-run and the second call blocks" block "$S5" 'git commit -m x' "FAKE_GL_COUNTER=$T9/cnt"
   expect "pre-commit-secret-scan: the re-run made 2 gitleaks calls" 2 "$(cat "$T9/cnt" 2>/dev/null)"
@@ -2691,6 +2803,63 @@ with open(sys.argv[1], 'w') as f:
     "$([ -n "$(ls "$CB_STATE" 2>/dev/null)" ] && echo present || echo none)"
 
   rm -rf "$T11"
+fi
+echo ""
+fi
+
+if section_selected 12; then
+# 12. status-line.sh prints "folder @ branch", with * for uncommitted changes, and
+# notify-file-changed.sh reminds after a source edit but not for tests, docs or config.
+echo "--- Status Line and File-Changed Reminder ---"
+if ! command -v git >/dev/null 2>&1; then
+  skip "status-line: cases need git"
+else
+  T12=$(mktemp -d)
+  # Call in a subshell before git or the hook. A git hook that runs this suite exports GIT_DIR
+  # and others that point git at that repository, and TMPDIR may sit inside a repository.
+  sl_env() {
+    local v
+    for v in $(git rev-parse --local-env-vars); do unset "$v"; done
+    export GIT_CEILING_DIRECTORIES="$T12"
+  }
+  sl_run() {  # sl_run <dir>: what status-line.sh prints when run from <dir>
+    (sl_env; cd "$1" && bash "$HOOKS_DIR/status-line.sh" 2>/dev/null)
+  }
+  mkdir "$T12/my-project" "$T12/plain-folder"
+  (
+    sl_env
+    git init -q "$T12/my-project"
+    # A branch name no default uses, so a hook that hardcodes main or master fails.
+    git -C "$T12/my-project" symbolic-ref HEAD refs/heads/trunk
+    # Personal config must not hide the untracked file.
+    git -C "$T12/my-project" config status.showUntrackedFiles normal
+    git -C "$T12/my-project" config core.excludesFile ""
+  )
+  expect "status-line: a clean repo shows folder @ branch" "my-project @ trunk" "$(sl_run "$T12/my-project")"
+  : > "$T12/my-project/untracked.txt"
+  expect "status-line: an untracked file adds *" "my-project @ trunk*" "$(sl_run "$T12/my-project")"
+  expect "status-line: a folder without git shows no-git" "plain-folder @ no-git" "$(sl_run "$T12/plain-folder")"
+  rm -rf "$T12"
+fi
+
+# Without Python the hook prints nothing for any file, so the silent cases would pass falsely.
+if [ -z "$PYTHON" ]; then
+  skip "notify-file-changed: cases need Python (the hook is silent without it)"
+else
+  nf_say() {  # nf_say <file_path>: "silent", "reminder" for a systemMessage, else the raw output
+    local out
+    out=$(printf '{"tool_input":{"file_path":"%s"}}' "$1" | bash "$HOOKS_DIR/notify-file-changed.sh" 2>/dev/null)
+    if [ -z "$out" ]; then echo silent
+    elif [ -n "$(json_field "$out" systemMessage)" ]; then echo reminder
+    else printf '%s' "$out"
+    fi
+  }
+  expect "notify-file-changed: a source file gets a reminder" reminder "$(nf_say src/app.ts)"
+  expect "notify-file-changed: a .test. file is silent" silent "$(nf_say src/app.test.ts)"
+  expect "notify-file-changed: a .spec. file is silent" silent "$(nf_say src/app.spec.ts)"
+  expect "notify-file-changed: a file under /tests/ is silent" silent "$(nf_say src/tests/helper.ts)"
+  expect "notify-file-changed: a doc is silent" silent "$(nf_say README.md)"
+  expect "notify-file-changed: a config file is silent" silent "$(nf_say config.json)"
 fi
 echo ""
 fi

@@ -47,7 +47,7 @@ The bold line at the top of each README, word for word.
 | [Deutsch](i18n/README.de.md) | Verhindere die häufigsten KI-Coding-Fehler: eine Bibliothek aus kopierfertigen Dateien (CLAUDE.md, Hooks, Agents), die du in dein eigenes Projekt einmischst, damit Claude Code zuverlässiger arbeitet. |
 | [Русский](i18n/README.ru.md) | Защита от самых частых ошибок ИИ-кодинга: библиотека готовых к копированию файлов (CLAUDE.md, hooks, agents), которые вы подмешиваете в свой проект, чтобы Claude Code работал надёжнее. |
 | [Español](i18n/README.es.md) | Evita los errores más comunes de la programación con IA: una biblioteca de archivos listos para copiar (CLAUDE.md, hooks, agents) que puedes combinar en tu propio proyecto para que Claude Code sea más fiable. |
-| [Português (Brasil)](i18n/README.pt-BR.md) | Evite os erros mais comuns de programação com IA: uma biblioteca de arquivos prontos para copiar (CLAUDE.md, hooks, agents) que você combina no seu próprio projeto para deixar o Claude Code mais confiável. |
+| [Português (Brasil)](i18n/README.pt-BR.md) | Evite os erros mais comuns de programação com IA: uma biblioteca de arquivos prontos para copiar (CLAUDE.md, hooks, agents) para você incluir no seu projeto e deixar o Claude Code mais confiável. |
 | [Bahasa Indonesia](i18n/README.id.md) | Cegah kesalahan coding AI yang paling umum: pustaka file siap salin (CLAUDE.md, hooks, agents) yang bisa Anda padukan ke proyek sendiri untuk membuat Claude Code lebih andal. |
 
 ## Fact sheet
@@ -58,9 +58,9 @@ The bold line at the top of each README, word for word.
 | Repository | https://github.com/faizkhairi/claude-code-blueprint |
 | License | MIT |
 | First release | 1.0.0, 2026-03-25 |
-| Latest release | 1.4.0, 2026-12-14 |
+| Latest release | 1.5.0, 2026-12-25 |
 | Agents | 12 |
-| Skills | 21 |
+| Skills | 22 |
 | Hooks | 19 |
 | Rules | 6 |
 | Presets | minimal, standard, core, full |

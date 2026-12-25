@@ -7,7 +7,7 @@ set -euo pipefail
 # https://github.com/faizkhairi/claude-code-blueprint
 # ============================================================
 
-VERSION="1.4.0"
+VERSION="1.5.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
@@ -48,7 +48,7 @@ FULL_AGENTS=(architecture-reviewer.md backend-specialist.md db-analyst.md
 SKILL_DIRS=(changelog db-check deploy-check e2e-check elicit-requirements
             scaffold-project load-session pr-review register-project review-full review-diff
             save-diary save-session self-audit session-end sprint-plan status tech-radar test-check
-            diagnose-before-finding blast-radius)
+            diagnose-before-finding blast-radius delivery-docs)
 RULE_FILES=(api-endpoints.md database-schema.md memory-session.md
             session-lifecycle.md testing.md testing-general.md)
 
@@ -81,7 +81,7 @@ print_usage() {
   echo "  minimal   4 files   CLAUDE.md + 2 hooks + settings.json (60 seconds)"
   echo "  standard  11 files  + 5 hooks, 2 agents, settings.json (5 minutes)"
   echo "  core      21 files  + 2 review agents, 6 skills, 2 rules (curated, broadly useful)"
-  echo "  full      61 files  + all agents, skills, rules (30 minutes)"
+  echo "  full      62 files  + all agents, skills, rules (30 minutes)"
   echo ""
   echo "Examples:"
   echo "  ./setup.sh                          Interactive preset selection"
@@ -293,7 +293,7 @@ select_preset() {
   echo "    1) Minimal   : CLAUDE.md + 2 hooks (config protection, edit verification)"
   echo "    2) Standard  : + 5 more hooks, 2 agents, settings.json"
   echo "    3) Core      : + 2 review agents, 6 universal skills, 2 path-scoped rules"
-  echo "    4) Full      : + all 12 agents, 21 skills, 6 rules (everything)"
+  echo "    4) Full      : + all 12 agents, 22 skills, 6 rules (everything)"
   echo ""
   echo "  Not sure? Start with Standard or Core. You can run this script again to add more later."
   echo ""

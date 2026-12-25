@@ -2,7 +2,7 @@
 
 # Claude Code Blueprint
 
-**Evite os erros mais comuns de programação com IA: uma biblioteca de arquivos prontos para copiar (CLAUDE.md, hooks, agents) que você combina no seu próprio projeto para deixar o Claude Code mais confiável.**
+**Evite os erros mais comuns de programação com IA: uma biblioteca de arquivos prontos para copiar (CLAUDE.md, hooks, agents) para você incluir no seu projeto e deixar o Claude Code mais confiável.**
 
 60 segundos para começar. Copie um arquivo. Adicione mais conforme o projeto cresce. Funciona com qualquer linguagem, qualquer framework e qualquer nível de experiência.
 
@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, copie só o que precisar ou instale um preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copie só o que precisar ou instale um preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -38,7 +38,7 @@
 mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
 ```
 
-Isso dá ao Claude Code quatro regras de comportamento que evitam os erros mais comuns de programação com IA: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, aplicadas a todos os projetos da sua máquina. Esse é todo o primeiro passo; experimente e depois volte para ver o resto. Veja [onde a configuração deve ficar](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) se você também quiser convenções específicas do projeto.
+Isso dá ao Claude Code quatro regras de comportamento que evitam os erros mais comuns de programação com IA: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, aplicadas a todos os projetos da sua máquina. O primeiro passo é só isso; experimente e depois volte para ver o resto. Veja [onde a configuração deve ficar](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) se você também quiser convenções específicas do projeto.
 
 <details>
 <summary><strong>Quer mais do que o CLAUDE.md?</strong> (hooks, agents, settings)</summary>
@@ -54,7 +54,7 @@ Ou peça para o Claude fazer: cole numa sessão do Claude Code: *"Configure o Cl
 Para todas as opções de instalação (fork / clone / cherry-pick / presets) e uma checklist de verificação, veja **[SETUP.md](../SETUP.md)**.
 </details>
 
-**Está começando com o Claude Code, ou prefere a versão guiada?** O **[guia para iniciantes](../GETTING-STARTED.md)** conduz você pelo mesmo caminho, passo a passo. Quer saber para quem isto serve? Veja [Who Is This For](#who-is-this-for) abaixo.
+**Está começando no Claude Code ou prefere a versão guiada?** O **[guia para iniciantes](../GETTING-STARTED.md)** conduz você pelo mesmo caminho, passo a passo. Quer saber para quem é? Veja [Who Is This For](#who-is-this-for) abaixo.
 
 ---
 
@@ -71,7 +71,7 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 | **Hooks** (todos eles) | **Zero** | Rodam fora do contexto do Claude |
 | **Um agent** (por execução) | Janela de contexto completa | Somente quando você o aciona |
 
-**A economia:** hooks custam zero tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3300 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6600 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
+**A economia:** hooks custam zero tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3300 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6800 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -79,14 +79,14 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 
 **Qualquer desenvolvedor, qualquer framework, qualquer nível.** O blueprint configura o comportamento do Claude Code; não importa qual linguagem ou framework o seu projeto usa.
 
-| Você é | Comece aqui | Tempo até o valor |
+| Você é | Comece aqui | Tempo até ver resultado |
 |---------|-----------|---------------|
-| **Iniciante completo** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 minuto: basta copiar o CLAUDE.md |
+| **Começando do zero** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 minuto: basta copiar o CLAUDE.md |
 | **Dev solo, projeto pequeno** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5 minutos |
 | **Startup pequena (2-5 devs)** | Tudo acima + regras compartilhadas + 2-3 agents | Veja [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) |
 | **Time estabelecido (5+ devs)** | Blueprint completo, adaptado | Faça um fork, personalize, versione a configuração compartilhada |
-| **Aprendendo a programar** | Somente [GETTING-STARTED.md](../GETTING-STARTED.md) | Ignore agents/skills/memory até se sentir confortável |
-| **Vindo de outra ferramenta** | [CROSS-TOOL-GUIDE.md](../docs/CROSS-TOOL-GUIDE.md) | Os conceitos se transferem; veja as seções *Copilot/Cursor in depth* |
+| **Aprendendo a programar** | Somente [GETTING-STARTED.md](../GETTING-STARTED.md) | Deixe agents/skills/memory para quando se sentir à vontade |
+| **Vindo de outra ferramenta** | [CROSS-TOOL-GUIDE.md](../docs/CROSS-TOOL-GUIDE.md) | Os conceitos continuam valendo; veja as seções *Copilot/Cursor in depth* |
 
 ### Your Progression
 
@@ -103,10 +103,10 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 | Cada componente tem uma [história real](../docs/WHY.md) que explica por que existe | Configs sem contexto |
 | [4 regras de comportamento](../CLAUDE.md) que evitam erros de programação com IA | Listas de settings para copiar |
 | [Guia multiferramentas](../docs/CROSS-TOOL-GUIDE.md) para outras 10 ferramentas (Copilot, Cursor, Cline, Roo Code, OpenCode e mais) | Apenas uma ferramenta |
-| [Amigável para iniciantes](../GETTING-STARTED.md) com 6 personas de adoção | Pressupõe experiência |
+| [Pensado para iniciantes](../GETTING-STARTED.md), com 6 perfis de adoção | Pressupõe experiência |
 | [Hooks com smoke test](../hooks/test-hooks.sh) e mais de 1000 verificações automatizadas | Scripts sem teste |
 | Segurança em primeiro lugar: [guia de onde colocar a config](../GETTING-STARTED.md#where-config-belongs-project-vs-personal), avisos de privacidade, [degradação graciosa](../agents/README.md#agents-are-not-infallible) | Sem orientação de segurança |
-| [Agnóstico de framework](../FAQ.md#what-framework-or-language-does-this-work-with): funciona com qualquer linguagem e stack | Pressupõe uma linguagem/framework específico |
+| [Independente de framework](../FAQ.md#what-framework-or-language-does-this-work-with): funciona com qualquer linguagem e stack | Pressupõe uma linguagem/framework específico |
 
 ---
 
@@ -137,7 +137,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
+<summary><strong>22 Skills</strong>: workflows ativados por linguagem natural (cada um também roda como comando `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 | Deploy | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planejamento | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Análise de impacto | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Documentos de entrega | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Sessão | load-session, save-session, session-end, save-diary | Início/fim de sessão, "save", "bye", "done" |
 | Projeto | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Banco de dados | db-check | "check the schema", "validate models" |
@@ -202,7 +203,7 @@ Veja [hooks/README.md](../hooks/README.md) para o ciclo de vida completo, o guia
 | api-endpoints | `**/server/api/**/*.{js,ts}` | Convenções de rotas de API |
 | database-schema | `**/prisma/**`, `**/drizzle/**`, `**/migrations/**` | Padrões de design de schema |
 | testing | `**/*.test.*`, `**/*.spec.*` | Convenções para escrever testes |
-| testing-general | `**/*.test.*`, `**/*.spec.*` | Convenções de teste agnósticas de framework (complemento de testing) |
+| testing-general | `**/*.test.*`, `**/*.spec.*` | Convenções de teste independentes de framework (complemento de testing) |
 | session-lifecycle | Sempre | Comportamentos de início e fim de sessão |
 | memory-session | `**/memory/**` | Gerenciamento de sessão do repositório de memória |
 
@@ -224,29 +225,29 @@ Veja [rules/README.md](../rules/README.md) para criar regras personalizadas.
 
 1. **Hooks para impor, CLAUDE.md para orientar**: hooks disparam de forma determinística, sempre. As instruções do CLAUDE.md são seguidas na maioria das vezes, mas sem garantia; o modelo pode esquecer ou despriorizar uma regra. Se algo PRECISA acontecer, faça um hook.
 
-2. **Conhecimento restrito ao agent, não inchaço global**: os princípios de design vivem no agent de frontend, não no contexto de toda sessão. Os padrões de segurança vivem no security-reviewer, não no CLAUDE.md.
+2. **Conhecimento dentro do agent, sem inchar o contexto global**: os princípios de design vivem no agent de frontend, não no contexto de toda sessão. Os padrões de segurança vivem no security-reviewer, não no CLAUDE.md.
 
-3. **Contexto é moeda**: cada token carregado no contexto é um token que não está disponível para o seu código. Mantenha o MEMORY.md abaixo de 100 linhas. Extraia o resto para arquivos de tópico. Use regras com escopo de caminho para que regras irrelevantes não sejam carregadas.
+3. **Contexto vale ouro**: cada token carregado no contexto é um token que não está disponível para o seu código. Mantenha o MEMORY.md abaixo de 100 linhas. Extraia o resto para arquivos de tópico. Use regras com escopo de caminho para que regras irrelevantes não sejam carregadas.
 
 4. **Hooks são de graça, contexto é barato**: os 19 scripts de hook custam zero tokens (rodam fora do contexto do Claude). O CLAUDE.md adiciona ~3300 tokens por sessão, cerca de 2-7% de uma sessão típica. O blueprint economiza mais tokens do que custa, ao evitar ciclos de retrabalho. Veja [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
-5. **Validado na prática em vez de teórico**: toda regra deste repositório existe porque algo deu errado sem ela. O "porquê" importa mais do que o "o quê".
+5. **Prática acima da teoria**: toda regra deste repositório existe porque algo deu errado sem ela. O "porquê" importa mais do que "o quê".
 
 ---
 
 ## Getting Started
 
-O [Quick Start](#quick-start) acima é o caminho rápido: copie o `CLAUDE.md` e você está rodando em 60 segundos. Para o próximo passo, escolha o documento que combina com você: **está começando com o Claude Code?** Leia o **[GETTING-STARTED.md](../GETTING-STARTED.md)** (conceitos + um passo a passo guiado). **Só quer os comandos de instalação e os presets?** Vá direto ao **[SETUP.md](../SETUP.md)** (todas as opções + uma checklist de verificação).
+O [Quick Start](#quick-start) acima é o caminho rápido: copie o `CLAUDE.md` e, em 60 segundos, está tudo funcionando. Para o próximo passo, escolha o documento que combina com você: **está começando no Claude Code?** Leia o **[GETTING-STARTED.md](../GETTING-STARTED.md)** (conceitos + um passo a passo guiado). **Só quer os comandos de instalação e os presets?** Vá direto ao **[SETUP.md](../SETUP.md)** (todas as opções + uma checklist de verificação).
 
 Depois, avance para o resto nesta ordem:
 
 ### Recommended adoption path
 
-1. **Comece pelo [CLAUDE.md](../CLAUDE.md)**: o template de regras de comportamento. Maior impacto com zero configuração.
-2. **Adicione 2-3 hooks**: [`protect-config.sh`](../hooks/protect-config.sh) + [`notify-file-changed.sh`](../hooks/notify-file-changed.sh) + [`cost-tracker.sh`](../hooks/cost-tracker.sh). Copie para `~/.claude/hooks/` e ligue no [`settings.json`](../examples/settings-template.json).
+1. **Comece pelo [CLAUDE.md](../CLAUDE.md)**: o template de regras de comportamento. O maior impacto, sem configurar nada.
+2. **Adicione 2-3 hooks**: [`protect-config.sh`](../hooks/protect-config.sh) + [`notify-file-changed.sh`](../hooks/notify-file-changed.sh) + [`cost-tracker.sh`](../hooks/cost-tracker.sh). Copie para `~/.claude/hooks/` e registre no [`settings.json`](../examples/settings-template.json).
 3. **Leia o [WHY.md](../docs/WHY.md)** para entender o raciocínio; adapte, não copie às cegas.
 4. **Adicione agents** conforme seu fluxo de trabalho amadurece, começando por `verify-plan` e `code-reviewer`.
-5. **Configure o [sistema de memória](../memory/)** quando precisar de persistência entre sessões, opcional durante o `./setup.sh` (responda Y).
+5. **Configure o [sistema de memória](../memory/)** quando precisar de persistência entre sessões; é opcional e pode ser ativado durante o `./setup.sh` (responda Y).
 
 ---
 
@@ -254,12 +255,12 @@ Depois, avance para o resto nesta ordem:
 
 | | | |
 |:--|:--|:--|
-| **[Arquitetura](../docs/ARCHITECTURE.md)** | **[Guia de settings](../docs/SETTINGS-GUIDE.md)** | **[Histórias de batalha](../docs/WHY.md)** |
+| **[Arquitetura](../docs/ARCHITECTURE.md)** | **[Guia de settings](../docs/SETTINGS-GUIDE.md)** | **[Histórias reais](../docs/WHY.md)** |
 | Design do sistema, ciclo de vida dos hooks, relações entre componentes | Cada variável de ambiente, permissão e hook explicados com a justificativa | Os incidentes e as lições por trás de cada componente |
 | **[Benchmarks](../docs/BENCHMARKS.md)** | **[Presets](../docs/PRESETS.md)** | **[Guia multiferramentas](../docs/CROSS-TOOL-GUIDE.md)** |
 | Economia de tokens, impacto no custo, métricas de qualidade | Configs prontas para copiar para uso solo, em equipe e em CI/CD | Copilot, Cursor, Cline, Roo Code, OpenCode e mais (10 outras ferramentas) |
 | **[FAQ](../FAQ.md)** | **[Primeiros passos](../GETTING-STARTED.md)** | **[Solução de problemas](../TROUBLESHOOTING.md)** |
-| As principais perguntas da comunidade respondidas | Do zero ao produtivo em 30 minutos | Problemas comuns e correções |
+| Respostas às principais perguntas da comunidade | Do zero à produtividade em 30 minutos | Problemas comuns e correções |
 | **[Guia de instalação](../SETUP.md)** | **[Estudos de caso](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
 | Instalador automatizado + checklist de verificação | Histórias de quem adotou e métricas de antes e depois (a primeira entrada é do próprio mantenedor; envios de adotantes são bem-vindos) | Direção do projeto e o que vem a seguir |
 | **[Automonitoramento](../docs/SELF-MONITORING.md)** | | |
@@ -269,7 +270,7 @@ Depois, avance para o resto nesta ordem:
 
 ## Common Questions
 
-**Funciona com o meu framework?** Sim. O blueprint é agnóstico de framework: ele configura o Claude Code, não a sua stack. [Saiba mais...](../FAQ.md#what-framework-or-language-does-this-work-with)
+**Funciona com o meu framework?** Sim. O blueprint é independente de framework: ele configura o Claude Code, não a sua stack. [Saiba mais...](../FAQ.md#what-framework-or-language-does-this-work-with)
 
 **É avançado demais para mim?** Não. Comece com um arquivo (CLAUDE.md). Adicione mais só quando precisar. [Saiba mais...](../FAQ.md#im-a-juniorintermediate-developer-is-this-for-me)
 

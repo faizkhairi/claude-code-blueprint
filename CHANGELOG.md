@@ -6,17 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
 ### Added
+- `judge-eval-offline`, an advisory CI job that runs `JUDGE_DRY_RUN=1 bash tests/judge-eval.sh` and the new `tests/judge-eval-test.sh`, which feeds canned API responses through the eval's scoring (`JUDGE_REPLAY_DIR`). No API key, no API call; live runs stay manual.
+- `tests/judge-eval.sh` reports a case that passes without being unanimous as FLAKY, prints a PASS / FLAKY / FAIL / ERROR summary, and takes `JUDGE_MIN_AGREEMENT`, `JUDGE_FAIL_ON_FLAKY` and `JUDGE_FIXTURES_DIR`. It validates the fixtures first, in every mode.
 - README translations in seven more languages: French, German, Russian, Spanish, Brazilian Portuguese, Traditional Chinese and Indonesian (`i18n/README.{fr,de,ru,es,pt-BR,zh-TW,id}.md`). Every README's language line links all eleven. The list of translations lives in one file, `tests/i18n-files.sh`, read by `tests/count-check.sh` and `tests/token-budget.sh`; each new file has its own bindings for the published counts and token figures.
 - Two guards in `tests/count-check.sh`: the files in `i18n/` must match that list, and the language line in every README must link every README, itself included, with the English line's labels and order. A CJK entry with no bindings of its own fails, and so does a misnamed file under `i18n/`. `CONTRIBUTING.md` has a new "Adding a translation" section.
 - `PRESS.md`, a media kit for writers and directories: descriptions at three lengths, the tagline in every README language, a fact sheet, reusable images, what the blueprint is and is not, and third-party coverage. Every README links it from a new Press section.
 - `CITATION.cff`, so GitHub shows "Cite this repository". `tests/count-check.sh` binds the PRESS.md counts and taglines, requires the `CITATION.cff` abstract to equal the PRESS.md one-line description, and checks that PRESS.md and `CITATION.cff` name the newest released version and date in this changelog, so a release has to update both.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
+- `delivery-docs` skill: keeps a fixed set of nine project documents (charter to handover report) in `docs/delivery/`, with a status table of what is missing. Names, dates, costs, scope and approvals need a recorded source or stay a visible blank, dates use the project's time zone, signed files are never edited, and security weaknesses stay out of public repositories. A go-live check is answered Yes, No, Not proven or Not applicable, so "no record found" is not written as "never done". One person may write all nine, but does not sign for the owner or the receiver. Full preset only. The blueprint now has 22 skills and the full preset installs 62 files. Story in `docs/WHY.md`.
+- `docs/BENCHMARKS.md` explains what refills the context after a compaction, and why the plan file should hold only the active plan.
+- Section 12 of `hooks/test-hooks.sh`: behaviour tests for `status-line.sh` and `notify-file-changed.sh` (thanks @vasco-branco06, PR 114).
+
+### Changed
+- `tests/judge-eval.sh` checks each judge reply against the prompt hook response schema (boolean `ok`, a non-empty `reason` when `ok` is false, boolean `impossible` if present). Schema, API and curl errors are no longer counted as disagreement: agreement is computed over valid verdicts, a case with too few of them reports ERROR, and the script exits 2.
 
 ### Fixed
+- `hooks/pre-commit-secret-scan.sh` scans the files of a PowerShell pathspec commit that redirects all streams to a file. The `*>` operator was read as a second pathspec that matched nothing, so staging the named files failed as a whole and the commit went through unscanned.
+- `hooks/block-git-push.sh` no longer blocks a PowerShell push only because it redirects all streams (`*>`, `*>>`, `*>&1`, `*>$null`). The redirect was read as the remote name, so the push was refused as going to an unknown remote.
+- `hooks/block-git-push.sh` and `hooks/pre-commit-secret-scan.sh` read sh redirects the way bash does. The operator needs no space before it (`push>log`), `>|`, `&>` and `<>` are one operator each, and the file name may be quoted. Before, a remote or a file named after such a redirect was never judged, and some harmless pushes were blocked. A here-string (`<<< text`) was read as a heredoc, which hid every command on the lines after it. An escaped `\>` is plain text.
+- `hooks/precompact-state.sh` records this session's own plan file, matched by session id. It used to record the newest file in `~/.claude/plans/`, which is another session's plan when two sessions run side by side. With no match it now says `none`. The snapshot also carries the session id.
+- Hook tests: `guard_decision` in `hooks/test-hooks.sh` reads the hook's exit code. A guard that crashed with no output used to read as `silent`, the same as an allow, so an "allow" case passed on a crash. Exit 2 now reads `block-exit2` and any other non-zero exit `rc=N`. New cases cover those results and give each guard it reads a 10 s budget (skipped where there is no GNU `timeout` or `gtimeout`, as on a stock macOS).
 - Three bold links in the Korean and Simplified Chinese READMEs rendered with literal `**`, because the closing marker sat between `)` and a CJK character. The bold now wraps the link text.
 - The Stop hook row in the Japanese, Korean and Simplified Chinese READMEs left "security and claim-evidence check" in English; it is translated.
-- Proofreading pass over all ten translations: typos, grammar, English left in table cells and link texts, Title Case where the language uses sentence case, and per-language punctuation (French non-breaking spaces before `: ; ? ! %`). Meaning fixes include "memory" rendered as RAM (内存) and "schema" as 架构 in Simplified Chinese, and "override" rendered as "ignore" in Korean. The Japanese, Korean and Simplified Chinese hook lines drop a "100%" claim the English removed earlier. Each change was checked by a second, independent review; native-speaker review is still welcome.
+- Proofreading pass over all ten translations: typos, grammar, English left in table cells and link texts, Title Case where the language uses sentence case, and per-language punctuation (French non-breaking spaces before `: ; ? ! %`). Meaning fixes include "memory" rendered as RAM (内存) and "schema" as 架构 in Simplified Chinese, and "override" rendered as "ignore" in Korean. The Japanese, Korean and Simplified Chinese hook lines drop a "100%" claim the English removed earlier. Each change was checked by a second, independent review; native-speaker review is still welcome. Contributors then polished the Traditional Chinese README (thanks @linhoward-web, PR 115) and the Brazilian Portuguese one (thanks @tirasgo, PR 116).
 - The language line at the top of every README fits on one line on desktop: it is set in small type with ` · ` separators, matching the counts line above it.
 - The AI-assistant pointer to `AGENTS.md` near the top of the Japanese, Korean and Simplified Chinese READMEs is now in every README, the English one included.
 
@@ -243,7 +258,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.0...v1.3.1
