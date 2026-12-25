@@ -34,7 +34,7 @@ INPUT=""
 HOOK_SESSION_ID=$(printf '%s' "$INPUT" | "$PYTHON" -c "
 import json, re, sys
 try:
-    sid = json.load(sys.stdin).get('session_id')
+    sid = json.load(sys.stdin.buffer).get('session_id')
 except Exception:
     sid = ''
 print(sid if isinstance(sid, str) and re.fullmatch(r'[A-Za-z0-9_-]+', sid) else '', end='')
@@ -81,6 +81,8 @@ echo "$KEEP_LINE"
 # Name the snapshot only if this run wrote it (the old file was removed above).
 if [ -s "$HOOK_STATE_FILE" ]; then
   echo "A state snapshot (active plan file, branch, working directory) was saved to $HOOK_STATE_FILE. Name that path in the summary so it can be read back after compaction."
+  # Every session writes that one path, so the summary also carries this session's own values.
+  echo "This session's values, to keep in the summary: active plan file: ${HOOK_PLAN_FILE:-none}; branch: ${HOOK_BRANCH:-unknown}; working directory: $HOOK_CWD. If the file differs, another session wrote it later: trust the summary."
 fi
 
 exit 0

@@ -473,6 +473,15 @@ else
     *'"session_id": "sess-a"'*) pass "precompact-state.sh records the session id" ;;
     *) fail "precompact-state.sh records the session id" ;;
   esac
+  case "$(PYTHONIOENCODING=cp1252:strict precompact_state "$(printf '{"session_id":"sess-a","cwd":"/home/\343\201\202"}')")" in
+    *my-plan-of-sess-a.md*) pass "precompact-state.sh reads the id next to a non-ASCII path" ;;
+    *) fail "precompact-state.sh reads the id next to a non-ASCII path" ;;
+  esac
+  # The snapshot path is shared by all sessions, so the summary text must carry this session's plan.
+  case "$(printf '{"session_id":"sess-a"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" 2>/dev/null)" in
+    *"active plan file"*my-plan-of-sess-a.md*) pass "precompact-state.sh puts this session's plan in the summary text" ;;
+    *) fail "precompact-state.sh puts this session's plan in the summary text" ;;
+  esac
   for payload in '{"session_id":"sess-c"}' '{}' 'not json' '{"session_id":"*"}' '{"session_id":"../x"}'; do
     case "$(precompact_state "$payload")" in
       *'"plan": "none"'*) pass "precompact-state.sh names no plan for $payload" ;;
