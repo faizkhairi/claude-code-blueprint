@@ -43,7 +43,7 @@ The bold line at the top of each README, word for word.
 | [한국어](i18n/README.ko.md) | 가장 흔한 AI 코딩 실수를 방지하세요: 복사-붙여넣기 가능한 파일 라이브러리 (CLAUDE.md, hooks, agents)를 자신의 프로젝트에 섞어 넣어 Claude Code를 더 신뢰할 수 있게 만드세요. |
 | [简体中文](i18n/README.zh.md) | 防止最常见的 AI 编码错误：一个可直接复制的文件库（CLAUDE.md、hooks、agents），你可以混入自己的项目，让 Claude Code 更加可靠。 |
 | [繁體中文](i18n/README.zh-TW.md) | 預防最常見的 AI 寫程式錯誤：一套可直接複製的檔案庫（CLAUDE.md、hooks、agents），混搭進你自己的專案，讓 Claude Code 更可靠。 |
-| [Français](i18n/README.fr.md) | Évitez les erreurs de codage IA les plus courantes : une bibliothèque de fichiers prêts à copier (CLAUDE.md, hooks, agents) à intégrer à votre propre projet pour fiabiliser Claude Code. |
+| [Français](i18n/README.fr.md) | Évitez les erreurs les plus fréquentes du code généré par IA : une bibliothèque de fichiers prêts à l'emploi, à copier dans votre propre projet (CLAUDE.md, hooks, agents) pour rendre Claude Code plus fiable. |
 | [Deutsch](i18n/README.de.md) | Verhindere die häufigsten KI-Coding-Fehler: eine Bibliothek aus kopierfertigen Dateien (CLAUDE.md, Hooks, Agents), die du in dein eigenes Projekt einmischst, damit Claude Code zuverlässiger arbeitet. |
 | [Русский](i18n/README.ru.md) | Защита от самых частых ошибок ИИ-кодинга: библиотека готовых к копированию файлов (CLAUDE.md, hooks, agents), которые вы подмешиваете в свой проект, чтобы Claude Code работал надёжнее. |
 | [Español](i18n/README.es.md) | Evita los errores más comunes de la programación con IA: una biblioteca de archivos listos para copiar (CLAUDE.md, hooks, agents) que puedes combinar en tu propio proyecto para que Claude Code sea más fiable. |

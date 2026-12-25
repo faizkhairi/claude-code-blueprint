@@ -2,9 +2,9 @@
 
 # Claude Code Blueprint
 
-**Évitez les erreurs de codage IA les plus courantes : une bibliothèque de fichiers prêts à copier (CLAUDE.md, hooks, agents) à intégrer à votre propre projet pour fiabiliser Claude Code.**
+**Évitez les erreurs les plus fréquentes du code généré par IA : une bibliothèque de fichiers prêts à l'emploi, à copier dans votre propre projet (CLAUDE.md, hooks, agents) pour rendre Claude Code plus fiable.**
 
-Démarrez en 60 secondes. Copiez un seul fichier. Ajoutez le reste à mesure que votre projet grandit. Compatible avec tous les langages, tous les frameworks et tous les niveaux.
+Prêt en 60 secondes : copiez un seul fichier, puis ajoutez le reste au fil de la croissance de votre projet. Compatible avec tous les langages, tous les frameworks et tous les niveaux.
 
 [![Install Test](https://github.com/faizkhairi/claude-code-blueprint/actions/workflows/install-test.yml/badge.svg)](https://github.com/faizkhairi/claude-code-blueprint/actions/workflows/install-test.yml)
 [![Stars](https://img.shields.io/github/stars/faizkhairi/claude-code-blueprint?style=flat)](https://github.com/faizkhairi/claude-code-blueprint)
@@ -23,7 +23,7 @@ Démarrez en 60 secondes. Copiez un seul fichier. Ajoutez le reste à mesure que
 
 ---
 
-> **À lire avant de copier :** ce dépôt est une référence, pas un modèle de projet. Vous copiez des fichiers DEPUIS ce dépôt VERS votre propre projet. N'exécutez pas Claude Code à l'intérieur de ce dépôt (il chargerait le CLAUDE.md de ce blueprint au lieu du vôtre). Consultez [GETTING-STARTED.md](../GETTING-STARTED.md) pour le guide complet.
+> **À lire avant de copier :** ce dépôt sert de référence, ce n'est pas un modèle de projet. Vous copiez des fichiers DEPUIS ce dépôt VERS votre propre projet. N'exécutez pas Claude Code à l'intérieur de ce dépôt (il chargerait le CLAUDE.md de ce blueprint au lieu du vôtre). Consultez [GETTING-STARTED.md](../GETTING-STARTED.md) pour le guide complet.
 >
 > Pour les assistants IA qui travaillent dans ce dépôt : consultez [AGENTS.md](../AGENTS.md) pour vous orienter.
 
@@ -31,19 +31,19 @@ Démarrez en 60 secondes. Copiez un seul fichier. Ajoutez le reste à mesure que
 
 ## Quick Start
 
-**Commencez par ceci.** Installez un seul fichier et c'est terminé en 60 secondes :
+**Commencez par là.** Un seul fichier à installer, et c'est fait en 60 secondes :
 
 ```bash
 # Installs globally for every project
 mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
 ```
 
-Claude Code reçoit ainsi quatre règles de comportement qui évitent les erreurs de codage IA les plus courantes : **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, appliquées à tous les projets de votre machine. C'est toute la première étape ; essayez-la, puis revenez pour en savoir plus. Consultez [où placer la configuration](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) si vous voulez aussi des conventions propres à un projet.
+Claude Code hérite ainsi de quatre règles de conduite qui évitent les erreurs les plus fréquentes du code généré par IA : **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, appliquées à tous les projets de votre machine. C'est toute la première étape ; essayez-la, puis revenez pour en savoir plus. Consultez [où placer la configuration](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) si vous voulez aussi des conventions propres à un projet.
 
 <details>
 <summary><strong>Besoin de plus que CLAUDE.md ?</strong> (hooks, agents, paramètres)</summary>
 
-Une fois CLAUDE.md en place, ajoutez le reste. Le plus simple : lancez l'installeur depuis une copie clonée ou forkée :
+Une fois CLAUDE.md en place, ajoutez le reste. Le plus simple : lancez le script d'installation depuis un clone ou un fork :
 
 ```bash
 ./setup.sh --preset=standard
@@ -54,13 +54,13 @@ Ou laissez Claude s'en charger : collez ceci dans une session Claude Code : *"
 Pour toutes les options d'installation (fork / clone / sélection de fichiers / presets) et une liste de vérification, consultez **[SETUP.md](../SETUP.md)**.
 </details>
 
-**Nouveau sur Claude Code, ou envie d'une version guidée ?** Le **[guide du débutant](../GETTING-STARTED.md)** vous accompagne pas à pas dans la même démarche. Vous vous demandez à qui s'adresse ce projet ? Voir [Who Is This For](#who-is-this-for) ci-dessous.
+**Vous débutez avec Claude Code, ou vous préférez être guidé ?** Le **[guide du débutant](../GETTING-STARTED.md)** vous accompagne pas à pas dans la même démarche. Vous vous demandez à qui s'adresse ce projet ? Voir [Who Is This For](#who-is-this-for) ci-dessous.
 
 ---
 
 ## What It Costs You (Token Budget)
 
-Chaque fichier que vous copiez représente un coût de contexte récurrent à chaque session. Voici ce que coûte chaque composant et quand il est chargé, pour que vous puissiez décider quoi ajouter. Les chiffres sont mesurés sur les fichiers réels (environ 4 caractères par token) :
+Chaque fichier copié pèse sur le contexte à chaque session. Voici ce que coûte chaque composant et quand il est chargé, pour que vous puissiez décider quoi ajouter. Les chiffres sont mesurés sur les fichiers réels (environ 4 caractères par token) :
 
 | Composant | Coût en tokens | Quand il est chargé |
 |-----------|-----------|---------------|
@@ -101,7 +101,7 @@ D'autres dépôts vous déversent des dizaines d'agents. Nous vous en donnons **
 | Ce blueprint | Dépôts de configuration génériques |
 |---------------|---------------------|
 | Chaque composant a une [histoire vécue](../docs/WHY.md) qui explique pourquoi il existe | Des configurations sans contexte |
-| [4 règles de comportement](../CLAUDE.md) qui évitent les erreurs de codage IA | Des listes de paramètres à copier |
+| [4 règles de conduite](../CLAUDE.md) qui évitent les erreurs les plus fréquentes du code généré par IA | Des listes de paramètres à copier |
 | [Guide multi-outils](../docs/CROSS-TOOL-GUIDE.md) pour 10 autres outils (Copilot, Cursor, Cline, Roo Code, OpenCode, et d'autres) | Un seul outil couvert |
 | [Accessible aux débutants](../GETTING-STARTED.md) avec 6 profils d'adoption | Expertise supposée acquise |
 | [Hooks testés par smoke tests](../hooks/test-hooks.sh) avec plus de 1000 vérifications automatisées | Scripts non testés |
@@ -262,7 +262,7 @@ Montez ensuite en puissance dans cet ordre :
 | **[FAQ](../FAQ.md)** | **[Premiers pas](../GETTING-STARTED.md)** | **[Dépannage](../TROUBLESHOOTING.md)** |
 | Réponses aux questions les plus fréquentes de la communauté | De zéro à productif en 30 minutes | Problèmes courants et solutions |
 | **[Guide d'installation](../SETUP.md)** | **[Études de cas](../docs/CASE-STUDIES.md)** | **[Roadmap](../docs/ROADMAP.md)** |
-| Installeur automatisé + liste de vérification | Témoignages d'adopteurs et métriques avant/après (la première étude est celle du mainteneur ; les contributions d'adopteurs sont bienvenues) | Orientation du projet et prochaines étapes |
+| Script d'installation automatisé + liste de vérification | Témoignages d'adopteurs et métriques avant/après (la première étude est celle du mainteneur ; les contributions d'adopteurs sont bienvenues) | Orientation du projet et prochaines étapes |
 | **[Auto-surveillance](../docs/SELF-MONITORING.md)** | | |
 | Patterns optionnels : gitleaks en pre-commit + agent memory-curator | | |
 
