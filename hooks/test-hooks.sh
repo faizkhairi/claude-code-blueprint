@@ -455,6 +455,39 @@ else
   else
     fail "precompact-state.sh still writes its state file"
   fi
+  # The snapshot names this session's own plan. Plan files carry the session id
+  # (<words>-of-<session id>.md), and another session's plan is often the newest one.
+  mkdir -p "$TMP_HOME/.claude/plans"
+  : > "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
+  : > "$TMP_HOME/.claude/plans/other-plan-of-sess-b.md"
+  touch -t 202001010000 "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
+  precompact_state() {
+    printf '%s' "$1" | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
+    cat "$TMP_HOME/.claude/precompact-state.json" 2>/dev/null
+  }
+  case "$(precompact_state '{"session_id":"sess-a"}')" in
+    *my-plan-of-sess-a.md*) pass "precompact-state.sh names this session's plan, not the newest one" ;;
+    *) fail "precompact-state.sh names this session's plan, not the newest one" ;;
+  esac
+  case "$(precompact_state '{"session_id":"sess-a"}')" in
+    *'"session_id": "sess-a"'*) pass "precompact-state.sh records the session id" ;;
+    *) fail "precompact-state.sh records the session id" ;;
+  esac
+  case "$(PYTHONIOENCODING=cp1252:strict precompact_state "$(printf '{"session_id":"sess-a","cwd":"/home/\343\201\202"}')")" in
+    *my-plan-of-sess-a.md*) pass "precompact-state.sh reads the id next to a non-ASCII path" ;;
+    *) fail "precompact-state.sh reads the id next to a non-ASCII path" ;;
+  esac
+  # The snapshot path is shared by all sessions, so the summary text must carry this session's plan.
+  case "$(printf '{"session_id":"sess-a"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" 2>/dev/null)" in
+    *"active plan file"*my-plan-of-sess-a.md*) pass "precompact-state.sh puts this session's plan in the summary text" ;;
+    *) fail "precompact-state.sh puts this session's plan in the summary text" ;;
+  esac
+  for payload in '{"session_id":"sess-c"}' '{}' 'not json' '{"session_id":"*"}' '{"session_id":"../x"}'; do
+    case "$(precompact_state "$payload")" in
+      *'"plan": "none"'*) pass "precompact-state.sh names no plan for $payload" ;;
+      *) fail "precompact-state.sh names no plan for $payload" ;;
+    esac
+  done
   rm -rf "$TMP_HOME"
 fi
 echo ""

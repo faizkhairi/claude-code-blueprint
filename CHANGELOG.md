@@ -14,11 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - `PRESS.md`, a media kit for writers and directories: descriptions at three lengths, the tagline in every README language, a fact sheet, reusable images, what the blueprint is and is not, and third-party coverage. Every README links it from a new Press section.
 - `CITATION.cff`, so GitHub shows "Cite this repository". `tests/count-check.sh` binds the PRESS.md counts and taglines, requires the `CITATION.cff` abstract to equal the PRESS.md one-line description, and checks that PRESS.md and `CITATION.cff` name the newest released version and date in this changelog, so a release has to update both.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
+- `docs/BENCHMARKS.md` explains what refills the context after a compaction, and why the plan file should hold only the active plan.
 
 ### Changed
 - `tests/judge-eval.sh` checks each judge reply against the prompt hook response schema (boolean `ok`, a non-empty `reason` when `ok` is false, boolean `impossible` if present). Schema, API and curl errors are no longer counted as disagreement: agreement is computed over valid verdicts, a case with too few of them reports ERROR, and the script exits 2.
 
 ### Fixed
+- `hooks/precompact-state.sh` records this session's own plan file, matched by session id. It used to record the newest file in `~/.claude/plans/`, which is another session's plan when two sessions run side by side. With no match it now says `none`. The snapshot also carries the session id.
 - Hook tests: `guard_decision` in `hooks/test-hooks.sh` reads the hook's exit code. A guard that crashed with no output used to read as `silent`, the same as an allow, so an "allow" case passed on a crash. Exit 2 now reads `block-exit2` and any other non-zero exit `rc=N`. New cases cover those results and give each guard it reads a 10 s budget (skipped where there is no GNU `timeout` or `gtimeout`, as on a stock macOS).
 - Three bold links in the Korean and Simplified Chinese READMEs rendered with literal `**`, because the closing marker sat between `)` and a CJK character. The bold now wraps the link text.
 - The Stop hook row in the Japanese, Korean and Simplified Chinese READMEs left "security and claim-evidence check" in English; it is translated.
