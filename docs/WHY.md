@@ -199,6 +199,16 @@ This reduced costs significantly while maintaining quality where it matters.
 
 ---
 
+### Delivery Documents: Why Every Statement Needs a Source
+
+**What happened:** A project report written with Claude looked finished: tidy headings, confident sentences, no gaps. A check against the sources found statements that no source supported. It also found release dates that were one day early, because they came from Git in UTC and the project runs in a time zone ahead of it.
+
+**What we learned:** A gap in a document is safe, because someone asks about it. A gap filled with a plausible sentence is not, because nobody does. We then ran the same requests on a sample project in clean sessions, without any skill. Claude did not invent an approval or a go-live date, even when told to leave no blanks. The failures were quieter: a different list of documents on every run, and an open login weakness described in a report inside a public repository.
+
+**What we built:** A `delivery-docs` skill with a fixed set of nine documents. In a drafted document, each name, date, cost, scope item and approval gets a mark that points to a row in `facts.md`, or it stays a visible blank. In a log, each row names its source. A fresh subagent that gets only the text and `facts.md` then lists each statement with no source and each detail the public should not read. A second one gets the document alone and tries a real task of its reader, such as finding out how to restore the system. Approvals come only from the user, signed files are never edited, and in a public repository an open weakness is written as a ticket number only.
+
+---
+
 ## Memory System
 
 ### Dual Memory: Why Auto-Memory + External Persistence

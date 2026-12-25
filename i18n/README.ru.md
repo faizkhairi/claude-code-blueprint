@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, копируйте только то, что нужно, или установите пресет (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, копируйте только то, что нужно, или установите пресет (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | **Hooks** (все вместе) | **Ноль** | Работают вне контекста Claude |
 | **Agent** (на один запуск) | Полное контекстное окно | Только когда вы его вызываете |
 
-**Экономика:** hooks не тратят токены, а правила с привязкой к путям ничего не стоят, пока вы не тронете подходящий файл. С пресетом minimal постоянная нагрузка сводится к одному CLAUDE.md (~3300 токенов, примерно 2-7% типичной сессии); пресет full держит в контексте ~6600 токенов ([по пресетам](../docs/BENCHMARKS.md#always-loaded-per-preset)). Один предотвращённый цикл переделки экономит гораздо больше. См. [полную раскладку и расчёт экономии](../docs/BENCHMARKS.md#token-cost-per-component).
+**Экономика:** hooks не тратят токены, а правила с привязкой к путям ничего не стоят, пока вы не тронете подходящий файл. С пресетом minimal постоянная нагрузка сводится к одному CLAUDE.md (~3300 токенов, примерно 2-7% типичной сессии); пресет full держит в контексте ~6800 токенов ([по пресетам](../docs/BENCHMARKS.md#always-loaded-per-preset)). Один предотвращённый цикл переделки экономит гораздо больше. См. [полную раскладку и расчёт экономии](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: рабочие процессы, запускаемые естественным языком (каждый также работает как команда `/name`)</summary>
+<summary><strong>22 Skills</strong>: рабочие процессы, запускаемые естественным языком (каждый также работает как команда `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | Деплой | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Планирование | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Анализ влияния | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Проектные документы | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Сессия | load-session, save-session, session-end, save-diary | Начало и конец сессии, "save", "bye", "done" |
 | Проект | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | База данных | db-check | "check the schema", "validate models" |

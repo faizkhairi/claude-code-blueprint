@@ -13,7 +13,7 @@ Démarrez en 60 secondes. Copiez un seul fichier. Ajoutez le reste à mesure que
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, copiez uniquement ce dont vous avez besoin, ou installez un preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copiez uniquement ce dont vous avez besoin, ou installez un preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Chaque fichier que vous copiez représente un coût de contexte récurrent à ch
 | **Hooks** (tous) | **Zéro** | Ils s'exécutent hors du contexte de Claude |
 | **Un agent** (par lancement) | Fenêtre de contexte complète | Uniquement quand vous l'invoquez |
 
-**L'économie :** les hooks ne coûtent aucun token, et les règles à portée de chemin ne coûtent rien tant que vous ne touchez pas un fichier correspondant. Avec le preset minimal, la base récurrente se résume à CLAUDE.md (~3300 tokens, soit environ 2-7 % d'une session typique) ; le preset full garde ~6600 tokens en contexte ([par preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un seul cycle de reprise évité fait économiser bien plus que cela. Voir le [détail complet et le calcul des économies](../docs/BENCHMARKS.md#token-cost-per-component).
+**L'économie :** les hooks ne coûtent aucun token, et les règles à portée de chemin ne coûtent rien tant que vous ne touchez pas un fichier correspondant. Avec le preset minimal, la base récurrente se résume à CLAUDE.md (~3300 tokens, soit environ 2-7 % d'une session typique) ; le preset full garde ~6800 tokens en contexte ([par preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un seul cycle de reprise évité fait économiser bien plus que cela. Voir le [détail complet et le calcul des économies](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ D'autres dépôts vous déversent des dizaines d'agents. Nous vous en donnons **
 </details>
 
 <details>
-<summary><strong>21 Skills</strong> : workflows déclenchés en langage naturel (chacun s'exécute aussi comme commande `/name`)</summary>
+<summary><strong>22 Skills</strong> : workflows déclenchés en langage naturel (chacun s'exécute aussi comme commande `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ D'autres dépôts vous déversent des dizaines d'agents. Nous vous en donnons **
 | Déploiement | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planification | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Analyse d'impact | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Documents de livraison | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Session | load-session, save-session, session-end, save-diary | Début/fin de session, "save", "bye", "done" |
 | Projet | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Base de données | db-check | "check the schema", "validate models" |

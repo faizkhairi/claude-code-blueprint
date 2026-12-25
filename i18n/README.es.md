@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, copia solo lo que necesites o instala un preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copia solo lo que necesites o instala un preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Cada archivo que copias supone un coste de contexto recurrente por sesión. Aqu�
 | **Hooks** (todos) | **Cero** | Se ejecutan fuera del contexto de Claude |
 | **Un agent** (por invocación) | Ventana de contexto completa | Solo cuando lo invocas |
 
-**La economía:** los hooks cuestan cero tokens y las reglas con alcance por ruta no cuestan nada hasta que tocas un archivo que coincide. Con el preset minimal, la carga base recurrente es solo CLAUDE.md (~3300 tokens, aproximadamente el 2-7% de una sesión típica); el preset full mantiene ~6600 tokens en contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un solo ciclo de repetición evitado ahorra mucho más que eso. Consulta el [desglose completo y el cálculo del ahorro](../docs/BENCHMARKS.md#token-cost-per-component).
+**La economía:** los hooks cuestan cero tokens y las reglas con alcance por ruta no cuestan nada hasta que tocas un archivo que coincide. Con el preset minimal, la carga base recurrente es solo CLAUDE.md (~3300 tokens, aproximadamente el 2-7% de una sesión típica); el preset full mantiene ~6800 tokens en contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un solo ciclo de repetición evitado ahorra mucho más que eso. Consulta el [desglose completo y el cálculo del ahorro](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te ex
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: flujos de trabajo activados con lenguaje natural (cada uno también se ejecuta como comando `/name`)</summary>
+<summary><strong>22 Skills</strong>: flujos de trabajo activados con lenguaje natural (cada uno también se ejecuta como comando `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te ex
 | Despliegue | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planificación | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Análisis de impacto | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Documentos de entrega | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Sesión | load-session, save-session, session-end, save-diary | Inicio/fin de sesión, "save", "bye", "done" |
 | Proyecto | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Base de datos | db-check | "check the schema", "validate models" |

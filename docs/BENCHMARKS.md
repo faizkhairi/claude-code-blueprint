@@ -54,7 +54,7 @@ A skill's or agent's body loads only when it runs, but its name and description 
 | minimal | CLAUDE.md | ~3,300 |
 | standard | CLAUDE.md + 2 agent descriptions | ~3,400 |
 | core | CLAUDE.md + 4 agent and 6 skill descriptions | ~4,000 |
-| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 21 skill descriptions | ~6,600 |
+| full | CLAUDE.md + `session-lifecycle.md` + 12 agent and 22 skill descriptions | ~6,800 |
 
 ### Typical Session Overhead
 
