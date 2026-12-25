@@ -2,9 +2,9 @@
 
 # Claude Code Blueprint
 
-**Évitez les erreurs les plus fréquentes du code généré par IA : une bibliothèque de fichiers prêts à l'emploi, à copier dans votre propre projet (CLAUDE.md, hooks, agents) pour rendre Claude Code plus fiable.**
+**Évitez les erreurs les plus fréquentes du code généré par IA : une bibliothèque de fichiers prêts à l'emploi, à copier dans votre propre projet (CLAUDE.md, hooks, agents) pour rendre Claude Code plus fiable.**
 
-Prêt en 60 secondes : copiez un seul fichier, puis ajoutez le reste au fil de la croissance de votre projet. Compatible avec tous les langages, tous les frameworks et tous les niveaux.
+Prêt en 60 secondes : copiez un seul fichier, puis ajoutez le reste au fil de la croissance de votre projet. Compatible avec tous les langages, tous les frameworks et tous les niveaux.
 
 [![Install Test](https://github.com/faizkhairi/claude-code-blueprint/actions/workflows/install-test.yml/badge.svg)](https://github.com/faizkhairi/claude-code-blueprint/actions/workflows/install-test.yml)
 [![Stars](https://img.shields.io/github/stars/faizkhairi/claude-code-blueprint?style=flat)](https://github.com/faizkhairi/claude-code-blueprint)
@@ -31,7 +31,7 @@ Prêt en 60 secondes : copiez un seul fichier, puis ajoutez le reste au fil de l
 
 ## Quick Start
 
-**Commencez par là.** Un seul fichier à installer, et c'est fait en 60 secondes :
+**Commencez par là.** Un seul fichier à installer, et c'est fait en 60 secondes :
 
 ```bash
 # Installs globally for every project
@@ -54,7 +54,7 @@ Ou laissez Claude s'en charger : collez ceci dans une session Claude Code : *"
 Pour toutes les options d'installation (fork / clone / sélection de fichiers / presets) et une liste de vérification, consultez **[SETUP.md](../SETUP.md)**.
 </details>
 
-**Vous débutez avec Claude Code, ou vous préférez être guidé ?** Le **[guide du débutant](../GETTING-STARTED.md)** vous accompagne pas à pas dans la même démarche. Vous vous demandez à qui s'adresse ce projet ? Voir [Who Is This For](#who-is-this-for) ci-dessous.
+**Vous débutez avec Claude Code, ou vous préférez être guidé ?** Le **[guide du débutant](../GETTING-STARTED.md)** vous accompagne pas à pas dans la même démarche. Vous vous demandez à qui s'adresse ce projet ? Voir [Who Is This For](#who-is-this-for) ci-dessous.
 
 ---
 
