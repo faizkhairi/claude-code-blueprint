@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-25
+
 ### Added
 - `judge-eval-offline`, an advisory CI job that runs `JUDGE_DRY_RUN=1 bash tests/judge-eval.sh` and the new `tests/judge-eval-test.sh`, which feeds canned API responses through the eval's scoring (`JUDGE_REPLAY_DIR`). No API key, no API call; live runs stay manual.
 - `tests/judge-eval.sh` reports a case that passes without being unanimous as FLAKY, prints a PASS / FLAKY / FAIL / ERROR summary, and takes `JUDGE_MIN_AGREEMENT`, `JUDGE_FAIL_ON_FLAKY` and `JUDGE_FIXTURES_DIR`. It validates the fixtures first, in every mode.
@@ -14,8 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - `PRESS.md`, a media kit for writers and directories: descriptions at three lengths, the tagline in every README language, a fact sheet, reusable images, what the blueprint is and is not, and third-party coverage. Every README links it from a new Press section.
 - `CITATION.cff`, so GitHub shows "Cite this repository". `tests/count-check.sh` binds the PRESS.md counts and taglines, requires the `CITATION.cff` abstract to equal the PRESS.md one-line description, and checks that PRESS.md and `CITATION.cff` name the newest released version and date in this changelog, so a release has to update both.
 - The blueprint-guards plugin has an icon, `plugins/blueprint-guards/.claude-plugin/icon.png` (1024 x 1024), rendered by hand from `assets/icon-blueprint-guards.html`. The plugin directory shows it on the listing; `claude plugin validate` no longer warns that it is missing.
-- `delivery-docs` skill: keeps a fixed set of nine project documents (charter to handover report) in `docs/delivery/`, with a status table of what is missing. Names, dates, costs, scope and approvals need a recorded source or stay a visible blank, dates use the project's time zone, signed files are never edited, and security weaknesses stay out of public repositories. A go-live check is answered Yes, No, Not proven or Not applicable, so "no record found" is not written as "never done". One person may write all nine, but does not sign for the owner or the receiver. Full preset only. Story in `docs/WHY.md`.
+- `delivery-docs` skill: keeps a fixed set of nine project documents (charter to handover report) in `docs/delivery/`, with a status table of what is missing. Names, dates, costs, scope and approvals need a recorded source or stay a visible blank, dates use the project's time zone, signed files are never edited, and security weaknesses stay out of public repositories. A go-live check is answered Yes, No, Not proven or Not applicable, so "no record found" is not written as "never done". One person may write all nine, but does not sign for the owner or the receiver. Full preset only. The blueprint now has 22 skills and the full preset installs 62 files. Story in `docs/WHY.md`.
 - `docs/BENCHMARKS.md` explains what refills the context after a compaction, and why the plan file should hold only the active plan.
+- Section 12 of `hooks/test-hooks.sh`: behaviour tests for `status-line.sh` and `notify-file-changed.sh` (thanks @vasco-branco06, PR 114).
 
 ### Changed
 - `tests/judge-eval.sh` checks each judge reply against the prompt hook response schema (boolean `ok`, a non-empty `reason` when `ok` is false, boolean `impossible` if present). Schema, API and curl errors are no longer counted as disagreement: agreement is computed over valid verdicts, a case with too few of them reports ERROR, and the script exits 2.
@@ -28,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - Hook tests: `guard_decision` in `hooks/test-hooks.sh` reads the hook's exit code. A guard that crashed with no output used to read as `silent`, the same as an allow, so an "allow" case passed on a crash. Exit 2 now reads `block-exit2` and any other non-zero exit `rc=N`. New cases cover those results and give each guard it reads a 10 s budget (skipped where there is no GNU `timeout` or `gtimeout`, as on a stock macOS).
 - Three bold links in the Korean and Simplified Chinese READMEs rendered with literal `**`, because the closing marker sat between `)` and a CJK character. The bold now wraps the link text.
 - The Stop hook row in the Japanese, Korean and Simplified Chinese READMEs left "security and claim-evidence check" in English; it is translated.
-- Proofreading pass over all ten translations: typos, grammar, English left in table cells and link texts, Title Case where the language uses sentence case, and per-language punctuation (French non-breaking spaces before `: ; ? ! %`). Meaning fixes include "memory" rendered as RAM (内存) and "schema" as 架构 in Simplified Chinese, and "override" rendered as "ignore" in Korean. The Japanese, Korean and Simplified Chinese hook lines drop a "100%" claim the English removed earlier. Each change was checked by a second, independent review; native-speaker review is still welcome.
+- Proofreading pass over all ten translations: typos, grammar, English left in table cells and link texts, Title Case where the language uses sentence case, and per-language punctuation (French non-breaking spaces before `: ; ? ! %`). Meaning fixes include "memory" rendered as RAM (内存) and "schema" as 架构 in Simplified Chinese, and "override" rendered as "ignore" in Korean. The Japanese, Korean and Simplified Chinese hook lines drop a "100%" claim the English removed earlier. Each change was checked by a second, independent review; native-speaker review is still welcome. Contributors then polished the Traditional Chinese README (thanks @linhoward-web, PR 115) and the Brazilian Portuguese one (thanks @tirasgo, PR 116).
 - The language line at the top of every README fits on one line on desktop: it is set in small type with ` · ` separators, matching the counts line above it.
 - The AI-assistant pointer to `AGENTS.md` near the top of the Japanese, Korean and Simplified Chinese READMEs is now in every README, the English one included.
 
@@ -255,7 +258,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.0...v1.3.1
