@@ -46,7 +46,8 @@ _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
 _REDIR = re.compile(r'^(?:\d*|&)(?:>>?|<{1,3})&?(.*)$')
-_CFGOK = ('remote.', 'url.', 'branch.', 'push.')
+_PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_CFGOK = ('remote.','url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
            'help', 'init', 'log', 'ls-files', 'ls-remote', 'ls-tree', 'merge', 'mv', 'notes', 'pull', 'push', 'rebase',
@@ -97,7 +98,7 @@ def _scan(s, i=0, sub=False, ps=False):
         nonlocal q, skip
         if cur or q:
             w = ''.join(cur)
-            m = None if q else _REDIR.match(w)
+            m = None if q else _REDIR.match(w) or (ps and _PSREDIR.match(w))
             if skip:
                 skip = False
             elif m:

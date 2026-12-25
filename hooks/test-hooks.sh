@@ -1166,6 +1166,16 @@ else
     push "PowerShell: \$out=git push gh main 2>&1 resolves gh, not a guessed target" allow "$RP" '$out=git push gh main 2>&1' PowerShell
     push "PowerShell: \$r += git push origin is a push" block "$RP" '$r += git push origin' PowerShell
   }
+  # PowerShell's all-streams redirect (*>, *>>, *>&1) and its file name are not push arguments.
+  # shellcheck disable=SC2016
+  {
+    push "PowerShell: git push *> <file> is judged as a default push" allow "$RQ" 'git push *> push.log' PowerShell
+    push "PowerShell: git push *>> <file> is judged as a default push" allow "$RQ" 'git push *>> push.log' PowerShell
+    push "PowerShell: git push *>&1 is judged as a default push" allow "$RQ" 'git push *>&1' PowerShell
+    push 'PowerShell: git push *>$null gh resolves gh' allow "$RP" 'git push *>$null gh' PowerShell
+    push "PowerShell: a remote named after *> <file> is still judged" block "$RP" 'git push *> push.log internal' PowerShell
+    has_err "block-git-push: that block names the blocked domain, not the redirect" 'internal\.example\.com'
+  }
   push "git -c remote.origin.pushurl=<blocked> push origin is blocked" block "$RQ" \
     'git -c remote.origin.pushurl=https://internal.example.com/z.git push origin'
   push "git -c url.<blocked>.insteadOf=<allowed> push origin is blocked" block "$RQ" \
@@ -1283,6 +1293,8 @@ FAKEEOF
   scan "control: echo \"git commit\" is not a commit" allow "$S1" 'echo "git commit -m x"'
   expect "pre-commit-secret-scan: a PowerShell commit is scanned too" block \
     "$(verdict $PCS_HOOK "$S1" 'git commit -m x' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  expect "pre-commit-secret-scan: a PowerShell pathspec commit with *> <file> still scans the pathspec" block \
+    "$(verdict $PCS_HOOK "$S2" 'git commit -m x base.txt *> commit.log' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
   rm -f "$T9/cnt"
   scan "a clean first gitleaks result is re-run and the second call blocks" block "$S5" 'git commit -m x' "FAKE_GL_COUNTER=$T9/cnt"
   expect "pre-commit-secret-scan: the re-run made 2 gitleaks calls" 2 "$(cat "$T9/cnt" 2>/dev/null)"
