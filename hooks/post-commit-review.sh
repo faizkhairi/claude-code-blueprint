@@ -45,9 +45,9 @@ _PSVAR = re.compile(r'^\$[A-Za-z_][A-Za-z0-9_:.]*$')
 _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
-_REDIR = re.compile(r'^(?:\d*|&)(?:>>?|<{1,3})&?(.*)$')
+_REDIR = re.compile(r'^(?:\d*|&)(?:>>|>\|?|<{1,3})&?(.*)$')
 _PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_CFGOK = ('remote.','url.', 'branch.', 'push.')
+_CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
            'help', 'init', 'log', 'ls-files', 'ls-remote', 'ls-tree', 'merge', 'mv', 'notes', 'pull', 'push', 'rebase',
@@ -109,8 +109,9 @@ def _scan(s, i=0, sub=False, ps=False):
         q = False
 
     def cmd():
-        nonlocal words
+        nonlocal words, skip
         word()
+        skip = False  # a redirect target never comes from the next command
         while words and words[-1] == '}':
             words.pop()
         if words and words[-1].endswith('}') and words[-1].count('}') > words[-1].count('{'):
@@ -230,6 +231,8 @@ def _scan(s, i=0, sub=False, ps=False):
                     body.append(line)
                 items.append(('h', '\n'.join(body)))
             hd = []
+        elif c == '|' and not ps and s[i - 1:i] == '>' and s[i - 2:i - 1] not in ('<', '>', '\\'):
+            cur.append(c); i += 1  # sh: >| is one redirect operator, not a pipe
         elif c in ';|':
             cmd(); i += 1
         elif c == '&':

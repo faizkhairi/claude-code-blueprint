@@ -1176,6 +1176,16 @@ else
     push "PowerShell: a remote named after *> <file> is still judged" block "$RP" 'git push *> push.log internal' PowerShell
     has_err "block-git-push: that block names the blocked domain, not the redirect" 'internal\.example\.com'
   }
+  # In sh, >| (and 2>|) is one redirect operator: the | in it does not start a new command.
+  push ">| <file> does not hide the remote named after it" block "$RX" 'git push >| push.log internal main'
+  push ">|<file> does not hide the remote named after it" block "$RX" 'git push >|push.log internal main'
+  push "2>| <file> does not hide the remote named after it" block "$RX" 'git push 2>| push.log internal main'
+  push "control: >| <file> before an allowed remote passes" allow "$RX" 'git push >| push.log origin main'
+  push "control: a pipe after the refspec is still a pipe" allow "$RX" 'git push origin main | cat'
+  push "control: a push fed by a pipe is still judged" block "$RX" 'echo x | git push internal main'
+  push "control: a quoted \">|\" is text, not a redirect" block "$RX" 'echo ">|" ; git push internal main'
+  push "control: an escaped \\>| is a literal > and then a pipe" block "$RX" 'echo \>| git push internal main'
+  push "control: PowerShell reads >| as before" allow "$RQ" 'git push >| push.log internal main' PowerShell
   push "git -c remote.origin.pushurl=<blocked> push origin is blocked" block "$RQ" \
     'git -c remote.origin.pushurl=https://internal.example.com/z.git push origin'
   push "git -c url.<blocked>.insteadOf=<allowed> push origin is blocked" block "$RQ" \
@@ -1295,6 +1305,7 @@ FAKEEOF
     "$(verdict $PCS_HOOK "$S1" 'git commit -m x' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
   expect "pre-commit-secret-scan: a PowerShell pathspec commit with *> <file> still scans the pathspec" block \
     "$(verdict $PCS_HOOK "$S2" 'git commit -m x base.txt *> commit.log' PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  scan "a pathspec commit redirected with >| <file> still scans the pathspec" block "$S2" 'git commit -m x >| commit.log base.txt'
   rm -f "$T9/cnt"
   scan "a clean first gitleaks result is re-run and the second call blocks" block "$S5" 'git commit -m x' "FAKE_GL_COUNTER=$T9/cnt"
   expect "pre-commit-secret-scan: the re-run made 2 gitleaks calls" 2 "$(cat "$T9/cnt" 2>/dev/null)"
