@@ -13,7 +13,7 @@ In 60 Sekunden startklar. Eine Datei kopieren. Mehr hinzufügen, wenn dein Proje
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, kopiere nur, was du brauchst, oder installiere ein Preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, kopiere nur, was du brauchst, oder installiere ein Preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Jede Datei, die du kopierst, verursacht wiederkehrende Kontextkosten pro Sitzung
 | **Hooks** (alle zusammen) | **Null** | Sie laufen außerhalb von Claudes Kontext |
 | **Ein Agent** (pro Start) | Volles Kontextfenster | Nur, wenn du ihn aufrufst |
 
-**Die Rechnung:** Hooks kosten null Tokens, und pfadbezogene Regeln kosten nichts, bis du eine passende Datei anfasst. Mit dem Minimal-Preset besteht die wiederkehrende Grundlast nur aus CLAUDE.md (~3300 Tokens, grob 2-7% einer typischen Sitzung); das Full-Preset hält ~6600 Tokens im Kontext ([pro Preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Ein einziger vermiedener Wiederholungsdurchlauf spart weit mehr. Siehe die [vollständige Aufschlüsselung samt Einsparungsrechnung](../docs/BENCHMARKS.md#token-cost-per-component).
+**Die Rechnung:** Hooks kosten null Tokens, und pfadbezogene Regeln kosten nichts, bis du eine passende Datei anfasst. Mit dem Minimal-Preset besteht die wiederkehrende Grundlast nur aus CLAUDE.md (~3300 Tokens, grob 2-7% einer typischen Sitzung); das Full-Preset hält ~6800 Tokens im Kontext ([pro Preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Ein einziger vermiedener Wiederholungsdurchlauf spart weit mehr. Siehe die [vollständige Aufschlüsselung samt Einsparungsrechnung](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ Andere Repos kippen dir Dutzende Agents vor die Tür. Wir geben dir **12** und e
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: per natürlicher Sprache ausgelöste Workflows (jeder läuft auch als `/name`-Befehl)</summary>
+<summary><strong>22 Skills</strong>: per natürlicher Sprache ausgelöste Workflows (jeder läuft auch als `/name`-Befehl)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Andere Repos kippen dir Dutzende Agents vor die Tür. Wir geben dir **12** und e
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Planung | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Auswirkungsanalyse | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Projektdokumente | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Sitzung | load-session, save-session, session-end, save-diary | Sitzungsstart/-ende, "save", "bye", "done" |
 | Projekt | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Datenbank | db-check | "check the schema", "validate models" |

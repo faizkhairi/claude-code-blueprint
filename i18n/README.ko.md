@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | **Hooks**(전체) | **제로** | Claude의 컨텍스트 외부에서 실행됨 |
 | **agent**(생성당) | 전체 컨텍스트 윈도우 | 호출할 때만 |
 
-**경제성:** hooks는 토큰을 소비하지 않고, 경로 범위 규칙은 해당 파일을 건드리기 전까지 비용이 없습니다. minimal 프리셋에서 반복 발생하는 기본 비용은 CLAUDE.md뿐입니다(~3,300 토큰, 일반적인 세션의 약 2-7%). full 프리셋은 ~6,600 토큰을 항상 컨텍스트에 유지합니다([프리셋별](../docs/BENCHMARKS.md#always-loaded-per-preset)). 재작업 한 번을 방지하는 것만으로 그 비용을 훨씬 초과하는 절약이 됩니다. [컴포넌트별 세부 내역 및 절약 계산](../docs/BENCHMARKS.md#token-cost-per-component)을 참조하세요.
+**경제성:** hooks는 토큰을 소비하지 않고, 경로 범위 규칙은 해당 파일을 건드리기 전까지 비용이 없습니다. minimal 프리셋에서 반복 발생하는 기본 비용은 CLAUDE.md뿐입니다(~3,300 토큰, 일반적인 세션의 약 2-7%). full 프리셋은 ~6,800 토큰을 항상 컨텍스트에 유지합니다([프리셋별](../docs/BENCHMARKS.md#always-loaded-per-preset)). 재작업 한 번을 방지하는 것만으로 그 비용을 훨씬 초과하는 절약이 됩니다. [컴포넌트별 세부 내역 및 절약 계산](../docs/BENCHMARKS.md#token-cost-per-component)을 참조하세요.
 
 ---
 
@@ -137,7 +137,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: 자연어 트리거 워크플로우(각각 `/name` 명령으로도 실행 가능)</summary>
+<summary><strong>22 Skills</strong>: 자연어 트리거 워크플로우(각각 `/name` 명령으로도 실행 가능)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | Deployment | deploy-check | "배포", "프로덕션에 푸시", "배포 준비 완료" |
 | Planning | sprint-plan, elicit-requirements, self-audit | "빌드하자", "새로운 기능", "자체 감사", "전부 확인했어?" |
 | Impact Analysis | blast-radius | "영향 범위", "이걸 바꾸면 뭐가 깨지나?", "누가 이걸 쓰나?" |
+| Delivery Documents | delivery-docs | "어떤 프로젝트 문서가 빠졌나?", "인수인계 보고서 작성해줘", "리스크 로그" |
 | Session | load-session, save-session, session-end, save-diary | 세션 시작/종료, "저장", "안녕", "완료" |
 | Project | scaffold-project, register-project, status, changelog | "새 프로젝트", "상태", "변경 로그" |
 | Database | db-check | "스키마 확인", "모델 검증" |

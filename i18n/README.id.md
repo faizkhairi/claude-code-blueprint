@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **21 skills** · **19 hooks** · **6 rules**, salin hanya yang Anda perlukan, atau pasang preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **19 hooks** · **6 rules**, salin hanya yang Anda perlukan, atau pasang preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -71,7 +71,7 @@ Setiap file yang Anda salin menjadi biaya konteks berulang di setiap sesi. Berik
 | **Hooks** (semuanya) | **Nol** | Berjalan di luar konteks Claude |
 | **Sebuah agent** (per pemanggilan) | Seluruh context window | Hanya saat Anda memanggilnya |
 
-**Ekonominya:** hooks tidak memakai token sama sekali, dan rule dengan cakupan path tidak memakan biaya sampai Anda menyentuh file yang cocok. Dengan preset minimal, beban dasar yang berulang hanyalah CLAUDE.md (~3300 token, kira-kira 2-7% dari sesi biasa); preset full menyimpan ~6600 token di konteks ([per preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Satu siklus pengerjaan ulang yang berhasil dicegah menghemat jauh lebih banyak dari itu. Lihat [rincian lengkap dan perhitungan penghematan](../docs/BENCHMARKS.md#token-cost-per-component).
+**Ekonominya:** hooks tidak memakai token sama sekali, dan rule dengan cakupan path tidak memakan biaya sampai Anda menyentuh file yang cocok. Dengan preset minimal, beban dasar yang berulang hanyalah CLAUDE.md (~3300 token, kira-kira 2-7% dari sesi biasa); preset full menyimpan ~6800 token di konteks ([per preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Satu siklus pengerjaan ulang yang berhasil dicegah menghemat jauh lebih banyak dari itu. Lihat [rincian lengkap dan perhitungan penghematan](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -137,7 +137,7 @@ Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan men
 </details>
 
 <details>
-<summary><strong>21 Skills</strong>: Workflow yang dipicu bahasa alami (masing-masing juga bisa dijalankan sebagai perintah `/name`)</summary>
+<summary><strong>22 Skills</strong>: Workflow yang dipicu bahasa alami (masing-masing juga bisa dijalankan sebagai perintah `/name`)</summary>
 
 &nbsp;
 
@@ -149,6 +149,7 @@ Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan men
 | Deployment | deploy-check | "deploy", "push to prod", "ready to ship" |
 | Perencanaan | sprint-plan, elicit-requirements, self-audit | "let's build", "new feature", "audit yourself", "did you check everything?" |
 | Analisis dampak | blast-radius | "blast radius", "what does this break?", "who uses this?" |
+| Dokumen proyek | delivery-docs | "what project documents are missing?", "write the handover report", "risk log" |
 | Sesi | load-session, save-session, session-end, save-diary | Awal/akhir sesi, "save", "bye", "done" |
 | Proyek | scaffold-project, register-project, status, changelog | "new project", "status", "changelog" |
 | Database | db-check | "check the schema", "validate models" |

@@ -137,7 +137,7 @@ The short answer: **barely.** Here's why:
 | **Hooks** (all 19) | **Zero** | External shell scripts, never touch your token budget |
 | **CLAUDE.md** | ~3,300 tokens | Once at session start (stays in context) |
 | **Rules** | ~270-1,670 each | Only when editing matching files (path-scoped) |
-| **Skills** | ~220-2,180 each | Only when you trigger them |
+| **Skills** | ~220-2,510 each | Only when you trigger them |
 | **Agents** | Varies (new context per spawn) | Only when explicitly invoked |
 
 For perspective: a typical 30-turn coding session uses 50,000-200,000+ tokens. The blueprint adds ~3,300 tokens (~2-7% overhead). Meanwhile, one prevented wrong-approach-then-redo cycle saves 5,000-20,000 tokens. **The blueprint saves more than it costs.**
