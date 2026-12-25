@@ -28,11 +28,29 @@ if [ -z "$PYTHON" ]; then
   exit 0
 fi
 
+INPUT=""
+[ -t 0 ] || INPUT=$(cat)
+# The session id picks the plan below, so only plain id characters are accepted.
+HOOK_SESSION_ID=$(printf '%s' "$INPUT" | "$PYTHON" -c "
+import json, re, sys
+try:
+    sid = json.load(sys.stdin.buffer).get('session_id')
+except Exception:
+    sid = ''
+print(sid if isinstance(sid, str) and re.fullmatch(r'[A-Za-z0-9_-]+', sid) else '', end='')
+" 2>/dev/null)
+export HOOK_SESSION_ID
+
 export HOOK_STATE_FILE="$HOME/.claude/precompact-state.json"
 HOOK_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 export HOOK_TIMESTAMP
-# shellcheck disable=SC2012 # plan files are simple names; we need mtime order, which `ls -t` gives directly
-HOOK_PLAN_FILE=$(ls -t "$HOME/.claude/plans/"*.md 2>/dev/null | head -1)
+# This session's own plan. Claude Code names plan files <words>-of-<session id>.md. The newest
+# plan of all is often another session's, so no match means "none", never a guess.
+HOOK_PLAN_FILE=""
+if [ -n "$HOOK_SESSION_ID" ]; then
+  # shellcheck disable=SC2012 # plan files are simple names; we need mtime order, which `ls -t` gives directly
+  HOOK_PLAN_FILE=$(ls -t "$HOME/.claude/plans/"*-of-"$HOOK_SESSION_ID".md 2>/dev/null | head -1)
+fi
 export HOOK_PLAN_FILE
 HOOK_BRANCH=$(git branch --show-current 2>/dev/null || echo "unknown")
 export HOOK_BRANCH
@@ -44,6 +62,7 @@ rm -f "$HOOK_STATE_FILE"
 import os, json
 state = {
     'timestamp': os.environ.get('HOOK_TIMESTAMP', ''),
+    'session_id': os.environ.get('HOOK_SESSION_ID', ''),
     'plan': os.environ.get('HOOK_PLAN_FILE', 'none') or 'none',
     'branch': os.environ.get('HOOK_BRANCH', 'unknown'),
     'cwd': os.environ.get('HOOK_CWD', '')
@@ -62,6 +81,8 @@ echo "$KEEP_LINE"
 # Name the snapshot only if this run wrote it (the old file was removed above).
 if [ -s "$HOOK_STATE_FILE" ]; then
   echo "A state snapshot (active plan file, branch, working directory) was saved to $HOOK_STATE_FILE. Name that path in the summary so it can be read back after compaction."
+  # Every session writes that one path, so the summary also carries this session's own values.
+  echo "This session's values, to keep in the summary: active plan file: ${HOOK_PLAN_FILE:-none}; branch: ${HOOK_BRANCH:-unknown}; working directory: $HOOK_CWD. If the file differs, another session wrote it later: trust the summary."
 fi
 
 exit 0

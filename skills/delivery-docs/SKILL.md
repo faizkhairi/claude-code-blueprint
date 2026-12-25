@@ -47,17 +47,19 @@ Always these nine, in this order. List anything else the project needs under "Ot
 8. **Check who can read the repository** before you write: the README, the remote, `gh repo view --json visibility` if available. If it is public or unknown:
    - Write an open weakness as "security item, details held privately", with its ticket number if it has one. Leave out what is weak, where it is and how to fix it (the fix gives it away). This covers every file you write, `facts.md` and the logs included.
    - Tell the user which existing files already expose a weakness or private details.
+9. **Count again on the day.** Something that can be counted now (tables, users, open tickets) is counted when the document is written, with its date, and the command goes in `facts.md`. Do not copy it from an older document, the project's own README included: use that to find where to count. If you cannot count it, leave a blank. An agreed figure (budget, target) is not a count: quote it with its source.
+10. **One person can hold every role, but signs only as themselves.** Someone who works alone, or leads, may write and check all nine. They never sign for an owner or receiver who is someone else. Only the user can say that there is no separate owner; one author in the history does not show it. Then the approval line reads "Owner and author are the same person" and stays blank until the user approves. The handover still needs its receiver's signature.
 
 ## Status
 
 1. Search the whole repository for each of the nine, under any name: file names, headings, tickets.
-2. Fill `STATUS.md`: document, state, version, file, what is needed next. The states are `missing` (searched for and not found), `draft`, `ready to sign` (no blanks left), `signed`, `current` (a log that is up to date) and `out of date` (a newer source contradicts it).
+2. Fill `STATUS.md`: document, state, version, file, what is needed next. The states are `missing` (searched for and not found), `draft`, `ready to sign` (no blanks left except the signature and the decision to be signed), `signed`, `current` (a log that is up to date) and `out of date` (a newer source contradicts it).
 3. Say where you searched. "Missing" is a claim about that search only.
 4. If `STATUS.md` exists, update its rows. Keep rows and notes written by people.
 
 ## Write or update a document
 
-1. **Facts first.** Read the sources and add rows to `facts.md`. The source is a path, ticket or commit, or "user, <date>". A security ticket gets a row that names only the ticket (rule 8):
+1. **Facts first.** Read the sources and add rows to `facts.md`. The source is a path, ticket or commit, a command or search you ran, or "user, <date>". A security ticket gets a row that names only the ticket (rule 8):
 
    ```markdown
    | F7 | Ticket 31 is open. Security item, details held privately | tickets/31.md | 2026-01-15 |
@@ -74,6 +76,19 @@ Always these nine, in this order. List anything else the project needs under "Ot
 
 5. Update the row in `STATUS.md`.
 
+**Checklists.** Each check in `go-live-checklist.md` gets one of four answers, and its evidence:
+
+| Answer | Means |
+|---|---|
+| Yes | A record shows it. Name the record. An approval counts only from the user or a signed file (rule 2) |
+| No | A record shows that it is not so |
+| Not proven | You searched and found no record, or two records disagree. Say where you searched. It may have been done, so never write "never done" |
+| Not applicable | It does not fit this project. Say why |
+
+These answers are not blanks. Each rests on a row in `facts.md` and carries its mark in the draft: the record, the search, or the reason. For every No and Not proven, add what would turn it into a Yes, and who can do that if a fact names them. The decision to go live is a blank unless the user gives it.
+
+Rule 8 comes first: in a public or unknown repository, a security check answered No or Not proven is not listed. One row covers them all, "security item, details held privately", with ticket numbers if they have them, and no check name, answer or next step. Give those to the user in your report.
+
 **Logs** (risk, issue, change) skip steps 2 and 4. Add rows straight to the log, each with its source, keep the rows people wrote, then run pass 2 on the log itself.
 
 **Pass 1, search.** It lists the blanks, then the lines that have a digit and no mark at all (headings and list numbers also show up). It cannot see names, scope, approvals, or a second statement on a marked line.
@@ -83,7 +98,12 @@ grep -n "TO BE FILLED" docs/delivery/handover-report.draft.md
 grep -nE "[0-9]" docs/delivery/handover-report.draft.md | grep -vE "\[F[0-9]"
 ```
 
-**Pass 2, fresh reader.** Start a subagent that gets only the draft (or the log) and `facts.md`, with this task: "List every statement that has no source, names, scope and approvals included. List every detail that should not be read by the public." Fix each finding or turn it into a blank.
+**Pass 2, fresh readers.** Start two subagents.
+
+- The first gets only the draft (or the log) and `facts.md`: "List every statement that has no source, names, scope and approvals included. List every detail that should not be read by the public."
+- The second gets only the draft, without `facts.md`: "Do this with the document alone: <a real task of its reader>. Say where you got stuck." For a handover report the task is "find out how to restore the system and who to call". A log does not need this one.
+
+Fix each finding from a sourced fact and within rules 7 and 8, or turn it into a blank.
 
 If the user asks for a document with no blanks, keep the blanks and say who can fill each one. A blank costs a question. A wrong date or approval in a signed report costs the project's credibility.
 
