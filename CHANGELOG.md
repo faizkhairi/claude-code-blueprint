@@ -6,9 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-26
+
 ### Changed
 - `hooks/block-git-push.sh`, `hooks/pre-commit-secret-scan.sh` and `hooks/post-commit-review.sh` start Python only when the command could hold a push or a commit. A short check in Bash lets every other command through, so `ls` costs a fraction of what it did. Text the check cannot read for certain still goes to the parser.
 - Section 9 of `hooks/test-hooks.sh` uses its own temp folder, so its leftover-file checks no longer count the files of another run or of a live session (issue 91).
+- The French README reads more naturally (thanks @sapeyasapeya-create, PR 113).
 
 ### Fixed
 - `hooks/block-git-push.sh` and `hooks/pre-commit-secret-scan.sh` read a PowerShell `( )` after a command name as one argument. Before, it ended the command, so the words after it were never judged: `git push > (Join-Path $PWD x.log) internal main` went through, and so did `git commit -m (Get-Date) file` with a secret in the file.
@@ -271,7 +274,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.2...v1.4.0
 [1.3.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.3.1...v1.3.2
