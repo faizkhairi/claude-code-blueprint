@@ -113,7 +113,8 @@ _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
 _REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
 _REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
 _PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'(?<!\\)\$\(')
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -132,6 +133,15 @@ def mentions(cmd, word):
     # A tolerant pre-filter for the raw command text: true when word could be in the command, also behind
     # an escape, a $'...' string or a dynamic part ($var, $(...), `...`, {a,b}) next to git.
     return word in cmd or word in _flat(cmd) or "$'" in cmd or ('git' in cmd and any(c in cmd for c in '$`({'))
+
+def _targets(w):
+    # PowerShell `$a, $b = ...` and `[string] $a = ...`: the assignment targets joined to one word.
+    k = 1
+    while w and w[0][:1] in ('$', '[') and k < len(w) and (
+            w[k - 1].endswith(',') or w[k].startswith(',') or (w[k - 1].endswith(']') and w[0][0] == '[' and w[k][:1] in ('$', '['))):
+        k += 1
+    t = ''.join(w[:k])
+    return [t] + w[k:] if k > 1 and (_PSVAR.match(t) or _PSASSIGN.match(t)) else w
 
 def _ansi(s, j):
     # s[j] is a backslash inside $'...'. Returns (text, next index).
@@ -202,6 +212,7 @@ def _scan(s, i=0, sub=False, ps=False):
         w = words + ([''.join(cur)] if cur else [])
         while w and (w[0].lower() in _KW or w[0] in ('=', '+=')):
             w = w[1:]
+        w = _targets(w)
         if w and _PSASSIGN.match(w[0]) and w[0].endswith('='):
             w = w[1:]
         elif len(w) > 1 and _PSVAR.match(w[0]) and w[1] in ('=', '+='):
@@ -242,6 +253,8 @@ def _scan(s, i=0, sub=False, ps=False):
             while i < e:
                 if h == '"' and s.startswith('$(', i):
                     i = dollar(i)
+                elif h == '"' and s[i] == '`' and i + 1 < e:
+                    cur.append(s[i + 1]); i += 2
                 else:
                     cur.append(s[i]); i += 1
             i = max(i, e) + 3
@@ -327,11 +340,11 @@ def _scan(s, i=0, sub=False, ps=False):
             while k < n and s[k] not in ' \t\r\n;&|<>()':
                 k += 1
             word()
-            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip, s[j:k]))
+            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip, s[j:k], words))
             i = k
         elif c == '\n':
-            cmd(); i += 1
-            for delim, strip, raw in hd:
+            cmd(); i += 1; late = []
+            for delim, strip, raw, owner in hd:
                 body = []; k = i
                 while True:
                     if i >= n:  # no end line, as in ((x<<2)): not a heredoc, read the lines as commands
@@ -345,13 +358,17 @@ def _scan(s, i=0, sub=False, ps=False):
                     body.append(line)
                 if body is None:
                     continue
-                body = '\n'.join(body); items.append(('h', body))
+                body = '\n'.join(body); items.append(('h', body, owner))
                 m = _SUBST.search(body) if raw == delim else None
-                while m:  # an unquoted delimiter: $( ) in the body runs
-                    its, k, _ = _scan(body, m.end(), True, ps)
-                    items.append(('(',)); items.extend(its); items.append((')',))
+                while m:  # an unquoted delimiter: $( ) and `...` in the body run
+                    k = m.end(); its = []
+                    if m.group(0) == '$(':
+                        its, k, _ = _scan(body, k, True, ps)
+                    elif m.group(1):
+                        its = _scan(m.group(1), 0, False, ps)[0]
+                    late.append(('(',)); late.extend(its); late.append((')',))
                     m = _SUBST.search(body, k)
-            hd = []
+            hd = []; items.extend(late)
         elif c == '|' and not ps and cur and cur[-1] == '>' and not q:
             cur.append(c); i += 1  # sh: >| is one redirect operator, not a pipe
         elif c in ';|':
@@ -430,6 +447,7 @@ def _unwrap(w):
     w = list(w); chd = None; env = {}
     for _ in range(20):
         while w:
+            w = _targets(w)
             if _ASSIGN.match(w[0]):
                 k, v = w[0].split('=', 1)
                 if k in _GITENV:
@@ -550,17 +568,17 @@ def _other(x):
 def _run(w, cwd, st, depth):
     # Interpret one simple command. Returns the working directory for the commands after it.
     # In PowerShell a variable runs as a command only after & or a dot; `$a -eq $b` is an expression. Before a
-    # plain word it was filled in by an outer shell: pwsh -c "$g push", cmd /c "$g push".
-    call = st['ps'] is not True
+    # plain word or a git option it was filled in by an outer shell: pwsh -c "$g push", cmd /c "$g -C x push".
+    call = st['ps'] is not True; amp = False
     if st['ps'] and w and w[0] in ('&', '.'):
-        w = w[1:]; call = True
+        w = w[1:]; call = True; amp = st['ps'] is True
     elif st['ps'] and w and w[0].startswith('.$'):
-        w = [w[0][1:]] + w[1:]; call = True
+        w = [w[0][1:]] + w[1:]; call = amp = True
     w, chd, env = _unwrap(w)
     here = _join(cwd, chd) if chd else cwd
     if not w:
         return cwd
-    call = call or (len(w) > 1 and w[1][:1].isalpha())
+    call = call or (len(w) > 1 and _PSCALL.match(w[1]) is not None)
     c = _base(w[0]); a = w[1:]
     if c in _CD:
         t = None
@@ -603,7 +621,7 @@ def _run(w, cwd, st, depth):
             _run(a[k:], here, st, depth + 1)
     elif c == 'git':
         _git(w, here, st, False, env)
-    elif call and _dyn(w[0]) and not (st['ps'] and _other(w[0].lower())):
+    elif call and _dyn(w[0]) and not (amp and _other(w[0].lower())):
         _git(['git'] + a, here, st, True, env)
     return cwd
 
@@ -618,19 +636,21 @@ def _walk(s, cwd, st, depth, ps=None):
         items, _, ok = _scan(s, 0, False, st['ps'])
         if not ok:
             st['unparsed'] = True
-        stack = []; shell = False
+        stack = []; shell = False; shells = []
         for it in items:
             if it[0] == '(':
                 stack.append(cwd)
             elif it[0] == ')':
                 cwd = stack.pop() if stack else cwd
             elif it[0] == 'h':
-                if shell:
+                if shell or id(it[2]) in shells:  # fed to a shell, directly or through the last command of the line
                     _walk(it[1], cwd, st, depth + 1, False)
             else:
                 st['shell'] = False
                 cwd = _run(it[1], cwd, st, depth)
                 shell = st['shell']
+                if shell:
+                    shells.append(id(it[1]))
     finally:
         st['ps'] = outer
 
@@ -754,6 +774,12 @@ def fail(msg):
     # A commit was found but its scan could not be prepared: remove what this job made, tell the
     # shell (a "!" line) and exit 3. The shell blocks the commit: an error must never allow it.
     if pending:
+        for d, _, names in os.walk(pending):
+            for x in names:
+                try:
+                    os.chmod(os.path.join(d, x), 0o600)  # git object files are read-only, Windows does not delete those
+                except OSError:
+                    pass
         shutil.rmtree(pending, ignore_errors=True)
     sys.stdout.buffer.write(('!\t' + ' '.join(str(msg).split()) + '\n').encode('utf-8', 'replace'))
     sys.stdout.flush()
@@ -765,20 +791,26 @@ def need(r, what):
         raise RuntimeError('git did not answer: ' + what)
     return r
 
+def staged(r, what):
+    # Every file has to be in the throwaway index: one that git could not add would go unscanned.
+    if need(r, what).returncode != 0:
+        raise RuntimeError('git %s failed: %s' % (what, r.stderr.strip()[:200]))
+
 try:
     for call in calls:
         if _dyn(call.get('gitdir') or '') or _dyn(call.get('worktree') or ''):
             fail('cannot tell which repository this commit goes to: its --git-dir or --work-tree is built from a variable or a substitution')
         if not call.get('dir'):
             if not call.get('gitdir'):
-                fail('cannot tell which repository this commit goes to: its directory comes from a variable, a ~user path or cd -')
+                fail('cannot tell which repository this commit goes to: its directory comes from a variable, a substitution, a ~user path or cd -')
             call['dir'] = base
         top = out(need(git_run(call, ['rev-parse', '--show-toplevel']), 'rev-parse --show-toplevel'))
         gd = out(need(git_run(call, ['rev-parse', '--git-dir']), 'rev-parse --git-dir'))
         if not top or not gd:
             continue
         allf, paths = commit_flags(call['args'])
-        allf = allf or any(_dyn(x) for x in paths)  # a computed path could be any changed file: scan them all
+        # A computed path, or paths from a pipe or a file, could be any changed file: scan them all.
+        allf = allf or call['fuzzy'] or any(_dyn(x) for x in paths) or any(x.startswith('--pathspec-f') for x in call['args'])
         adds = []
         for b in call['before']:
             if b['sub'] not in ('add', 'stage') or any(x in ('-p', '--patch', '-i', '--interactive', '-e', '--edit', '-n', '--dry-run') for x in b['args']):
@@ -804,10 +836,10 @@ try:
             except (IOError, OSError):
                 pass
             env = dict(os.environ, GIT_INDEX_FILE=idx, GIT_OBJECT_DIRECTORY=obj, GIT_ALTERNATE_OBJECT_DIRECTORIES=alt)
+            if not allf and paths:
+                allf = need(git_run(call, ['add', '-u', '--'] + paths, env), 'add -u with pathspecs').returncode != 0
             if allf:
-                need(git_run(call, ['add', '-u'], env), 'add -u')
-            elif paths:
-                need(git_run(call, ['add', '-u', '--'] + paths, env), 'add -u with pathspecs')
+                staged(git_run(call, ['add', '-u'], env), 'add -u')
             for b in adds:
                 # A computed path (`git add $f`) could be any new file: stage them all for the scan, and the same for
                 # paths from a pipe or a file and for an add that fails here ({a,b}.txt). The named paths are added
@@ -815,10 +847,13 @@ try:
                 a = b['args']
                 lit = [y for y in a if not _dyn(y)]
                 every = b['fuzzy'] or lit != a or any(y.startswith('--pathspec-f') for y in a)
+                guess = every
                 for x in ([a, lit] if lit != a else [a]):
                     every = need(git_run(b, ['add'] + x, env), 'add').returncode != 0 or every
+                if (guess or (every and any('{' in y for y in a))) and any(re.match(r'--f|-[A-Za-z]*f', y) for y in a):
+                    fail('git add -f with file names built at run time: they could be ignored files, which the scan cannot find')
                 if every:
-                    need(git_run(b, ['add', '-A'], env), 'add -A')
+                    staged(git_run(b, ['add', '-A'], env), 'add -A')
         sys.stdout.buffer.write(('\t'.join([top, idx, obj, alt, tmp]) + '\n').encode('utf-8'))
         sys.stdout.flush()
         pending = None

@@ -1289,6 +1289,13 @@ else
     push "control: PowerShell, a push named in a here-string is text" allow "$RX" $'$b = @\'\ndon\'t run git push internal main\n\'@\ngit push gh main' PowerShell
     push "PowerShell: a \$( ) in a double-quoted here-string runs" block "$RX" $'$b = @"\n$(git push internal main)\n"@' PowerShell
     push "PowerShell: an assignment to two variables does not hide a push" block "$RX" '$a,$b = git push internal main' PowerShell
+    push "PowerShell: \$a, \$b = with a space does not hide a push" block "$RX" '$a, $b = git push internal main' PowerShell
+    push "PowerShell: \$a , \$b = does not hide a push" block "$RX" '$a , $b = git push internal main' PowerShell
+    push "PowerShell: typed targets do not hide a push" block "$RX" '[string]$a, [int] $b = git push internal main' PowerShell
+    push "control: PowerShell, a push in a text given to two variables" allow "$RX" '$a, $b = 1, "git push internal main"; git push gh main' PowerShell
+    push "PowerShell: an escaped \$( ) in a here-string is text" allow "$RX" $'$b = @"\n`$(git push internal main)\n"@\ngit push gh main' PowerShell
+    push "pwsh -c with git in a variable and an option is blocked" block "$RX" 'pwsh -c "$G -C . push internal main"'
+    push "cmd /c with git from a substitution is blocked" block "$RX" 'cmd /c "$(command -v hub) push internal main"'
     push "PowerShell: \${r} = does not hide a push" block "$RX" '${r} = git push internal main' PowerShell
     push "PowerShell: a splatted target is blocked" block "$RX" '$r=@("internal","main"); git push @r' PowerShell
     push "PowerShell: a splatted subcommand is blocked" block "$RX" '$a=@("push","internal"); git @a' PowerShell
@@ -1299,6 +1306,12 @@ else
     push "((x<<=1)) is not a heredoc" block "$RX" $'((x<<=1))\ngit push internal main'
     push "((x<<2)) is not a heredoc" block "$RX" $'((x<<2))\ngit push internal main'
     push "a \$( ) in a heredoc body runs" block "$RX" $'cat <<EOF\n$(git push internal main)\nEOF'
+    push "backticks in a heredoc body run" block "$RX" $'cat <<EOF\n`git push internal main`\nEOF'
+    push "control: backticks in a quoted heredoc are text" allow "$RX" $'cat <<\'EOF\'\n`git push internal main`\nEOF\ngit push gh main'
+    push "control: escaped backticks in a heredoc are text" allow "$RX" $'cat <<EOF\n\\`git push internal main\\`\nEOF\ngit push gh main'
+    push "a \$( ) in the first heredoc does not hide the second one, fed to bash" block "$RX" $'cat >x <<A && bash <<B\n$(date)\nA\ngit push internal main\nB'
+    push "a first heredoc fed to bash is judged, whatever the second one feeds" block "$RX" $'bash <<A && cat >x <<B\ngit push internal main\nA\ntext\nB'
+    push "control: two heredocs, both text" allow "$RX" $'cat >x <<A && cat >y <<B\n$(date)\nA\ngit push internal main\nB\ngit push gh main'
     push "control: a \$( ) in a quoted heredoc is text" allow "$RX" $'cat <<\'EOF\'\n$(git push internal main)\nEOF\ngit push gh main'
     push "control: an escaped \$( ) in a heredoc is text" allow "$RX" $'cat <<EOF\n\\$(git push internal main)\nEOF\ngit push gh main'
     push "a {fd}> redirect in front does not hide a push" block "$RX" '{fd}>x.log git push internal main'
@@ -1414,6 +1427,8 @@ FAKEEOF
     scanps "a computed add path scans every new file" block "$S3" 'git add (Get-Item new.txt); git commit -m x'
     scan "an add path from a variable scans every new file" block "$S3" 'git add "$F" && git commit -m x'
     S3I=$(mkrepo s3i); echo '*.env' > "$S3I/.gitignore"; echo "x FAKESECRET" > "$S3I/a.env"; cp "$S3I/a.env" "$S3I/\$id.env"
+    S3J=$(mkrepo s3j); echo '*.env' > "$S3J/.gitignore"; echo "x FAKESECRET" > "$S3J/a.env"
+    S3N=$(mkrepo s3n); echo "x FAKESECRET" > "$S3N/base.txt"; mkdir "$S3N/sub"; gq -C "$S3N/sub" init; echo z > "$S3N/sub/z"
     scan "add -f of an ignored file next to a variable is scanned" block "$S3I" 'git add -f a.env "$F" && git commit -m x'
     scan "add -f of an ignored file with a \$ in its name is scanned" block "$S3I" "git add -f '\$id.env' && git commit -m x"
     scanps "a splatted add path scans every new file" block "$S3" '$f=@("new.txt"); git add @f; git commit -m x'
@@ -1421,6 +1436,16 @@ FAKEEOF
     scan "add with {a,b} paths is scanned" block "$S3" 'git add {new,base}.txt && git commit -m x'
     scan "add with paths from xargs is scanned" block "$S3" 'ls new.txt | xargs git add && git commit -m x'
     scan "add with paths from standard input is scanned" block "$S3" 'echo new.txt | git add --pathspec-from-file=- && git commit -m x'
+    scan "commit with paths from a file scans every changed file" block "$S2" 'git commit --pathspec-from-file=list.txt -m x'
+    scan "commit with paths from xargs scans every changed file" block "$S2" 'ls base.txt | xargs git commit -m x'
+    scan "control: a clean repository with a commit from xargs passes" allow "$S4" 'ls | xargs git commit -m x'
+    scan "commit with {a,b} paths scans every changed file" block "$S2" 'git commit -m x {base,other}.txt'
+    scanps "a commit given to two variables is scanned" block "$S2" '$a, $b = git commit -am x'
+    scan "add -f of a computed name is blocked, it could be an ignored file" block "$S3I" 'git add -f "$F" && git commit -m x'
+    scan "add -vf of names from xargs is blocked" block "$S3I" 'ls | xargs git add -vf && git commit -m x'
+    scan "control: add of a computed name leaves ignored files alone" allow "$S3J" 'git add "$F" && git commit -m x'
+    scan "control: add -f of a clean named file passes" allow "$S3J" 'git add -f base.txt && git commit -m x'
+    scan "a computed add in a tree that git cannot stage is blocked" block "$S3N" 'git add "$F" && git commit -m x'
     scan "control: a clean repository with an add from xargs passes" allow "$S4" 'ls | xargs git add && git commit -m x'
     scan "a commit path from a variable scans every changed file" block "$S2" 'git commit -m x "$F"'
     scan "a --work-tree from a variable is blocked" block "$S4" 'git --work-tree="$X" commit -m x'
@@ -1714,6 +1739,7 @@ FAKEEOF
     # source is longer runs it from a temp file (python -I FILE) and keeps -c only as the fallback when mktemp fails.
     # The fallback leaves the comment lines out, so they do not count.
     sz=$(sed -n "/<<'PYEOF' || true/,/^PYEOF\$/p" "$HOOKS_DIR/$h" | wc -c | tr -d ' ')
+    # shellcheck disable=SC2016 # the pattern is literal text, not an expansion
     if grep -q 'PYARGS=(-I ' "$HOOKS_DIR/$h" && grep -q 'PYARGS=(-c "$PYC")' "$HOOKS_DIR/$h"; then
       sz=$(sed -n "/<<'PYEOF' || true/,/^PYEOF\$/p" "$HOOKS_DIR/$h" | grep -v '^ *#' | wc -c | tr -d ' ')
       if [ "$sz" -gt 100 ] && [ "$sz" -le 31000 ]; then

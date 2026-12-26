@@ -122,7 +122,8 @@ _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
 _REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
 _REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
 _PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'(?<!\\)\$\(')
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -141,6 +142,15 @@ def mentions(cmd, word):
     # A tolerant pre-filter for the raw command text: true when word could be in the command, also behind
     # an escape, a $'...' string or a dynamic part ($var, $(...), `...`, {a,b}) next to git.
     return word in cmd or word in _flat(cmd) or "$'" in cmd or ('git' in cmd and any(c in cmd for c in '$`({'))
+
+def _targets(w):
+    # PowerShell `$a, $b = ...` and `[string] $a = ...`: the assignment targets joined to one word.
+    k = 1
+    while w and w[0][:1] in ('$', '[') and k < len(w) and (
+            w[k - 1].endswith(',') or w[k].startswith(',') or (w[k - 1].endswith(']') and w[0][0] == '[' and w[k][:1] in ('$', '['))):
+        k += 1
+    t = ''.join(w[:k])
+    return [t] + w[k:] if k > 1 and (_PSVAR.match(t) or _PSASSIGN.match(t)) else w
 
 def _ansi(s, j):
     # s[j] is a backslash inside $'...'. Returns (text, next index).
@@ -211,6 +221,7 @@ def _scan(s, i=0, sub=False, ps=False):
         w = words + ([''.join(cur)] if cur else [])
         while w and (w[0].lower() in _KW or w[0] in ('=', '+=')):
             w = w[1:]
+        w = _targets(w)
         if w and _PSASSIGN.match(w[0]) and w[0].endswith('='):
             w = w[1:]
         elif len(w) > 1 and _PSVAR.match(w[0]) and w[1] in ('=', '+='):
@@ -251,6 +262,8 @@ def _scan(s, i=0, sub=False, ps=False):
             while i < e:
                 if h == '"' and s.startswith('$(', i):
                     i = dollar(i)
+                elif h == '"' and s[i] == '`' and i + 1 < e:
+                    cur.append(s[i + 1]); i += 2
                 else:
                     cur.append(s[i]); i += 1
             i = max(i, e) + 3
@@ -336,11 +349,11 @@ def _scan(s, i=0, sub=False, ps=False):
             while k < n and s[k] not in ' \t\r\n;&|<>()':
                 k += 1
             word()
-            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip, s[j:k]))
+            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip, s[j:k], words))
             i = k
         elif c == '\n':
-            cmd(); i += 1
-            for delim, strip, raw in hd:
+            cmd(); i += 1; late = []
+            for delim, strip, raw, owner in hd:
                 body = []; k = i
                 while True:
                     if i >= n:  # no end line, as in ((x<<2)): not a heredoc, read the lines as commands
@@ -354,13 +367,17 @@ def _scan(s, i=0, sub=False, ps=False):
                     body.append(line)
                 if body is None:
                     continue
-                body = '\n'.join(body); items.append(('h', body))
+                body = '\n'.join(body); items.append(('h', body, owner))
                 m = _SUBST.search(body) if raw == delim else None
-                while m:  # an unquoted delimiter: $( ) in the body runs
-                    its, k, _ = _scan(body, m.end(), True, ps)
-                    items.append(('(',)); items.extend(its); items.append((')',))
+                while m:  # an unquoted delimiter: $( ) and `...` in the body run
+                    k = m.end(); its = []
+                    if m.group(0) == '$(':
+                        its, k, _ = _scan(body, k, True, ps)
+                    elif m.group(1):
+                        its = _scan(m.group(1), 0, False, ps)[0]
+                    late.append(('(',)); late.extend(its); late.append((')',))
                     m = _SUBST.search(body, k)
-            hd = []
+            hd = []; items.extend(late)
         elif c == '|' and not ps and cur and cur[-1] == '>' and not q:
             cur.append(c); i += 1  # sh: >| is one redirect operator, not a pipe
         elif c in ';|':
@@ -439,6 +456,7 @@ def _unwrap(w):
     w = list(w); chd = None; env = {}
     for _ in range(20):
         while w:
+            w = _targets(w)
             if _ASSIGN.match(w[0]):
                 k, v = w[0].split('=', 1)
                 if k in _GITENV:
@@ -559,17 +577,17 @@ def _other(x):
 def _run(w, cwd, st, depth):
     # Interpret one simple command. Returns the working directory for the commands after it.
     # In PowerShell a variable runs as a command only after & or a dot; `$a -eq $b` is an expression. Before a
-    # plain word it was filled in by an outer shell: pwsh -c "$g push", cmd /c "$g push".
-    call = st['ps'] is not True
+    # plain word or a git option it was filled in by an outer shell: pwsh -c "$g push", cmd /c "$g -C x push".
+    call = st['ps'] is not True; amp = False
     if st['ps'] and w and w[0] in ('&', '.'):
-        w = w[1:]; call = True
+        w = w[1:]; call = True; amp = st['ps'] is True
     elif st['ps'] and w and w[0].startswith('.$'):
-        w = [w[0][1:]] + w[1:]; call = True
+        w = [w[0][1:]] + w[1:]; call = amp = True
     w, chd, env = _unwrap(w)
     here = _join(cwd, chd) if chd else cwd
     if not w:
         return cwd
-    call = call or (len(w) > 1 and w[1][:1].isalpha())
+    call = call or (len(w) > 1 and _PSCALL.match(w[1]) is not None)
     c = _base(w[0]); a = w[1:]
     if c in _CD:
         t = None
@@ -612,7 +630,7 @@ def _run(w, cwd, st, depth):
             _run(a[k:], here, st, depth + 1)
     elif c == 'git':
         _git(w, here, st, False, env)
-    elif call and _dyn(w[0]) and not (st['ps'] and _other(w[0].lower())):
+    elif call and _dyn(w[0]) and not (amp and _other(w[0].lower())):
         _git(['git'] + a, here, st, True, env)
     return cwd
 
@@ -627,19 +645,21 @@ def _walk(s, cwd, st, depth, ps=None):
         items, _, ok = _scan(s, 0, False, st['ps'])
         if not ok:
             st['unparsed'] = True
-        stack = []; shell = False
+        stack = []; shell = False; shells = []
         for it in items:
             if it[0] == '(':
                 stack.append(cwd)
             elif it[0] == ')':
                 cwd = stack.pop() if stack else cwd
             elif it[0] == 'h':
-                if shell:
+                if shell or id(it[2]) in shells:  # fed to a shell, directly or through the last command of the line
                     _walk(it[1], cwd, st, depth + 1, False)
             else:
                 st['shell'] = False
                 cwd = _run(it[1], cwd, st, depth)
                 shell = st['shell']
+                if shell:
+                    shells.append(id(it[1]))
     finally:
         st['ps'] = outer
 
