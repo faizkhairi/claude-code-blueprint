@@ -58,7 +58,7 @@ The bold line at the top of each README, word for word.
 | Repository | https://github.com/faizkhairi/claude-code-blueprint |
 | License | MIT |
 | First release | 1.0.0, 2026-03-25 |
-| Latest release | 1.5.0, 2026-12-25 |
+| Latest release | 1.5.1, 2026-12-26 |
 | Agents | 12 |
 | Skills | 22 |
 | Hooks | 19 |
