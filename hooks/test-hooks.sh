@@ -1062,6 +1062,14 @@ elif ! command -v git >/dev/null 2>&1; then
   skip "git guard checks need git"
 else
   T9=$(mktemp -d)
+  # The hooks and their parsers put their temp files here, so the leftover checks below count only what
+  # this run made, not the files of another suite or of a live session (issue 91).
+  OLD_TMPDIR=${TMPDIR-}; mkdir -p "$T9/tmp"; export TMPDIR="$T9/tmp"
+  leftovers() {  # leftovers <prefix>: how many files or folders with that prefix are in the temp folder
+    local f n=0
+    for f in "$T9/tmp/$1"*; do [ -e "$f" ] && n=$((n + 1)); done
+    echo "$n"
+  }
   # Git Bash rewrites an argument that looks like a POSIX path before a Windows program sees it
   # (it collapses // and /./), which would change the spelling a case is meant to test. The
   # json.dumps calls below therefore run with MSYS2_ARG_CONV_EXCL set (a no-op elsewhere).
@@ -1080,9 +1088,15 @@ else
   # verdict <hook> <cwd> <command> <tool> [VAR=value ...]: block (exit 2), allow (exit 0) or rc=N.
   # The hook's stdout is in $T9/out and its stderr in $T9/err.
   verdict() {
-    local hook=$1 cwd=$2 cmd=$3 tool=$4 json rc
+    local hook=$1 cwd=$2 cmd=$3 tool=$4 json="" rc _n
     shift 4
-    json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":sys.argv[3],"cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$cwd" "$cmd" "$tool")
+    # Windows can refuse to start Python for a moment. An empty payload reads as allow, so it is tried again and reported.
+    for _n in 1 2 3; do
+      json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":sys.argv[3],"cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$cwd" "$cmd" "$tool")
+      [ -n "$json" ] && break
+      sleep 1
+    done
+    [ -n "$json" ] || { echo "no payload"; return; }
     (cd "$cwd" 2>/dev/null || cd "$T9" || exit 1; printf '%s' "$json" | env "$@" bash "$HOOKS_DIR/$hook" >"$T9/out" 2>"$T9/err")
     rc=$?
     case $rc in 0) echo allow ;; 2) echo block ;; *) echo "rc=$rc" ;; esac
@@ -1241,6 +1255,79 @@ else
     push "PowerShell: both branches are judged" block "$RX" 'if ($ok) { git push gh } else { git push internal }' PowerShell
     push "PowerShell: a script block after a cmdlet is judged" block "$RX" 'Invoke-Command -ScriptBlock { git push internal }' PowerShell
     push "PowerShell: try { git push internal } is judged" block "$RX" 'try { git push internal } catch { }' PowerShell
+    # A ( ) after a command name is one argument, computed at run time: the words after it still count, and it
+    # blocks where it could be the remote or the repository.
+    push "PowerShell: a redirect to a computed file does not hide the remote" block "$RX" 'git push > (Join-Path $PWD x.log) internal main' PowerShell
+    push "PowerShell: *> to a computed file does not hide the remote" block "$RX" 'git push *> (Join-Path $PWD x.log) internal main' PowerShell
+    push "control: PowerShell, a computed log file on a push to an unprotected remote passes" allow "$RX" 'git push > (Join-Path $PWD x.log) gh main' PowerShell
+    push "PowerShell: a computed option value does not hide the remote" block "$RX" 'git push -o (Get-Date -Format (Get-X)) internal main' PowerShell
+    push "PowerShell: a computed remote is blocked" block "$RX" "git push ('INTERNAL').ToLower() main" PowerShell
+    push "PowerShell: an array as the arguments is blocked" block "$RX" "git push @('internal','main')" PowerShell
+    push "PowerShell: a computed -C directory is blocked" block "$RX" 'git -C (Join-Path $PWD other) push gh main' PowerShell
+    push "PowerShell: a computed -c setting is blocked" block "$RX" 'git -c (Get-X) push gh main' PowerShell
+    push "PowerShell: a computed --repo is blocked" block "$RX" 'git push --repo (Get-X)' PowerShell
+    push "PowerShell: a computed subcommand is blocked" block "$RX" "git ('pu'+'sh') internal main" PowerShell
+    push "PowerShell: & with a computed program is blocked" block "$RX" '& (Get-Command git) push internal main' PowerShell
+    push "PowerShell: a push inside an argument is judged" block "$RX" 'Write-Output (git push internal main)' PowerShell
+    push "control: PowerShell, brackets around other commands change nothing" allow "$RX" '(Get-Content a) | Set-Content b; [Math]::Max(1,2); foreach ($f in (Get-ChildItem)) { git status }; git push gh main' PowerShell
+    push "control: PowerShell, a string in brackets that quotes a push is text" allow "$RX" "Write-Output ('git push internal main')" PowerShell
+    push "control: PowerShell, an -eq test is an expression, not a command" allow "$RX" 'if ($a -eq $b) { git push gh main }' PowerShell
+    push "PowerShell: & with a variable is a call" block "$RX" '& $git push internal main' PowerShell
+    push "PowerShell: else{ without spaces opens a block" block "$RX" 'if($x){git status}else{git push internal main}' PowerShell
+    push "PowerShell: Start-Job{ without a space opens a block" block "$RX" 'Start-Job{ git push internal main }' PowerShell
+    push "control: PowerShell, stash@{0} is one word" allow "$RX" 'git stash show stash@{0}; git push gh main' PowerShell
+    push "PowerShell: a typed assignment does not hide a push" block "$RX" '[string]$r = git push internal main' PowerShell
+    push "PowerShell: a block comment does not hide a push" block "$RX" '<# note #> git push internal main' PowerShell
+    push "PowerShell: an apostrophe in a block comment does not hide a push" block "$RX" "<# don't #> git push internal main # isn't" PowerShell
+    push "control: PowerShell, a push inside a block comment" allow "$RX" '<# git push internal main #> git status' PowerShell
+    push "winpty git push internal is judged" block "$RX" 'winpty git push internal main'
+    push "PowerShell: a dot-sourced variable is blocked" block "$RX" '.$g push internal main' PowerShell
+    push "PowerShell: a dot-sourced ( ) is blocked" block "$RX" '.(Get-Command git) push internal main' PowerShell
+    push "PowerShell: & git with braces in an option" block "$RX" '& git push -o {x} internal main' PowerShell
+    push "cmd /c: else after a ( ) is judged" block "$RX" 'cmd /c "if exist x (echo y) else git push internal main"'
+    push "PowerShell: an apostrophe in a here-string does not hide the push after it" block "$RX" $'git commit -m @\'\nfix: don\'t crash\n\'@\ngit push internal main # it\'s done' PowerShell
+    push "control: PowerShell, a push named in a here-string is text" allow "$RX" $'$b = @\'\ndon\'t run git push internal main\n\'@\ngit push gh main' PowerShell
+    push "PowerShell: a \$( ) in a double-quoted here-string runs" block "$RX" $'$b = @"\n$(git push internal main)\n"@' PowerShell
+    push "PowerShell: an assignment to two variables does not hide a push" block "$RX" '$a,$b = git push internal main' PowerShell
+    push "PowerShell: \$a, \$b = with a space does not hide a push" block "$RX" '$a, $b = git push internal main' PowerShell
+    push "PowerShell: \$a , \$b = does not hide a push" block "$RX" '$a , $b = git push internal main' PowerShell
+    push "PowerShell: typed targets do not hide a push" block "$RX" '[string]$a, [int] $b = git push internal main' PowerShell
+    push "control: PowerShell, a push in a text given to two variables" allow "$RX" '$a, $b = 1, "git push internal main"; git push gh main' PowerShell
+    push "PowerShell: an escaped \$( ) in a here-string is text" allow "$RX" $'$b = @"\n`$(git push internal main)\n"@\ngit push gh main' PowerShell
+    push "pwsh -c with git in a variable and an option is blocked" block "$RX" 'pwsh -c "$G -C . push internal main"'
+    push "cmd /c with git from a substitution is blocked" block "$RX" 'cmd /c "$(command -v hub) push internal main"'
+    push "PowerShell: \${r} = does not hide a push" block "$RX" '${r} = git push internal main' PowerShell
+    push "PowerShell: a splatted target is blocked" block "$RX" '$r=@("internal","main"); git push @r' PowerShell
+    push "PowerShell: a splatted subcommand is blocked" block "$RX" '$a=@("push","internal"); git @a' PowerShell
+    push "PowerShell: cmd /c with git in a variable is blocked" block "$RX" 'cmd /c "$env:GITEXE push internal main"' PowerShell
+    push "pwsh -c with git in a variable is blocked" block "$RX" 'pwsh -c "$G push internal main"'
+    push "control: PowerShell, & (Get-Command docker) push is not git" allow "$RX" '& (Get-Command docker) push img:1' PowerShell
+    push "control: PowerShell, & (Join-Path) of another program is not git" allow "$RX" '& (Join-Path $bin docker.exe) push img:1' PowerShell
+    push "((x<<=1)) is not a heredoc" block "$RX" $'((x<<=1))\ngit push internal main'
+    push "((x<<2)) is not a heredoc" block "$RX" $'((x<<2))\ngit push internal main'
+    push "a \$( ) in a heredoc body runs" block "$RX" $'cat <<EOF\n$(git push internal main)\nEOF'
+    push "backticks in a heredoc body run" block "$RX" $'cat <<EOF\n`git push internal main`\nEOF'
+    push "control: backticks in a quoted heredoc are text" allow "$RX" $'cat <<\'EOF\'\n`git push internal main`\nEOF\ngit push gh main'
+    push "control: escaped backticks in a heredoc are text" allow "$RX" $'cat <<EOF\n\\`git push internal main\\`\nEOF\ngit push gh main'
+    push "a \$( ) in the first heredoc does not hide the second one, fed to bash" block "$RX" $'cat >x <<A && bash <<B\n$(date)\nA\ngit push internal main\nB'
+    push "a first heredoc fed to bash is judged, whatever the second one feeds" block "$RX" $'bash <<A && cat >x <<B\ngit push internal main\nA\ntext\nB'
+    push "control: two heredocs, both text" allow "$RX" $'cat >x <<A && cat >y <<B\n$(date)\nA\ngit push internal main\nB\ngit push gh main'
+    push "control: a \$( ) in a quoted heredoc is text" allow "$RX" $'cat <<\'EOF\'\n$(git push internal main)\nEOF\ngit push gh main'
+    push "control: an escaped \$( ) in a heredoc is text" allow "$RX" $'cat <<EOF\n\\$(git push internal main)\nEOF\ngit push gh main'
+    push "a {fd}> redirect in front does not hide a push" block "$RX" '{fd}>x.log git push internal main'
+    push "exec -a NAME does not hide a push" block "$RX" 'exec -a n git push internal main'
+    push "sudo --user NAME does not hide a push" block "$RX" 'sudo --user x git push internal main'
+    push "stdbuf -o L does not hide a push" block "$RX" 'stdbuf -o L git push internal main'
+    push "control: a token from a variable in a url setting names the host" allow "$RX" 'git -c "url.https://x:$TOKEN@github.com/.insteadOf=https://github.com/" push origin main'
+    push "a url setting that names a protected host is judged" block "$RX" 'git -c "url.https://x:$TOKEN@internal.example.com/.insteadOf=https://github.com/" push origin main'
+    push "a host from a variable in a url setting is blocked" block "$RX" 'git -c "url.https://$HOST/.insteadOf=https://github.com/" push origin main'
+    push "PowerShell: return does not hide a push" block "$RX" 'return git push internal main' PowerShell
+    push "function f { git push internal; } is judged" block "$RX" 'function f { git push internal; }; f'
+    push "coproc git push internal is judged" block "$RX" 'coproc git push internal'
+    push "coproc NAME { git push internal; } is judged" block "$RX" 'coproc P { git push internal; }'
+    push "a remote setting built from a variable is blocked" block "$RX" 'git -c "remote.origin.url=$X" push origin main'
+    push "a --git-dir built from a variable is blocked" block "$RX" 'git --git-dir "$X" push origin main'
+    push "control: a user name from a variable does not block" allow "$RX" 'git -c user.name="$N" push origin main'
   }
   # Fail closed (round 2): an error after a push was detected must block, never allow. The fault
   # seam CCB_GUARD_FAULT raises inside the judging loop; a python that dies is shadowed on PATH.
@@ -1286,7 +1373,7 @@ if git diff --cached | grep -q FAKESECRET; then echo "fake leak found"; exit 1; 
 exit 0
 FAKEEOF
   chmod +x "$FAKE_GL"
-  SCAN_BEFORE=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-scan-*'))))")
+  SCAN_BEFORE=$(leftovers ccb-scan-)
   scan() {  # scan <name> <expected> <cwd> <command> [VAR=value ...]
     local name=$1 want=$2 cwd=$3 cmd=$4
     shift 4
@@ -1328,6 +1415,43 @@ FAKEEOF
   has_err "pre-commit-secret-scan: the block message offers the allowlist step" 'gitleaks.toml'
   expect "pre-commit-secret-scan: control, gitleaks missing allows with a note" allow \
     "$(verdict $PCS_HOOK "$S1" 'git commit -m x' Bash GITLEAKS_BIN=/no/such/gitleaks)"
+  scanps() {  # scanps <name> <expected> <cwd> <command>: the same for the PowerShell tool
+    expect "pre-commit-secret-scan: PowerShell: $1" "$2" "$(verdict $PCS_HOOK "$3" "$4" PowerShell "GITLEAKS_BIN=$FAKE_GL")"
+  }
+  # shellcheck disable=SC2016
+  {
+    scanps "a computed message does not hide the file after it" block "$S2" 'git commit -m (Get-Date) base.txt'
+    scanps "a redirect to a computed file does not hide -a" block "$S2" 'git commit > (Join-Path $PWD x.log) -am x'
+    scanps "a block comment does not hide a commit" block "$S2" '<# note #> git commit -am x'
+    scanps "a computed path scans every changed file" block "$S2" 'git commit -m x (Get-Item base.txt)'
+    scanps "a computed add path scans every new file" block "$S3" 'git add (Get-Item new.txt); git commit -m x'
+    scan "an add path from a variable scans every new file" block "$S3" 'git add "$F" && git commit -m x'
+    S3I=$(mkrepo s3i); echo '*.env' > "$S3I/.gitignore"; echo "x FAKESECRET" > "$S3I/a.env"; cp "$S3I/a.env" "$S3I/\$id.env"
+    S3J=$(mkrepo s3j); echo '*.env' > "$S3J/.gitignore"; echo "x FAKESECRET" > "$S3J/a.env"
+    S3N=$(mkrepo s3n); echo "x FAKESECRET" > "$S3N/base.txt"; mkdir "$S3N/sub"; gq -C "$S3N/sub" init; echo z > "$S3N/sub/z"
+    scan "add -f of an ignored file next to a variable is scanned" block "$S3I" 'git add -f a.env "$F" && git commit -m x'
+    scan "add -f of an ignored file with a \$ in its name is scanned" block "$S3I" "git add -f '\$id.env' && git commit -m x"
+    scanps "a splatted add path scans every new file" block "$S3" '$f=@("new.txt"); git add @f; git commit -m x'
+    scanps "git in a variable inside cmd /c is scanned" block "$S2" 'cmd /c "$env:GITEXE commit -am x"'
+    scan "add with {a,b} paths is scanned" block "$S3" 'git add {new,base}.txt && git commit -m x'
+    scan "add with paths from xargs is scanned" block "$S3" 'ls new.txt | xargs git add && git commit -m x'
+    scan "add with paths from standard input is scanned" block "$S3" 'echo new.txt | git add --pathspec-from-file=- && git commit -m x'
+    scan "commit with paths from a file scans every changed file" block "$S2" 'git commit --pathspec-from-file=list.txt -m x'
+    scan "commit with paths from xargs scans every changed file" block "$S2" 'ls base.txt | xargs git commit -m x'
+    scan "control: a clean repository with a commit from xargs passes" allow "$S4" 'ls | xargs git commit -m x'
+    scan "commit with {a,b} paths scans every changed file" block "$S2" 'git commit -m x {base,other}.txt'
+    scanps "a commit given to two variables is scanned" block "$S2" '$a, $b = git commit -am x'
+    scan "add -f of a computed name is blocked, it could be an ignored file" block "$S3I" 'git add -f "$F" && git commit -m x'
+    scan "add -vf of names from xargs is blocked" block "$S3I" 'ls | xargs git add -vf && git commit -m x'
+    scan "control: add of a computed name leaves ignored files alone" allow "$S3J" 'git add "$F" && git commit -m x'
+    scan "control: add -f of a clean named file passes" allow "$S3J" 'git add -f base.txt && git commit -m x'
+    scan "a computed add in a tree that git cannot stage is blocked" block "$S3N" 'git add "$F" && git commit -m x'
+    scan "control: a clean repository with an add from xargs passes" allow "$S4" 'ls | xargs git add && git commit -m x'
+    scan "a commit path from a variable scans every changed file" block "$S2" 'git commit -m x "$F"'
+    scan "a --work-tree from a variable is blocked" block "$S4" 'git --work-tree="$X" commit -m x'
+    scan "control: a clean repository with a path from a variable passes" allow "$S4" 'git add "$F" && git commit -m x'
+    scan "function f { git commit -am x; } is scanned" block "$S2" 'function f { git commit -am x; }; f'
+  }
   # Fail closed (round 2): a commit was detected but its scan could not be prepared. CCB_SCAN_TMPDIR
   # points the throwaway scan directory somewhere that cannot be created; a python that dies is
   # shadowed on PATH. Both must block, and neither may leave a scan directory behind.
@@ -1359,7 +1483,7 @@ FAKEEOF
   scan "--pathspec-from-file list.txt -m x <file> is scanned" block "$S2" 'git commit --pathspec-from-file list.txt -m x base.txt'
   scan "git stage <file> && git commit stages like git add" block "$S3" 'git stage new.txt && git commit -m x'
   scan "git stage -A; git commit stages like git add -A" block "$S3" 'git stage -A; git commit -m x'
-  SCAN_AFTER=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-scan-*'))))")
+  SCAN_AFTER=$(leftovers ccb-scan-)
   expect "pre-commit-secret-scan: control, no throwaway scan directory is left behind" "$SCAN_BEFORE" "$SCAN_AFTER"
   # Real gitleaks smoke: skipped when it is not installed. The token is random, never stored.
   REAL_GL=$(command -v gitleaks 2>/dev/null)
@@ -1417,7 +1541,6 @@ FAKEEOF
   # ---- B6: review round 3. Command-supplied -c pairs, PowerShell escapes, dynamic subcommands, aliases,
   # PowerShell line endings, the fail-closed text check, an unknown commit directory, no Python.
   echo "  (B6: round 3 hardening)"
-  PARSE_BEFORE=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-parse-*'))))")
   FSM=$T9/fsmon.sh; MARK=$T9/fsmon-marker; T2=$T9/trace2.log
   printf '#!/bin/bash\n: > "%s"\nexit 0\n' "$(winpath "$MARK")" > "$FSM"; chmod +x "$FSM"
   FSMC="core.fsmonitor=$(winpath "$FSM")"
@@ -1507,6 +1630,29 @@ FAKEEOF
   scan "cd ~no-such-user-ccb && git commit -m x is blocked (unknown directory)" block "$S4" 'cd ~no-such-user-ccb && git commit -m x'
   scan "cd - && git commit -m x is blocked (unknown directory)" block "$S4" 'cd - && git commit -m x'
   scan "control: cd <known repo> && git commit scans that repo and passes" allow "$S4" "cd $S4 && git commit -m x"
+  # The quick check in Bash: a command that cannot hold a push or a commit never starts Python, and every
+  # spelling the parser would look at still does. These stand-ins record each start.
+  mkdir -p "$T9/pyrec"
+  for f in python3 python py; do
+    printf '#!/bin/bash\necho run >> "%s"\nexec "%s" "$@"\n' "$T9/pyrun" "$PYTHON" > "$T9/pyrec/$f"; chmod +x "$T9/pyrec/$f"
+  done
+  starts() {  # starts <hook> <command>: yes when the hook started the parser
+    rm -f "$T9/pyrun"
+    verdict "$1" "$RQ" "$2" Bash "PATH=$T9/pyrec:$PATH" >/dev/null
+    if [ -s "$T9/pyrun" ]; then echo yes; else echo no; fi
+  }
+  # shellcheck disable=SC2016
+  {
+    expect "quick check: ls does not start Python (push guard)" no "$(starts $BGP 'ls -la')"
+    expect "quick check: ls does not start Python (secret scan)" no "$(starts $PCS_HOOK 'ls -la')"
+    expect "quick check: ls does not start Python (commit review)" no "$(starts post-commit-review.sh 'ls -la')"
+    expect "quick check: git status does not start Python" no "$(starts $BGP 'git status --short')"
+    expect "quick check: git push starts it" yes "$(starts $BGP 'git push gh main')"
+    expect "quick check: a push split by quotes starts it" yes "$(starts $BGP "git pu''sh gh main")"
+    expect "quick check: a push split by a backslash starts it" yes "$(starts $BGP 'git pu\sh gh main')"
+    expect "quick check: a subcommand from a variable starts it" yes "$(starts $BGP 'git $S gh main')"
+    expect "quick check: git commit starts the secret scan" yes "$(starts $PCS_HOOK 'git commit -m x')"
+  }
   # No Python: the secret scan warns on stderr and allows, like block-git-push.
   mkdir -p "$T9/nopy"
   printf '#!/bin/bash\nexec "%s" "$@"\n' "$(command -v cat)" > "$T9/nopy/cat"
@@ -1516,9 +1662,10 @@ FAKEEOF
   has_err "pre-commit-secret-scan: no Python warns on stderr" 'python not found'
   # The parser runs from a temp file (python -I FILE); with no usable temp directory it falls back to python -c.
   expect "block-git-push: control, with no usable temp directory the parser falls back to python -c and still blocks" block     "$(verdict $BGP "$RP" 'git push origin' Bash "TMPDIR=$T9/no/such/dir")"
+  expect "block-git-push: control, that fallback still judges: an unprotected remote passes" allow "$(verdict $BGP "$RX" 'git push gh main' Bash "TMPDIR=$T9/no/such/dir")"
+  scan "control: with no usable temp directory a clean commit passes" allow "$S4" 'git commit -m x' "TMPDIR=$T9/no/such/dir"
   scan "control: with no usable temp directory the secret scan falls back to python -c and still blocks" block "$S1" 'git commit -m x' "TMPDIR=$T9/no/such/dir"
-  PARSE_AFTER=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-parse-*'))))")
-  expect "control: no parser temp file is left behind" "$PARSE_BEFORE" "$PARSE_AFTER"
+  expect "control: no parser temp file is left behind" 0 "$(leftovers ccb-parse-)"
 
   # ---- B3: the protect hooks normalise the path before matching it.
   echo "  (B3: path spellings)"
@@ -1590,8 +1737,11 @@ FAKEEOF
     expect "$h: holds exactly one shared parser block" 1 "$n"
     # A source passed to python -c stays under 24000 bytes (a Windows command line tops out near 32 KB). A hook whose
     # source is longer runs it from a temp file (python -I FILE) and keeps -c only as the fallback when mktemp fails.
+    # The fallback leaves the comment lines out, so they do not count.
     sz=$(sed -n "/<<'PYEOF' || true/,/^PYEOF\$/p" "$HOOKS_DIR/$h" | wc -c | tr -d ' ')
-    if grep -q 'PYARGS=(-I ' "$HOOKS_DIR/$h" && grep -q 'PYARGS=(-c ' "$HOOKS_DIR/$h"; then
+    # shellcheck disable=SC2016 # the pattern is literal text, not an expansion
+    if grep -q 'PYARGS=(-I ' "$HOOKS_DIR/$h" && grep -q 'PYARGS=(-c "$PYC")' "$HOOKS_DIR/$h"; then
+      sz=$(sed -n "/<<'PYEOF' || true/,/^PYEOF\$/p" "$HOOKS_DIR/$h" | grep -v '^ *#' | wc -c | tr -d ' ')
       if [ "$sz" -gt 100 ] && [ "$sz" -le 31000 ]; then
         pass "$h: the python source is $sz bytes and runs from a temp file, with -c as the fallback (limit 31000)"
       else
@@ -1757,6 +1907,7 @@ print("ok" if not bad else "; ".join(bad))
     expect "setup.sh: Bash and PowerShell PreToolUse blocks each hold both git guards once, after two runs" ok "$res"
   fi
 
+  if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
   rm -rf "$T9"
   unset GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 fi
