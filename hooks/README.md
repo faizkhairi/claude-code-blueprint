@@ -181,14 +181,17 @@ This is the one hook that intentionally **blocks** (exit 2) on a detected secret
 
 - Text handed to another interpreter through a pipe or a launcher: `echo "git push" | bash`, `find . -exec git push {} \;`, `su -c 'git push'`, and the PowerShell `iex` and `Start-Process` forms.
 - PowerShell launched with `pwsh -EncodedCommand` (base64 text) or an abbreviated parameter (only `-Command`, `-c` and `-cmd` are read), and the glued `cmd /c"..."` form.
+- A command inside a PowerShell hashtable (`@{ r = git push }`), and a wrapper the hooks do not know, such as `flock FILE git push`.
 - A directory change by `popd` or `Pop-Location` (`cd`, `pushd` and `Set-Location` are tracked).
 - A push URL that only comes from a config file pulled in by a command-supplied `-c include.path=<file>`, or from `GIT_CONFIG_*` variables: only `remote.`, `url.`, `branch.` and `push.` keys given with `-c` are applied when the target is resolved.
-- A hook that Claude Code stops at its timeout does not block: the command then runs.
-- For the secret scan only: a secret written to a new file earlier in the same command line (`echo "$KEY" > .env && git add .env && git commit`). The file does not exist yet when the hook runs, so there is nothing to scan.
+- A hook that Claude Code stops at its timeout does not block: the command then runs. Set `onFailure: "block"` on the hook to turn that around (see the field list above); it is off here on purpose.
+- For the secret scan only: a file staged with `git update-index` in the same command line, and a secret written to a new file earlier in the same command line (`echo "$KEY" > .env && git add .env && git commit`). The file does not exist yet when the hook runs, so there is nothing to scan.
 
-When the hook cannot tell what a push or commit would do (a variable or a substitution as the command or the subcommand, a shell alias given with `-c alias.x=!...`, a commit directory that comes from a variable, `~user` or `cd -`, text that does not parse, an error while judging it), it blocks rather than guesses. An error while a commit scan is being prepared, or a parser that exits abnormally on a command that mentions `push` or `commit`, blocks too: an error never allows the command.
+When the hook cannot tell what a push or commit would do (a variable or a substitution as the command or the subcommand, a shell alias given with `-c alias.x=!...`, a commit directory that comes from a variable, `~user` or `cd -`, a `--git-dir` or `--work-tree` whose value is built at run time, for a push also a `--repo` or a remote setting given with `-c`, text that does not parse, an error while judging it), it blocks rather than guesses. In PowerShell a `( )` after a command name is one argument built at run time: as the remote it blocks, as a redirect target or a commit message it changes nothing. A file argument of `git add` or `git commit` built at run time makes the secret scan read every changed file, and so do paths that come from a pipe or a file (`xargs git add`, `--pathspec-from-file`) and a `git add` that fails when the hook tries it. An error while a commit scan is being prepared, or a parser that exits abnormally on a command that mentions `push` or `commit`, blocks too: an error never allows the command.
 
 The hooks' own git calls never receive a command-supplied `-c` pair, with one exception: `block-git-push.sh` passes pairs whose key starts with `remote.`, `url.`, `branch.` or `push.` (any case) to the calls that resolve the push target, so `git -c core.fsmonitor=<program> commit` cannot make a hook run a program before you decide. Without Python, `pre-commit-secret-scan.sh` prints a warning on stderr and allows the commit (fail-open, like `block-git-push.sh`).
+
+The three git hooks (these two and `post-commit-review.sh`) start Python only when the command could hold a push or a commit. Any other command, such as `ls`, is let through by a short check in Bash.
 
 ## Testing Hooks
 

@@ -38,6 +38,12 @@
 # (base64 text) and abbreviated pwsh parameters (only -Command, -c and -cmd are read), the glued
 # `cmd /c"..."` form, a directory change by popd or Pop-Location (cd, pushd and Set-Location are tracked), and
 # a hook that Claude Code stops at its timeout does not block (the call then runs).
+# A command inside a PowerShell hashtable (@{ r = git push }) is not seen, and neither is one behind a wrapper that
+# is not in the parser's list (flock FILE git push).
+# In PowerShell a ( ) after a command name is one argument built at run time. Where it could name the repository
+# it blocks; elsewhere the words after it are judged as usual.
+# Speed: a check in Bash (maybe, below) lets a command that cannot hold a push or a commit through before Python
+# starts. Text it cannot read for certain goes to the parser.
 # Fail closed: an unexpected error after a push was detected blocks it, and so does a parser that exits
 # abnormally on a command that mentions push, also behind quotes, backslashes or backticks (exit 1 would
 # otherwise read as a non-blocking error).
@@ -48,6 +54,26 @@
 # plugin, to its blocked_domains option).
 # Exit code 2 = deny (blocks the command)
 # Exit code 0 = allow
+
+INPUT=$(cat)
+
+# Python takes most of the time of this hook, so a command that cannot hold a push does not start it.
+# Same rule as mentions() in the parser, on the raw JSON from the "command" key to the end: that is more
+# text than the command itself, so it can only say "maybe" too often. A \u escape, a very long text or no
+# "command" key also mean maybe.
+maybe() {  # maybe <word>
+  local c=${INPUT#*'"command"'} f
+  [ "$c" != "$INPUT" ] && [ "${#c}" -lt 20000 ] || return 0
+  case $INPUT in *'\u'*) return 0 ;; esac
+  case $c in
+    *"$1"* | *"\$'"*) return 0 ;;
+    *git*) case $c in *['$`({']*) return 0 ;; esac ;;
+  esac
+  f=${c//[\\\"\'\`]/}
+  case $f in *"$1"*) return 0 ;; esac
+  return 1
+}
+maybe push || exit 0
 
 # python3 can be the Windows Store stub (under WindowsApps, exits 49): skip it unless it runs.
 PYTHON=""
@@ -60,8 +86,6 @@ if [ -z "$PYTHON" ]; then
   echo "block-git-push: python not found: hook cannot parse input" >&2
   exit 0
 fi
-
-INPUT=$(cat)
 
 # Configure: add your protected remote domains below (space separated)
 # Example: "internal.example.com" or "gitea.mycompany.com"
@@ -80,20 +104,25 @@ IFS= read -r -d '' PY_SRC <<'PYEOF' || true
 # BEGIN SHARED CMDPARSE (one copy in each of block-git-push.sh, pre-commit-secret-scan.sh and post-commit-review.sh; hooks/test-hooks.sh diffs the copies)
 import os, re, shutil, subprocess
 
-_KW = ('{', '}', '!', 'if', 'then', 'elif', 'else', 'elseif', 'do', 'while', 'until', 'fi', 'done', 'try', 'catch', 'finally')
+_KW = ('{', '}', '!', 'if', 'then', 'elif', 'else', 'elseif', 'do', 'while', 'until', 'fi', 'done', 'try', 'catch', 'finally',
+       'return', 'throw', 'exit')
+# PowerShell words whose ( ) is a condition or a parameter list, not an argument.
+_PSHEAD = ('for', 'foreach', 'switch', 'param', 'function', 'filter', 'trap', 'process', 'begin', 'end', 'in')
 _SH = ('bash', 'sh', 'zsh', 'dash', 'ksh', 'ash')
 _CD = ('cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location')
-_WRAP = ('env', 'sudo', 'doas', 'command', 'builtin', 'nohup', 'time', 'exec', 'setsid', 'nice', 'ionice', 'stdbuf', 'timeout')
+_WRAP = ('env', 'sudo', 'doas', 'command', 'builtin', 'nohup', 'time', 'exec', 'setsid', 'nice', 'ionice', 'stdbuf', 'timeout', 'winpty')
 _ASSIGN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\+?=')
-_PSASSIGN = re.compile(r'^\$[A-Za-z_][A-Za-z0-9_:.]*\+?=')
-_PSVAR = re.compile(r'^\$[A-Za-z_][A-Za-z0-9_:.]*$')
+_PSNAME = r'^(?:,?(?:\[[^\]]*\])*\$(?:\{[^}]*\}|[A-Za-z_][A-Za-z0-9_:.]*)(?:\[[^\]]*\])?)+'
+_PSASSIGN = re.compile(_PSNAME + r'\+?=')
+_PSVAR = re.compile(_PSNAME + r'$')
 _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
-_REDIR = re.compile(r'^(?:\d*|&)(?:>>|>\|?|<>|<{1,3})&?(.*)$')
-_REDOP = re.compile(r'^(?:\d*|&)[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
-_REDPRE = re.compile(r'^(?:\d*|&)[<>]?$')  # sh: what may stand directly before a < or > and belong to it
+_REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
+_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
+_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
 _PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_SUBST = re.compile(r'(?<!\\)\$\(')
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -137,7 +166,9 @@ def _base(x):
 def _scan(s, i=0, sub=False, ps=False):
     # Split shell text into items: ('c', [words]), ('(',) and (')',) scope marks, and
     # ('h', body) for a heredoc body. Quotes are removed from words. ps is PowerShell text: a backslash
-    # is then a path character and { } open and close blocks. Returns (items, end, ok).
+    # is then a path character, { } open and close blocks, a ( ) after a command name is one argument (kept as
+    # a $(...) word, so it counts as computed), and a leading '&' word marks a call (& $git push).
+    # Returns (items, end, ok).
     n = len(s); items = []; words = []; cur = []; hd = []
     q = skip = False; ok = True; depth = 0; bl = 0
 
@@ -167,12 +198,31 @@ def _scan(s, i=0, sub=False, ps=False):
             items.append(('c', words))
             words = []
 
-    def dollar(i):
+    def dollar(i, k=2):
+        # s[i:i + k] opens a $( ), <( ) or, with k = 1, a PowerShell ( ) argument, which is kept as $( ).
         nonlocal ok
-        its, j, sok = _scan(s, i + 2, True, ps)
+        its, j, sok = _scan(s, i + k, True, ps)
         items.append(('(',)); items.extend(its); items.append((')',))
-        cur.append(s[i:j]); ok = ok and sok
+        cur.append(('$' if k == 1 else '') + s[i:j]); ok = ok and sok
         return j
+
+    def head():
+        # The words of the command in progress, without keywords and `$x =` in front of it.
+        w = words + ([''.join(cur)] if cur else [])
+        while w and (w[0].lower() in _KW or w[0] in ('=', '+=')):
+            w = w[1:]
+        if w and _PSASSIGN.match(w[0]) and w[0].endswith('='):
+            w = w[1:]
+        elif len(w) > 1 and _PSVAR.match(w[0]) and w[1] in ('=', '+='):
+            w = w[2:]
+        return w
+
+    def argument():
+        # PowerShell: is a ( here an argument of the command in progress?
+        w = head()
+        if ps == 'cmd' or not w or w[0].lower() in _PSHEAD:
+            return False
+        return len(w) > 1 or not cur or w[0] == '.' or re.match(r'^[A-Za-z][A-Za-z0-9_-]*(\.exe)?$', w[0]) is not None
 
     def tick(i):
         nonlocal ok
@@ -191,6 +241,20 @@ def _scan(s, i=0, sub=False, ps=False):
         c = s[i]
         if cur and not ps and not q and c not in '<>&|' and _REDOP.match(''.join(cur)):
             word()  # the operator is complete: what follows is its target
+        if ps and s.startswith('<#', i) and s.find('#>', i + 2) > 0:  # a block comment
+            word(); i = s.find('#>', i + 2) + 2
+            continue
+        if ps and c == '@' and re.match(r'[\'"]\r?\n', s[i + 1:i + 4]):  # a here-string: no quote inside it counts
+            h = s[i + 1]; e = s.find('\n' + h + '@', i + 2); i += 2; q = True
+            if e < 0:
+                ok = False; e = n
+            while i < e:
+                if h == '"' and s.startswith('$(', i):
+                    i = dollar(i)
+                else:
+                    cur.append(s[i]); i += 1
+            i = max(i, e) + 3
+            continue
         if c == '\\':
             nx = s[i + 1:i + 2]
             if nx == '\n' and not ps:
@@ -272,20 +336,30 @@ def _scan(s, i=0, sub=False, ps=False):
             while k < n and s[k] not in ' \t\r\n;&|<>()':
                 k += 1
             word()
-            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip))
+            hd.append((re.sub(r'[\'"\\]', '', s[j:k]), strip, s[j:k]))
             i = k
         elif c == '\n':
             cmd(); i += 1
-            for delim, strip in hd:
-                body = []
-                while i < n:
+            for delim, strip, raw in hd:
+                body = []; k = i
+                while True:
+                    if i >= n:  # no end line, as in ((x<<2)): not a heredoc, read the lines as commands
+                        i = k; body = None
+                        break
                     e = s.find('\n', i)
                     line = s[i:e if e >= 0 else n]
                     i = e + 1 if e >= 0 else n
                     if (line.lstrip('\t') if strip else line).rstrip('\r') == delim:
                         break
                     body.append(line)
-                items.append(('h', '\n'.join(body)))
+                if body is None:
+                    continue
+                body = '\n'.join(body); items.append(('h', body))
+                m = _SUBST.search(body) if raw == delim else None
+                while m:  # an unquoted delimiter: $( ) in the body runs
+                    its, k, _ = _scan(body, m.end(), True, ps)
+                    items.append(('(',)); items.extend(its); items.append((')',))
+                    m = _SUBST.search(body, k)
             hd = []
         elif c == '|' and not ps and cur and cur[-1] == '>' and not q:
             cur.append(c); i += 1  # sh: >| is one redirect operator, not a pipe
@@ -298,11 +372,22 @@ def _scan(s, i=0, sub=False, ps=False):
                 cur.append(c)
             else:
                 cmd()
+                if ps and s[i + 1:i + 2] != '&':
+                    words.append('&')
             i += 1
+        elif ps and c == '(' and argument():
+            i = dollar(i, 1)
+            if s[i:i + 1] == '{':
+                word()
         elif c == '(':
             cmd(); items.append(('(',)); depth += 1; i += 1
         elif ps and c == '{':
-            if cur or (words and _base(words[0]) == 'git' and words[-1].startswith('-')):
+            # A brace opens a block, also right after a word (`else{`, `Start-Job{`). It belongs to the word in
+            # @{ }, ${ } and anywhere in a git call (HEAD^{commit}, -o { x }).
+            w = head()
+            if w and w[0] in ('&', '.'):
+                w = w[1:]
+            if (cur and cur[-1][-1:] in ('@', '$')) or (w and _base(w[0]) == 'git'):
                 cur.append(c); bl += 1
             else:
                 cmd()
@@ -359,7 +444,9 @@ def _unwrap(w):
                 if k in _GITENV:
                     env[k] = v
                 w = w[1:]
-            elif w[0] in _KW:
+            elif w[0] in ('function', 'coproc') and len(w) > 2 and w[2] == '{':
+                w = w[3:]  # sh: function f { ... } and coproc NAME { ... }
+            elif w[0] == 'coproc' or w[0].lower() in _KW:
                 w = w[1:]
             elif _PSASSIGN.match(w[0]):
                 w = [w[0].split('=', 1)[1]] + w[1:]
@@ -400,11 +487,12 @@ def _unwrap(w):
         elif c in ('sudo', 'doas'):
             while w and w[0].startswith('-'):
                 k = w.pop(0)
-                if k in ('-u', '-g', '-h', '-p', '-r', '-t', '-C', '-U', '-D', '-R', '-T') and w:
+                if k in ('-u', '-g', '-h', '-p', '-r', '-t', '-C', '-U', '-D', '-R', '-T', '--user', '--group', '--host', '--chdir') and w:
                     w.pop(0)
         else:
             lookup = c == 'command' and any(k in ('-v', '-V') for k in w[:2])
-            val = {'nice': ('-n',), 'ionice': ('-c', '-n', '-p'), 'timeout': ('-s', '-k', '--signal', '--kill-after')}.get(c, ())
+            val = {'nice': ('-n',), 'ionice': ('-c', '-n', '-p'), 'timeout': ('-s', '-k', '--signal', '--kill-after'),
+                   'exec': ('-a',), 'stdbuf': ('-i', '-o', '-e')}.get(c, ())
             while w and w[0].startswith('-'):
                 k = w.pop(0)
                 if k in val and w:
@@ -420,7 +508,6 @@ def _git(w, cwd, st, fuzzy, env=None):
     # GIT_DIR / GIT_WORK_TREE assignments in front of the command (a global option overrides them).
     d = cwd; cfg = []; i = 1; n = len(w)
     gd = (env or {}).get('GIT_DIR'); wt = (env or {}).get('GIT_WORK_TREE')
-    fuzzy = fuzzy or _dyn(gd or '') or _dyn(wt or '')
     while i < n:
         a = w[i]
         if a == '-C' and i + 1 < n:
@@ -441,10 +528,15 @@ def _git(w, cwd, st, fuzzy, env=None):
             i += 1
         else:
             break
+    # A repository or a remote setting built at run time cannot be judged. `-c user.name="$N"` can.
+    # Nor does a token matter: url.https://x:$TOKEN@host/.insteadOf names the host.
+    fuzzy = fuzzy or _dyn(gd or '') or _dyn(wt or '') or any(
+        _dyn(k.split('=', 1)[0]) or (_dyn(k) and k.lower().startswith(_CFGOK + ('alias.',)))
+        for k in (re.sub(r'://[^/@]*@', '://', x) for x in cfg))
     sub = w[i] if i < n else ''
     # A dynamic subcommand ($S, $(...), `...`, {a,b}) or an alias that runs a shell command (alias.x=!...) cannot be
     # judged: the call is fuzzy and kept for any subcommand asked for (dyn). A plain alias is resolved.
-    dyn = '(' in sub or '{' in sub or _dyn(sub)
+    dyn = '(' in sub or '{' in sub or _dyn(sub) or (st['ps'] and sub[:1] == '@')
     al = dict((k[6:].split('=', 1)[0].lower(), k.split('=', 1)[1]) for k in cfg if k[:6].lower() == 'alias.' and '=' in k)
     bang = None
     for _ in range(5):
@@ -460,12 +552,24 @@ def _git(w, cwd, st, fuzzy, env=None):
     if bang:
         _walk(bang, d, st, 3, False)
 
+def _other(x):
+    # PowerShell: does & (Get-Command docker) or & (Join-Path $bin x.exe) name a program that is not git?
+    return x[:2] == '$(' and 'git' not in x and (not _dyn(x[1:]) or re.search(r'\.(exe|ps1|cmd|bat)\W*$', x) is not None)
+
 def _run(w, cwd, st, depth):
     # Interpret one simple command. Returns the working directory for the commands after it.
+    # In PowerShell a variable runs as a command only after & or a dot; `$a -eq $b` is an expression. Before a
+    # plain word it was filled in by an outer shell: pwsh -c "$g push", cmd /c "$g push".
+    call = st['ps'] is not True
+    if st['ps'] and w and w[0] in ('&', '.'):
+        w = w[1:]; call = True
+    elif st['ps'] and w and w[0].startswith('.$'):
+        w = [w[0][1:]] + w[1:]; call = True
     w, chd, env = _unwrap(w)
     here = _join(cwd, chd) if chd else cwd
     if not w:
         return cwd
+    call = call or (len(w) > 1 and w[1][:1].isalpha())
     c = _base(w[0]); a = w[1:]
     if c in _CD:
         t = None
@@ -492,7 +596,7 @@ def _run(w, cwd, st, depth):
     elif c == 'cmd':
         for k, x in enumerate(a):
             if x.lower() in ('/c', '/k', '/r'):
-                _walk(' '.join(a[k + 1:]), here, st, depth + 1, True)
+                _walk(' '.join(a[k + 1:]), here, st, depth + 1, 'cmd')
                 break
     elif c == 'eval':
         _walk(' '.join(a), here, st, depth + 1)
@@ -508,7 +612,7 @@ def _run(w, cwd, st, depth):
             _run(a[k:], here, st, depth + 1)
     elif c == 'git':
         _git(w, here, st, False, env)
-    elif _dyn(w[0]):
+    elif call and _dyn(w[0]) and not (st['ps'] and _other(w[0].lower())):
         _git(['git'] + a, here, st, True, env)
     return cwd
 
@@ -661,7 +765,7 @@ try:
                  'does not parse). Push manually to control CI/CD timing.')
         target = push_target(call['args'])
         literal = target is not None and (re.search(r'://|:|@|^[./~\\]', target) is not None)
-        if target is not None and _dyn(target):
+        if target is not None and (_dyn(target) or (ps and re.match(r'@\w', target))):
             deny('Blocked: cannot tell where this git push goes: the target "%s" is built from a variable or a '
                  'substitution. Name the remote directly, or push manually.' % target)
         if literal:
@@ -698,13 +802,15 @@ PYEOF
 
 # The parser source is too long for a safe command line (a Windows one tops out near 32 KB): it runs from
 # a temp file, in isolated mode (no script directory or PYTHON* variables on the import path). When no temp
-# file can be made it falls back to -c.
+# file can be made it falls back to -c, without the comment lines.
 PYF=$(mktemp "${TMPDIR:-/tmp}/ccb-parse-XXXXXX" 2>/dev/null)
 if [ -n "$PYF" ] && printf '%s' "$PY_SRC" > "$PYF" 2>/dev/null; then
   trap 'rm -f "$PYF"' EXIT
   PYARGS=(-I "$(cygpath -m "$PYF" 2>/dev/null || printf '%s' "$PYF")")
 else
-  PYARGS=(-c "$PY_SRC")
+  PYC=""
+  while IFS= read -r _l; do [[ $_l =~ ^\ *# ]] || PYC+=$_l$'\n'; done < <(printf '%s\n' "$PY_SRC")
+  PYARGS=(-c "$PYC")
 fi
 printf '%s' "$INPUT" | BLOCKED_DOMAINS="$BLOCKED_DOMAINS" "$PYTHON" "${PYARGS[@]}"
 rc=$?
