@@ -1417,7 +1417,14 @@ FAKEEOF
   # ---- B6: review round 3. Command-supplied -c pairs, PowerShell escapes, dynamic subcommands, aliases,
   # PowerShell line endings, the fail-closed text check, an unknown commit directory, no Python.
   echo "  (B6: round 3 hardening)"
-  PARSE_BEFORE=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-parse-*'))))")
+  # The parser temp-file control below counts ccb-parse-* files. It gets its own temp directory
+  # (and the hook runs here get TMPDIR pointing at it), so a second copy of this suite or a Claude
+  # Code session using block-git-push.sh at the same moment cannot change the count.
+  PARSE_TMP=$(mktemp -d "$T9/parse-tmp.XXXXXX")
+  PARSE_OLD_TMPDIR=${TMPDIR-}; PARSE_HAD_TMPDIR=${TMPDIR+x}
+  export TMPDIR="$PARSE_TMP"
+  pcount() { "$PYTHON" -c "import glob,sys; print(len(glob.glob(sys.argv[1] + '/ccb-parse-*')))" "$(winpath "$PARSE_TMP")"; }
+  PARSE_BEFORE=$(pcount)
   FSM=$T9/fsmon.sh; MARK=$T9/fsmon-marker; T2=$T9/trace2.log
   printf '#!/bin/bash\n: > "%s"\nexit 0\n' "$(winpath "$MARK")" > "$FSM"; chmod +x "$FSM"
   FSMC="core.fsmonitor=$(winpath "$FSM")"
@@ -1517,7 +1524,8 @@ FAKEEOF
   # The parser runs from a temp file (python -I FILE); with no usable temp directory it falls back to python -c.
   expect "block-git-push: control, with no usable temp directory the parser falls back to python -c and still blocks" block     "$(verdict $BGP "$RP" 'git push origin' Bash "TMPDIR=$T9/no/such/dir")"
   scan "control: with no usable temp directory the secret scan falls back to python -c and still blocks" block "$S1" 'git commit -m x' "TMPDIR=$T9/no/such/dir"
-  PARSE_AFTER=$("$PYTHON" -c "import glob,os,tempfile; print(len(glob.glob(os.path.join(tempfile.gettempdir(),'ccb-parse-*'))))")
+  PARSE_AFTER=$(pcount)
+  if [ -n "$PARSE_HAD_TMPDIR" ]; then export TMPDIR="$PARSE_OLD_TMPDIR"; else unset TMPDIR; fi
   expect "control: no parser temp file is left behind" "$PARSE_BEFORE" "$PARSE_AFTER"
 
   # ---- B3: the protect hooks normalise the path before matching it.
