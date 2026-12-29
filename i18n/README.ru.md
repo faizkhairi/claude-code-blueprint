@@ -2,7 +2,7 @@
 
 # Claude Code Blueprint
 
-**Защита от самых частых ошибок ИИ-кодинга: библиотека готовых к копированию файлов (CLAUDE.md, hooks, agents), которые вы подмешиваете в свой проект, чтобы Claude Code работал надёжнее.**
+**Предотвратите самые частые ошибки ИИ-кодинга: библиотека готовых к копированию файлов (CLAUDE.md, hooks, agents), которые вы добавляете в свой проект, чтобы Claude Code работал надёжнее.**
 
 60 секунд на старт. Скопируйте один файл. Добавляйте новое по мере роста проекта. Подходит для любого языка, любого фреймворка и любого уровня опыта.
 
@@ -82,7 +82,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | Вы | С чего начать | Время до пользы |
 |---------|-----------|---------------|
 | **Совсем новичок** | [Start Here](../GETTING-STARTED.md#new-to-claude-code-start-here) | 1 минута: просто скопируйте CLAUDE.md |
-| **Одиночный разработчик, небольшой проект** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5 минут |
+| **Разработчик-одиночка, небольшой проект** | [CLAUDE.md](../CLAUDE.md) + 2 hooks | 5 минут |
 | **Небольшой стартап (2-5 разработчиков)** | Всё выше + общие rules + 2-3 agents | См. [Team Setup](../GETTING-STARTED.md#setting-up-for-teams) |
 | **Сложившаяся команда (5+ разработчиков)** | Весь blueprint с адаптацией | Форк, настройка под себя, коммит общей конфигурации |
 | **Учитесь программировать** | Только [GETTING-STARTED.md](../GETTING-STARTED.md) | Игнорируйте agents/skills/memory, пока не освоитесь |
@@ -300,9 +300,9 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-Плагин содержит только hooks: ни CLAUDE.md, ни agents, ни skills, ни rules. Выберите один путь для защитных hooks: если `setup.sh` уже подключил их в `~/.claude/settings.json`, включение плагина запустит каждый hook дважды, и `bash setup.sh --doctor` предупредит об этом. В списке заблокированных доменов block-git-push до тех пор, пока вы не зададите свои через `/plugin configure blueprint-guards@claude-code-blueprint`, лежит только заглушка `internal.example.com`. Подробности: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+Плагин содержит только hooks: ни CLAUDE.md, ни agents, ни skills, ни rules. Выберите один путь для защитных hooks: если `setup.sh` уже подключил их в `~/.claude/settings.json`, включение плагина запустит каждый hook дважды, и `bash setup.sh --doctor` предупредит об этом. В списке заблокированных доменов block-git-push лежит только заглушка `internal.example.com`, пока вы не зададите свои домены через `/plugin configure blueprint-guards@claude-code-blueprint`. Подробности: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
-**Рекомендация:** если вы принимаете этот blueprint, проверьте установленные плагины и отключите те, которые:
+**Рекомендация:** если вы внедряете этот blueprint, проверьте установленные плагины и отключите те, которые:
 1. Переопределяют CLAUDE.md или hooks в settings.json
 2. Внедряют промпты на SessionStart (конфликт с вашим правилом session-lifecycle)
 3. Добавляют широкие разрешения, обходящие ваши ограничения
