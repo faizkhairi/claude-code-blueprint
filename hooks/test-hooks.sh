@@ -21,7 +21,7 @@
 # positives (heredoc bodies, $HOME in a path, own-memory-dir rm, cp, touch and mkdir).
 # Section 11 holds context-budget (warn once at 60% and 85%, run against a throwaway HOME).
 # Section 12 holds what status-line prints (run from throwaway folders) and which files
-# notify-file-changed reminds about.
+# notify-file-changed reminds about. Section 13 checks the session-start stale-session warning.
 # A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
@@ -48,7 +48,7 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # new section whose header is not right inside its wrapper fails at once. The check
 # reads lines, not structure: it cannot tell that a section's cases end before its
 # "fi", so keep each section's cases between its wrapper and that "fi".
-LAST_SECTION=12
+LAST_SECTION=13
 
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
@@ -3011,6 +3011,57 @@ else
   expect "notify-file-changed: a file under /tests/ is silent" silent "$(nf_say src/tests/helper.ts)"
   expect "notify-file-changed: a doc is silent" silent "$(nf_say README.md)"
   expect "notify-file-changed: a config file is silent" silent "$(nf_say config.json)"
+fi
+echo ""
+fi
+
+if section_selected 13; then
+# 13. session-start.sh warns only when the checkpoint is newer than session.md.
+echo "--- Session Start Stale-Session Warning ---"
+if [ -z "$PYTHON" ]; then
+  skip "session-start: stale-session cases need Python"
+else
+  T13=$(mktemp -d)
+  SS_HOME="$T13/home"
+  SS_MEM="$T13/memory"
+  mkdir -p "$SS_HOME/.claude" "$SS_MEM/core"
+  SS_CHECKPOINT="$SS_HOME/.claude/session-checkpoint.txt"
+  SS_SESSION="$SS_MEM/core/session.md"
+
+  ss_check() {  # ss_check <case description> <warning|normal>
+    local label="$1" want="$2" out rc context got
+    out=$(printf '%s' '{"hook_event_name":"SessionStart"}' | env HOME="$SS_HOME" MEMORY_PATH="$SS_MEM" bash "$HOOKS_DIR/session-start.sh")
+    rc=$?
+    expect "session-start: $label exits 0" 0 "$rc"
+    expect "session-start: $label returns valid SessionStart JSON" SessionStart \
+      "$(json_field "$out" hookSpecificOutput.hookEventName)"
+    context=$(json_field "$out" hookSpecificOutput.additionalContext)
+    case "$context" in
+      "STALE SESSION DETECTED:"*"Active workspace:"*) got=warning ;;
+      "Active workspace:"*) got=normal ;;
+      *) got=unexpected ;;
+    esac
+    expect "session-start: $label context" "$want" "$got"
+  }
+
+  printf '%s\n' '2026-01-05 checkpoint' > "$SS_CHECKPOINT"
+  printf '%s\n' '**Last Updated:** 2026-01-04' > "$SS_SESSION"
+  ss_check "newer checkpoint" warning
+
+  printf '%s\n' '**Last Updated:** 2026-01-05' > "$SS_SESSION"
+  ss_check "same date" normal
+
+  printf '%s\n' '**Last Updated:** 2026-01-06' > "$SS_SESSION"
+  ss_check "older checkpoint" normal
+
+  rm -f "$SS_CHECKPOINT"
+  ss_check "missing checkpoint" normal
+
+  printf '%s\n' '2026-01-05 checkpoint' > "$SS_CHECKPOINT"
+  rm -f "$SS_SESSION"
+  ss_check "missing session file" normal
+
+  rm -rf "$T13"
 fi
 echo ""
 fi
