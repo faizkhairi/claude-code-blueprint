@@ -1391,6 +1391,7 @@ else
 #!/bin/bash
 # Fake gitleaks: exit 1 when the staged diff holds FAKESECRET. If FAKE_GL_COUNTER names a file,
 # the first call reports clean (as gitleaks 8.30.1 has done intermittently) and later calls scan.
+[ -n "$FAKE_GL_LOG" ] && echo call >> "$FAKE_GL_LOG"
 if [ -n "$FAKE_GL_COUNTER" ]; then
   n=$(cat "$FAKE_GL_COUNTER" 2>/dev/null || echo 0)
   echo $((n + 1)) > "$FAKE_GL_COUNTER"
@@ -1970,6 +1971,32 @@ print("ok" if not bad else "; ".join(bad))
   push "more possible folders than the guard will judge is blocked as unknown" block "$RQ" "$many git push origin"
   # Folders that come back to where they started are one folder: judging each spelling doubles the work per block.
   push "blocks that cd in and back out are allowed" allow "$RQ" "$back git push origin"
+
+  # The same call judged in many folders is done once: one scan per repository, one lookup per folder.
+  moves="" subs=""
+  for n in 1 2 3 4 5 6 7 8; do
+    mkdir -p "$S4/d$n"
+    moves="$moves if true; then cd $RQ/d$n; fi;"
+    subs="$subs if true; then cd $S4/d$n; fi;"
+  done
+  for c in 'git commit -m x' 'git commit -am x'; do
+    rm -f "$T9/gl.log"
+    scan "control: $c after eight possible folders passes" allow "$S4" "$subs $c" "FAKE_GL_LOG=$T9/gl.log"
+    # One scan is up to three gitleaks calls (a clean result is looked at again).
+    expect "pre-commit-secret-scan: $c in nine folders of one repository is scanned once" yes \
+      "$([ "$(wc -l < "$T9/gl.log")" -le 3 ] && echo yes || wc -l < "$T9/gl.log")"
+  done
+  scan "control: a plain commit and a commit -a in one repository are both scanned" block "$S2" 'git commit -m x; git commit -am x'
+  rm -f "$T9/git.trace"
+  expect "control: two pushes after eight possible folders pass" allow \
+    "$(verdict $BGP "$RQ" "$moves git push origin; git push origin" Bash "GIT_TRACE=$(winpath "$T9/git.trace")")"
+  expect "block-git-push: a repeated push is looked up once per folder" 9 "$(grep -c 'built-in: git remote get-url' "$T9/git.trace")"
+  # PowerShell braces with nothing between them: the folder list must not double at each one.
+  braces=""
+  for n in $(seq 1 27); do braces="$braces{}"; done
+  json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$RQ" "$braces; git push origin")
+  (cd "$RQ" && printf '%s' "$json" | timeout 20 bash "$HOOKS_DIR/$BGP" >/dev/null 2>&1)
+  expect "block-git-push: 27 empty PowerShell blocks are judged within 20 seconds" 0 $?
 
   if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
   rm -rf "$T9"

@@ -68,11 +68,16 @@ _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
 _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
-_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
-_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
-_PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
-_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
+# sh: a word that is a redirect operator and nothing else yet
+_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')
+# sh: what may stand directly before a < or > and belong to it
+_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')
+# PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_PSREDIR = re.compile(r'^\*>>?&?(.*)$')
+# in a heredoc body: an escape, $( or `...`
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)
+# what follows a program name that an outer shell filled in
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -620,7 +625,7 @@ def _walk(s, cwd, st, depth, ps=None):
                 blocks.append([cwd] + alts)
             elif k in (')', '}'):
                 if blocks:
-                    alts = alts + (blocks[-1] if k == ')' else blocks.pop())
+                    alts = list(set(alts + (blocks[-1] if k == ')' else blocks.pop())))
             elif k == 'h':
                 # Fed to a shell, directly or through the last command of the line.
                 if shell or id(it[2]) in shells:

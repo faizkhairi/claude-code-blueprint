@@ -110,11 +110,16 @@ _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
 _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
-_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
-_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
-_PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
-_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
+# sh: a word that is a redirect operator and nothing else yet
+_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')
+# sh: what may stand directly before a < or > and belong to it
+_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')
+# PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_PSREDIR = re.compile(r'^\*>>?&?(.*)$')
+# in a heredoc body: an escape, $( or `...`
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)
+# what follows a program name that an outer shell filled in
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -662,7 +667,7 @@ def _walk(s, cwd, st, depth, ps=None):
                 blocks.append([cwd] + alts)
             elif k in (')', '}'):
                 if blocks:
-                    alts = alts + (blocks[-1] if k == ')' else blocks.pop())
+                    alts = list(set(alts + (blocks[-1] if k == ')' else blocks.pop())))
             elif k == 'h':
                 # Fed to a shell, directly or through the last command of the line.
                 if shell or id(it[2]) in shells:
@@ -839,6 +844,7 @@ def staged(r, what):
         raise RuntimeError('git %s failed: %s' % (what, r.stderr.strip()[:200]))
 
 try:
+    seen = set()
     for call in calls:
         if _dyn(call.get('gitdir') or '') or _dyn(call.get('worktree') or ''):
             fail('cannot tell which repository this commit goes to: its --git-dir or --work-tree is built from a variable or a substitution')
@@ -847,7 +853,7 @@ try:
                 fail('cannot tell which repository this commit goes to: its directory comes from a variable, a substitution, a ~user path or cd -')
             call['dir'] = base
         top = out(need(git_run(call, ['rev-parse', '--show-toplevel']), 'rev-parse --show-toplevel'))
-        gd = out(need(git_run(call, ['rev-parse', '--git-dir']), 'rev-parse --git-dir'))
+        gd = out(need(git_run(call, ['rev-parse', '--absolute-git-dir']), 'rev-parse --git-dir'))
         if not top or not gd:
             continue
         allf, paths = commit_flags(call['args'])
@@ -861,6 +867,11 @@ try:
                 b['dir'] = base
             if same(out(need(git_run(b, ['rev-parse', '--show-toplevel']), 'rev-parse --show-toplevel')), top):
                 adds.append(b)
+        # One scan per repository and content, from however many folders. Pathspecs depend on the folder.
+        key = repr((top, gd, allf, paths and (call['dir'], paths), [(b['fuzzy'], b['dir'], b['args']) for b in adds]))
+        if key in seen:
+            continue
+        seen.add(key)
         idx = obj = alt = tmp = '-'
         if allf or paths or adds:
             ip = abspath(call, out(need(git_run(call, ['rev-parse', '--git-path', 'index']), 'rev-parse --git-path index')))

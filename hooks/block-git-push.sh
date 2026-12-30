@@ -119,11 +119,16 @@ _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
 _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
-_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
-_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
-_PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
-_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
+# sh: a word that is a redirect operator and nothing else yet
+_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')
+# sh: what may stand directly before a < or > and belong to it
+_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')
+# PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_PSREDIR = re.compile(r'^\*>>?&?(.*)$')
+# in a heredoc body: an escape, $( or `...`
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)
+# what follows a program name that an outer shell filled in
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -671,7 +676,7 @@ def _walk(s, cwd, st, depth, ps=None):
                 blocks.append([cwd] + alts)
             elif k in (')', '}'):
                 if blocks:
-                    alts = alts + (blocks[-1] if k == ')' else blocks.pop())
+                    alts = list(set(alts + (blocks[-1] if k == ')' else blocks.pop())))
             elif k == 'h':
                 # Fed to a shell, directly or through the last command of the line.
                 if shell or id(it[2]) in shells:
@@ -819,9 +824,15 @@ except Exception:
     calls = [{'fuzzy': True, 'args': [], 'dir': base}] if any(re.search(r'\bgit\b.*\bpush\b', x, re.S) for x in (cmd, _flat(cmd))) else []
 
 try:
+    seen = set()
     for call in calls:
         if os.environ.get('CCB_GUARD_FAULT'):
             raise RuntimeError('injected fault (test seam)')
+        # The same push from the same folder gets the same answer: look it up once.
+        key = repr([call.get(x) for x in ('fuzzy', 'dir', 'gitdir', 'worktree', 'cfg', 'args')])
+        if key in seen:
+            continue
+        seen.add(key)
         if call['fuzzy']:
             deny('Blocked: cannot tell where this git push goes (xargs, a variable as the command, or text that '
                  'does not parse). Push manually to control CI/CD timing.')
