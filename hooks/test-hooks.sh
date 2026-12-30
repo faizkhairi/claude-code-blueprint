@@ -1984,7 +1984,7 @@ print("ok" if not bad else "; ".join(bad))
     scan "control: $c after eight possible folders passes" allow "$S4" "$subs $c" "FAKE_GL_LOG=$T9/gl.log"
     # One scan is up to three gitleaks calls (a clean result is looked at again).
     expect "pre-commit-secret-scan: $c in nine folders of one repository is scanned once" yes \
-      "$([ "$(wc -l < "$T9/gl.log")" -le 3 ] && echo yes || wc -l < "$T9/gl.log")"
+      "$(n=$(($(wc -l < "$T9/gl.log"))); if [ "$n" -le 3 ]; then echo yes; else echo "$n"; fi)"
   done
   scan "control: a plain commit and a commit -a in one repository are both scanned" block "$S2" 'git commit -m x; git commit -am x'
   rm -f "$T9/git.trace"
