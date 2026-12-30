@@ -946,6 +946,33 @@ with open(sys.argv[1], 'w') as f:
     *) fail "verify-mcp-sync: control, a real difference is still OUT OF SYNC (got: $out)" ;;
   esac
 
+  # A config holding bytes the platform default encoding cannot decode (a curly quote) is still read.
+  printf '{"mcpServers":{"a":{"note":"\342\200\235"},"b":{}}}' > "$MS_HOME/.claude.json"
+  printf '{"mcpServers":{"a":{"note":"\342\200\235"}}}' > "$MS_HOME/.cursor/mcp.json"
+  out=$(env HOME="$MS_HOME" USERPROFILE="$MS_HOME" LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 bash "$HOOKS_DIR/verify-mcp-sync.sh" 2>/dev/null | tr -d '\r')
+  case "$out" in
+    *"(error"*) fail "verify-mcp-sync: a UTF-8 config is read whatever the locale (got: $out)" ;;
+    *"Status: OUT OF SYNC"*) pass "verify-mcp-sync: a UTF-8 config is read whatever the locale" ;;
+    *) fail "verify-mcp-sync: a UTF-8 config is read whatever the locale (got: $out)" ;;
+  esac
+  # A name the console encoding cannot print (an arrow), and a file saved with a byte order mark.
+  printf '{"mcpServers":{"docs-\342\206\222":{}}}' > "$MS_HOME/.claude.json"
+  printf '\357\273\277{"mcpServers":{"docs-\342\206\222":{}}}' > "$MS_HOME/.cursor/mcp.json"
+  out=$(env HOME="$MS_HOME" USERPROFILE="$MS_HOME" LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0 bash "$HOOKS_DIR/verify-mcp-sync.sh" 2>/dev/null | tr -d '\r')
+  case "$out" in
+    *"Status: IN SYNC"*) pass "verify-mcp-sync: a non-ASCII server name and a byte order mark are read and printed" ;;
+    *) fail "verify-mcp-sync: a non-ASCII server name and a byte order mark are read and printed (got: $out)" ;;
+  esac
+  # Two files that cannot be read give the same error text, which is not the same as being in sync.
+  printf '{"mcpServers":' > "$MS_HOME/.claude.json"
+  printf '{"mcpServers":' > "$MS_HOME/.cursor/mcp.json"
+  out=$(env HOME="$MS_HOME" USERPROFILE="$MS_HOME" bash "$HOOKS_DIR/verify-mcp-sync.sh" 2>/dev/null | tr -d '\r')
+  case "$out" in
+    *"Status: IN SYNC"*) fail "verify-mcp-sync: two unreadable configs are not IN SYNC (got: $out)" ;;
+    *"comparison failed"*) pass "verify-mcp-sync: two unreadable configs are not IN SYNC" ;;
+    *) fail "verify-mcp-sync: two unreadable configs are not IN SYNC (got: $out)" ;;
+  esac
+
   # D8. check-no-dash-file.py: the gate blocks a post, so a code span or a fenced block
   # that quotes a command must not trip it. Banned characters are still checked everywhere.
   echo "  (D8: check-no-dash-file.py)"
@@ -1364,6 +1391,7 @@ else
 #!/bin/bash
 # Fake gitleaks: exit 1 when the staged diff holds FAKESECRET. If FAKE_GL_COUNTER names a file,
 # the first call reports clean (as gitleaks 8.30.1 has done intermittently) and later calls scan.
+[ -n "$FAKE_GL_LOG" ] && echo call >> "$FAKE_GL_LOG"
 if [ -n "$FAKE_GL_COUNTER" ]; then
   n=$(cat "$FAKE_GL_COUNTER" 2>/dev/null || echo 0)
   echo $((n + 1)) > "$FAKE_GL_COUNTER"
@@ -1905,6 +1933,78 @@ for m in ("Bash", "PowerShell"):
 print("ok" if not bad else "; ".join(bad))
 ' "$(winpath "$H5/.claude/settings.json")" 2>&1)
     expect "setup.sh: Bash and PowerShell PreToolUse blocks each hold both git guards once, after two runs" ok "$res"
+  fi
+
+  # ---- B3: a cd inside a block may not have run, so both folders are judged. flock is a wrapper.
+  echo "  (B3: a cd that may not have run, and flock)"
+  push "a cd in an if that may not run does not move the push" block "$RP" "if false; then cd $RQ; fi; git push origin"
+  push "a cd in a function that is never called does not move the push" block "$RP" "f() { cd $RQ; }; git push origin"
+  push "a cd in a case arm does not move the push" block "$RP" "case x in y) cd $RQ;; esac; git push origin"
+  push "a cd in a loop that may not run does not move the push" block "$RP" "while false; do cd $RQ; done; git push origin"
+  push "the else branch is judged without the first branch's cd" block "$RP" "if true; then cd $RQ; else git push origin; fi"
+  push "PowerShell: a cd in an if block does not move the push" block "$RP" "if (\$a) { cd '$RQ' }; git push origin" PowerShell
+  push "a cd in a block still counts for a later push" block "$RQ" "if true; then cd $RP; fi; git push origin"
+  push "control: cd to an allowed repo and push passes" allow "$RP" "cd $RQ && git push origin"
+  push "control: cd with || exit 1 then push passes" allow "$RP" "cd $RQ || exit 1; git push origin"
+  push "control: cd and push inside one block passes" allow "$RP" "if true; then cd $RQ && git push origin; fi"
+  scan "a cd in a block that may not run does not hide the repo with the secret" block "$S1" "if false; then cd $S4; fi; git commit -m x"
+
+  push "flock FILE git push is judged" block "$RP" 'flock /tmp/x.lock git push origin'
+  push "flock -n FILE git push is judged" block "$RP" 'flock -n /tmp/x.lock git push origin'
+  push "flock -w 5 FILE git push is judged" block "$RP" 'flock -w 5 /tmp/x.lock git push origin'
+  push "flock with bundled options and a separate value is judged" block "$RP" 'flock -nw 5 /tmp/x.lock git push origin'
+  push "flock --wait=5 FILE git push is judged" block "$RP" 'flock --wait=5 /tmp/x.lock git push origin'
+  push "flock FILE -c with a chain is judged" block "$RP" "flock /tmp/x.lock -c 'true && git push origin'"
+  push "control: flock around a read that mentions push passes" allow "$RP" 'flock /tmp/x.lock git log --grep=push'
+  push "control: flock FILE git push to an allowed remote passes" allow "$RP" 'flock /tmp/x.lock git push gh main'
+  scan "flock FILE git commit is scanned" block "$S1" 'flock /tmp/x.lock git commit -m x'
+
+  push "an if condition always runs, so its cd counts" allow "$T9" "if ! cd $RQ; then exit 1; fi; git push origin"
+  push "time before a brace group does not hide the block" block "$RQ" "cd $RP; false && time { cd $RQ; }; git push origin"
+  many="" back=""
+  for n in 1 2 3 4 5 6 7 8 9; do
+    mkdir -p "$T9/rq/d$n"
+    many="$many if true; then cd $RQ/d$n; fi;"
+    back="$back if true; then cd d$n && cd ..; fi;"
+  done
+  mkdir -p "$T9/rq/d10"; many="$many if true; then cd $RQ/d10; fi;"
+  push "more possible folders than the guard will judge is blocked as unknown" block "$RQ" "$many git push origin"
+  # Folders that come back to where they started are one folder: judging each spelling doubles the work per block.
+  push "blocks that cd in and back out are allowed" allow "$RQ" "$back git push origin"
+
+  # The same call judged in many folders is done once: one scan per repository, one lookup per folder.
+  moves="" subs=""
+  for n in 1 2 3 4 5 6 7 8; do
+    mkdir -p "$S4/d$n"
+    moves="$moves if true; then cd $RQ/d$n; fi;"
+    subs="$subs if true; then cd $S4/d$n; fi;"
+  done
+  for c in 'git commit -m x' 'git commit -am x'; do
+    rm -f "$T9/gl.log"
+    scan "control: $c after eight possible folders passes" allow "$S4" "$subs $c" "FAKE_GL_LOG=$T9/gl.log"
+    # One scan is up to three gitleaks calls (a clean result is looked at again).
+    expect "pre-commit-secret-scan: $c in nine folders of one repository is scanned once" yes \
+      "$(n=$(($(wc -l < "$T9/gl.log"))); if [ "$n" -le 3 ]; then echo yes; else echo "$n"; fi)"
+  done
+  scan "control: a plain commit and a commit -a in one repository are both scanned" block "$S2" 'git commit -m x; git commit -am x'
+  rm -f "$T9/git.trace"
+  expect "control: two pushes after eight possible folders pass" allow \
+    "$(verdict $BGP "$RQ" "$moves git push origin; git push origin" Bash "GIT_TRACE=$(winpath "$T9/git.trace")")"
+  expect "block-git-push: a repeated push is looked up once per folder" 9 "$(grep -c 'built-in: git remote get-url' "$T9/git.trace")"
+  # PowerShell braces with nothing between them: the folder list must not double at each one.
+  # macOS has neither timeout nor gtimeout; --version also rules out Windows timeout.exe.
+  tb=""
+  for t in timeout gtimeout; do
+    if "$t" --version >/dev/null 2>&1; then tb=$t; break; fi
+  done
+  if [ -z "$tb" ]; then
+    skip "the empty PowerShell blocks time limit needs GNU timeout or gtimeout"
+  else
+    braces=""
+    for n in $(seq 1 27); do braces="$braces{}"; done
+    json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$RQ" "$braces; git push origin")
+    (cd "$RQ" && printf '%s' "$json" | "$tb" 20 bash "$HOOKS_DIR/$BGP" >/dev/null 2>&1)
+    expect "block-git-push: 27 empty PowerShell blocks are judged within 20 seconds" 0 $?
   fi
 
   if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi

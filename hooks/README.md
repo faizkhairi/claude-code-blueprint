@@ -181,8 +181,9 @@ This is the one hook that intentionally **blocks** (exit 2) on a detected secret
 
 - Text handed to another interpreter through a pipe or a launcher: `echo "git push" | bash`, `find . -exec git push {} \;`, `su -c 'git push'`, and the PowerShell `iex` and `Start-Process` forms.
 - PowerShell launched with `pwsh -EncodedCommand` (base64 text) or an abbreviated parameter (only `-Command`, `-c` and `-cmd` are read), and the glued `cmd /c"..."` form.
-- A command inside a PowerShell hashtable (`@{ r = git push }`), and a wrapper the hooks do not know, such as `flock FILE git push`.
-- A directory change by `popd` or `Pop-Location` (`cd`, `pushd` and `Set-Location` are tracked).
+- A command inside a PowerShell hashtable (`@{ r = git push }`), and a wrapper the hooks do not know, such as `chrt 10 git push`.
+- The failure branch of an `if` or `elif` condition that does the `cd` (`if cd x; then ...; else git push; fi`): it is judged in `x` only.
+- A directory change by `popd` or `Pop-Location` (`cd`, `pushd` and `Set-Location` are tracked). A `cd` inside a block is judged both ways, as run and as skipped (so a push can be blocked for the folder the block did not take, and more than eight possible folders block as unknown), but one behind `&&` or `||` is taken as run: after `false && cd ../other; git push` the push is judged in `../other`.
 - A push URL that only comes from a config file pulled in by a command-supplied `-c include.path=<file>`, or from `GIT_CONFIG_*` variables: only `remote.`, `url.`, `branch.` and `push.` keys given with `-c` are applied when the target is resolved.
 - A hook that Claude Code stops at its timeout does not block: the command then runs. Set `onFailure: "block"` on the hook to turn that around (see the field list above); it is off here on purpose.
 - For the secret scan only: a file staged with `git update-index` in the same command line, and a secret written to a new file earlier in the same command line (`echo "$KEY" > .env && git add .env && git commit`). The file does not exist yet when the hook runs, so there is nothing to scan.

@@ -34,11 +34,11 @@ extract_servers() {
     echo "(file missing)"
     return
   fi
-  HOOK_MCP_FILE="$file" "$PYTHON" -c "
+  HOOK_MCP_FILE="$file" PYTHONIOENCODING=utf-8 "$PYTHON" -c "
 import os, json
 try:
     filepath = os.environ.get('HOOK_MCP_FILE', '')
-    with open(filepath) as f:
+    with open(filepath, encoding='utf-8-sig') as f:
         d = json.load(f)
     servers = d.get('mcpServers', {})
     print(','.join(sorted(servers.keys())) if servers else '(none)')
@@ -64,6 +64,9 @@ echo ""
 if [ "$CLAUDE_SERVERS" = "(file missing)" ] || [ "$CURSOR_SERVERS" = "(file missing)" ]; then
   [ "$CLAUDE_SERVERS" = "(file missing)" ] && echo "Claude Code config not found, comparison skipped"
   [ "$CURSOR_SERVERS" = "(file missing)" ] && echo "Cursor not installed, comparison skipped"
+elif [[ $CLAUDE_SERVERS == "(error"* || $CURSOR_SERVERS == "(error"* ]]; then
+  # Two unreadable files give the same error text, which is not agreement.
+  echo "Status: comparison failed, a config file could not be read"
 elif [ "$CLAUDE_SERVERS" = "$CURSOR_SERVERS" ]; then
   echo "Status: IN SYNC"
 else

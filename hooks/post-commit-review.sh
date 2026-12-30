@@ -59,7 +59,7 @@ _KW = ('{', '}', '!', 'if', 'then', 'elif', 'else', 'elseif', 'do', 'while', 'un
 _PSHEAD = ('for', 'foreach', 'switch', 'param', 'function', 'filter', 'trap', 'process', 'begin', 'end', 'in')
 _SH = ('bash', 'sh', 'zsh', 'dash', 'ksh', 'ash')
 _CD = ('cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location')
-_WRAP = ('env', 'sudo', 'doas', 'command', 'builtin', 'nohup', 'time', 'exec', 'setsid', 'nice', 'ionice', 'stdbuf', 'timeout', 'winpty')
+_WRAP = ('env', 'sudo', 'doas', 'command', 'builtin', 'nohup', 'time', 'exec', 'setsid', 'nice', 'ionice', 'stdbuf', 'timeout', 'winpty', 'flock')
 _ASSIGN = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*\+?=')
 _PSNAME = r'^(?:,?(?:\[[^\]]*\])*\$(?:\{[^}]*\}|[A-Za-z_][A-Za-z0-9_:.]*)(?:\[[^\]]*\])?)+'
 _PSASSIGN = re.compile(_PSNAME + r'\+?=')
@@ -68,11 +68,16 @@ _GITENV = ('GIT_DIR', 'GIT_WORK_TREE')
 _ESC = {'n': '\n', 't': '\t', 'r': '\r', 'a': '\a', 'b': '\b', 'e': '\x1b', 'E': '\x1b', 'f': '\f', 'v': '\v',
         '\\': '\\', "'": "'", '"': '"', '?': '?'}
 _REDIR = re.compile(r'^(?:\d*|&|\{\w+\})(?:>>|>\|?|<>|<{1,3})&?(.*)$')
-_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')  # sh: a word that is a redirect operator and nothing else yet
-_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')  # sh: what may stand directly before a < or > and belong to it
-_PSREDIR = re.compile(r'^\*>>?&?(.*)$')  # PowerShell's all-streams redirect; in sh a * here is a glob, not this
-_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)  # in a heredoc body: an escape, $( or `...`
-_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')  # what follows a program name that an outer shell filled in
+# sh: a word that is a redirect operator and nothing else yet
+_REDOP = re.compile(r'^(?:\d*|&|\{\w+\})[<>]+[&|]?$')
+# sh: what may stand directly before a < or > and belong to it
+_REDPRE = re.compile(r'^(?:\d*|&|\{\w+\})[<>]?$')
+# PowerShell's all-streams redirect; in sh a * here is a glob, not this
+_PSREDIR = re.compile(r'^\*>>?&?(.*)$')
+# in a heredoc body: an escape, $( or `...`
+_SUBST = re.compile(r'\\.|\$\(|`((?:\\.|[^`\\])*)`', re.S)
+# what follows a program name that an outer shell filled in
+_PSCALL = re.compile(r'[A-Za-z]|-[cC]$|--[a-z]')
 _CFGOK = ('remote.', 'url.', 'branch.', 'push.')
 _GITSUB = ('add', 'am', 'apply', 'archive', 'bisect', 'blame', 'branch', 'bundle', 'cat-file', 'checkout', 'cherry-pick',
            'clean', 'clone', 'commit', 'config', 'describe', 'diff', 'diff-tree', 'fetch', 'format-patch', 'gc', 'grep',
@@ -149,13 +154,15 @@ def _scan(s, i=0, sub=False, ps=False):
         nonlocal words, skip
         word()
         skip = False  # a redirect target never comes from the next command
+        closed = 0
         while words and words[-1] == '}':
-            words.pop()
+            words.pop(); closed += 1
         if words and words[-1].endswith('}') and words[-1].count('}') > words[-1].count('{'):
-            words[-1] = words[-1][:-1]
+            words[-1] = words[-1][:-1]; closed += 1
         if words:
             items.append(('c', words))
             words = []
+        items.extend([('}',)] * closed)
 
     def dollar(i, k=2):
         # s[i:i + k] opens a $( ), <( ) or, with k = 1, a PowerShell ( ) argument, which is kept as $( ).
@@ -356,13 +363,13 @@ def _scan(s, i=0, sub=False, ps=False):
             if (cur and cur[-1][-1:] in ('@', '$')) or (w and _base(w[0]) == 'git'):
                 cur.append(c); bl += 1
             else:
-                cmd()
+                cmd(); items.append(('{',))
             i += 1
         elif ps and c == '}':
             if bl > 0:
                 cur.append(c); bl -= 1
             else:
-                cmd()
+                cmd(); items.append(('}',))
             i += 1
         elif c == ')':
             cmd(); i += 1
@@ -456,6 +463,17 @@ def _unwrap(w):
                 k = w.pop(0)
                 if k in ('-u', '-g', '-h', '-p', '-r', '-t', '-C', '-U', '-D', '-R', '-T', '--user', '--group', '--host', '--chdir') and w:
                     w.pop(0)
+        # flock [options] FILE command, or FILE -c 'command'
+        elif c == 'flock':
+            fd = False
+            while w and w[0].startswith('-'):
+                k = w.pop(0)
+                fd = fd or k.startswith('--fd')
+                if w and (k in ('--wait', '--timeout', '--conflict-exit-code', '--start', '--length', '--fd') or re.match(r'-[A-Za-z]*[wE]$', k)):
+                    w.pop(0)
+            w = w if fd else w[1:]
+            if w[:1] in (['-c'], ['--command']):
+                w = ['sh', '-c'] + w[1:]
         else:
             lookup = c == 'command' and any(k in ('-v', '-V') for k in w[:2])
             val = {'nice': ('-n',), 'ionice': ('-c', '-n', '-p'), 'timeout': ('-s', '-k', '--signal', '--kill-after'),
@@ -594,18 +612,47 @@ def _walk(s, cwd, st, depth, ps=None):
         items, _, ok = _scan(s, 0, False, st['ps'])
         if not ok:
             st['unparsed'] = True
-        stack = []; shell = False; shells = []
+        stack = []; blocks = []; alts = []; shell = False; shells = []
         for it in items:
-            if it[0] == '(':
-                stack.append(cwd)
-            elif it[0] == ')':
-                cwd = stack.pop() if stack else cwd
-            elif it[0] == 'h':
-                if shell or id(it[2]) in shells:  # fed to a shell, directly or through the last command of the line
-                    _walk(it[1], cwd, st, depth + 1, False)
+            # A block may not run, so the folders it started in stay possible (alts) after it, in its
+            # else branch and in the next case arm. Each command is judged in every possible folder.
+            k = it[0]
+            if k == '(':
+                stack.append((cwd, alts))
+            elif k == ')' and stack:
+                cwd, alts = stack.pop()
+            elif k == '{':
+                blocks.append([cwd] + alts)
+            elif k in (')', '}'):
+                if blocks:
+                    alts = list(set(alts + (blocks[-1] if k == ')' else blocks.pop())))
+            elif k == 'h':
+                # Fed to a shell, directly or through the last command of the line.
+                if shell or id(it[2]) in shells:
+                    for d in [cwd] + alts:
+                        _walk(it[1], d, st, depth + 1, False)
             else:
+                w = it[1]
+                for i, x in enumerate([] if st['ps'] else w):
+                    # 'then', not 'if': the condition itself always runs.
+                    if x in ('{', 'then', 'case', 'do') or (i == 0 and x == 'function' and '{' in w):
+                        blocks.append([cwd] + alts)
+                    elif x in ('fi', 'esac', 'done') and blocks:
+                        alts = alts + blocks.pop()
+                    elif x in ('else', 'elif') and blocks:
+                        # elif closes its branch: its own 'then' opens the next one.
+                        alts = alts + (blocks[-1] if x == 'else' else blocks.pop())
+                    if x not in ('{', '!', 'then', 'else', 'do', 'time'):
+                        break
+                # One entry per folder however it is spelled. Past eight the set doubles with every
+                # further block, so the folder counts as unknown and the guards block.
+                key = lambda d: d and os.path.normpath(d)
+                alts = list({key(d): d for d in alts if key(d) != key(cwd)}.values())
+                if len(alts) > 8:
+                    alts = [None]
                 st['shell'] = False
-                cwd = _run(it[1], cwd, st, depth)
+                cwd = _run(w, cwd, st, depth)
+                alts = [_run(w, d, st, depth) for d in alts]
                 shell = st['shell']
                 if shell:
                     shells.append(id(it[1]))
