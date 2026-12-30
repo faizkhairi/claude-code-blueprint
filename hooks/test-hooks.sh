@@ -1992,11 +1992,20 @@ print("ok" if not bad else "; ".join(bad))
     "$(verdict $BGP "$RQ" "$moves git push origin; git push origin" Bash "GIT_TRACE=$(winpath "$T9/git.trace")")"
   expect "block-git-push: a repeated push is looked up once per folder" 9 "$(grep -c 'built-in: git remote get-url' "$T9/git.trace")"
   # PowerShell braces with nothing between them: the folder list must not double at each one.
-  braces=""
-  for n in $(seq 1 27); do braces="$braces{}"; done
-  json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$RQ" "$braces; git push origin")
-  (cd "$RQ" && printf '%s' "$json" | timeout 20 bash "$HOOKS_DIR/$BGP" >/dev/null 2>&1)
-  expect "block-git-push: 27 empty PowerShell blocks are judged within 20 seconds" 0 $?
+  # macOS has neither timeout nor gtimeout; --version also rules out Windows timeout.exe.
+  tb=""
+  for t in timeout gtimeout; do
+    if "$t" --version >/dev/null 2>&1; then tb=$t; break; fi
+  done
+  if [ -z "$tb" ]; then
+    skip "the empty PowerShell blocks time limit needs GNU timeout or gtimeout"
+  else
+    braces=""
+    for n in $(seq 1 27); do braces="$braces{}"; done
+    json=$(MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c 'import json,sys; print(json.dumps({"tool_name":"PowerShell","cwd":sys.argv[1],"tool_input":{"command":sys.argv[2]}}))' "$RQ" "$braces; git push origin")
+    (cd "$RQ" && printf '%s' "$json" | "$tb" 20 bash "$HOOKS_DIR/$BGP" >/dev/null 2>&1)
+    expect "block-git-push: 27 empty PowerShell blocks are judged within 20 seconds" 0 $?
+  fi
 
   if [ -n "$OLD_TMPDIR" ]; then export TMPDIR="$OLD_TMPDIR"; else unset TMPDIR; fi
   rm -rf "$T9"
