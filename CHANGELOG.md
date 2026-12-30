@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+### Fixed
+- `hooks/block-git-push.sh` and `hooks/pre-commit-secret-scan.sh` no longer follow a `cd` that may not have run. After `if false; then cd elsewhere; fi`, a function that is never called, a `case` arm or a PowerShell block, the push or the commit is judged in the folder before the `cd` as well as after it, so a protected remote or a staged secret there is still seen. The price: a push or commit can now be blocked for the folder a block did not take.
+- The git hooks see through `flock`: `flock FILE git push`, with options or with `-c 'command'`, is judged like the command it runs.
+- `hooks/verify-mcp-sync.sh` reads the config files as UTF-8, also with a byte order mark, so a curly quote or an accented name no longer turns into a read error on Windows. When a file cannot be read it now says the comparison failed, where two unreadable files used to report `IN SYNC`.
+
 ## [1.5.1] - 2026-12-26
 
 ### Changed
