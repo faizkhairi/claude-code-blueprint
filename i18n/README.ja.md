@@ -56,6 +56,8 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 **Claude Code は初めてですか？ ガイド付きで進めたいですか？** **[初心者ガイド](../GETTING-STARTED.md)** が同じ内容をステップごとに案内します。誰のためのものか知りたい方は、下の[対象者](#who-is-this-for)をご覧ください。
 
+やり直しを防ぐのに役立ったら、[スター](https://github.com/faizkhairi/claude-code-blueprint)を付けていただけると、ほかの人がこのリポジトリを見つけやすくなります。
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | architecture-reviewer | sonnet | 依存関係の方向、god ファイル、デッドコード、モジュール性（意図的に読み取り専用） |
 | memory-curator | sonnet | メモリディレクトリの孤立ファイル、インデックスのドリフト、リンク切れ、古いエントリを監査（レポートのみ） |
 
-「意図的に読み取り専用」とは `permissionMode: plan` を指し、メインセッションが default または dontAsk モードで動作している場合にのみ有効です。`memory` を設定した agent は書き込みが可能です。パーミッションモード、相対コスト層、frontmatter フィールド、maxTurns については [agents/README.md](../agents/README.md) を参照してください。`opus`、`sonnet`、`haiku` のエイリアスは各ファミリーの最新モデルに解決されるため（2026年11月時点の Anthropic API では Opus 5.5、Sonnet 5.5、Haiku 5.5）、新しいモデルが出ても agent ファイルを編集する必要はありません。
+「意図的に読み取り専用」とは `permissionMode: plan` を指し、メインセッションが default または dontAsk モードで動作している場合にのみ有効です。`memory` を設定した agent は書き込みが可能です。パーミッションモード、相対コスト層、frontmatter フィールド、maxTurns については [agents/README.md](../agents/README.md) を参照してください。Anthropic API では `opus`、`sonnet`、`haiku` のエイリアスが各ファミリーの最新モデルに解決されるため、新しいモデルが出ても agent ファイルを編集する必要はありません。
 
 </details>
 

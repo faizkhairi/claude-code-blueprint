@@ -130,10 +130,10 @@ You pay per token, so count tokens and multiply by the current input rate for yo
 | 1 skill | ~900 |
 | **Typical session overhead** | **~3,300-5,100** (CLAUDE.md alone up to all three; measured, then rounded, so it can differ by 100 from the sum of the rows above) |
 
-The same tokens cost about twice as much on Opus as on Sonnet at the 5.5 generation's rates (checked 2026-11-12), and prompt caching cuts the cost of repeated context further. A single prevented redo cycle saves 5,000-20,000 tokens, which is more than the whole overhead, so the ROI is immediate.
+The same tokens cost about twice as much on Opus as on Sonnet at the published API rates (checked 2027-01-02), and prompt caching cuts the cost of repeated context further. A single prevented redo cycle saves 5,000-20,000 tokens, which is more than the whole overhead, so the ROI is immediate.
 
 **API optimization tips:**
-1. Model tiering is your biggest lever: Haiku for templated docs costs a small fraction of Opus per token, and Sonnet about half of Opus (5.5 generation rates)
+1. Model tiering is your biggest lever: Haiku for templated docs costs a small fraction of Opus per token, and Sonnet about half of Opus (rates checked 2027-01-02)
 2. Path-scoped rules prevent loading unnecessary context
 3. The Playwright CLI-over-MCP pattern saves 76% tokens on browser automation
 4. Use `cost-tracker.sh` to monitor per-session costs in `~/.claude/metrics/costs.jsonl`
@@ -207,7 +207,7 @@ Daily spend depends on your model, plan and habits more than on the blueprint, s
 
 | Configuration | Relative Cost | Description |
 |--------------|---------------|-------------|
-| All Opus agents | About 2x baseline (5.5 generation rates) | Every agent uses the most expensive of the three tiers |
+| All Opus agents | About 2x baseline (rates checked 2027-01-02) | Every agent uses the most expensive of the three tiers |
 | All Sonnet agents | Baseline | Standard pricing |
 | Blueprint tiering (1 Opus + 10 Sonnet + 1 Haiku) | Close to baseline | Minimal premium for architecture quality |
 

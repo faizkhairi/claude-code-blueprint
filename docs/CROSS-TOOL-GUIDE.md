@@ -99,7 +99,7 @@ Agent profiles are Markdown files with YAML frontmatter:
 name: security-reviewer
 description: Reviews code for security vulnerabilities
 tools: ["read", "search", "edit"]
-model: claude-opus-5-5
+# model: optional, a model name from Copilot's own model picker
 ---
 Review the code for OWASP Top 10 vulnerabilities...
 ```
@@ -356,7 +356,7 @@ Hooks are deterministic automation that fires on specific events (before/after f
 
 ### 5. Model Tiering (Partially Portable)
 
-Claude Code lets you assign different models to different agents via frontmatter (`model: opus`, `model: sonnet`, `model: haiku`, `model: fable`, a full ID such as `claude-opus-5-5`, or `inherit`), and set a per-agent `effort` level. The aliases track the newest model in each family (Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2 as of November 2026); see [model configuration](https://code.claude.com/docs/en/model-config).
+Claude Code lets you assign different models to different agents via frontmatter (`model: opus`, `model: sonnet`, `model: haiku`, `model: fable`, a full model ID, or `inherit`), and set a per-agent `effort` level. The aliases track the newest model in each family; see [model configuration](https://code.claude.com/docs/en/model-config).
 
 **Copilot** supports per-agent model selection via the `model` field in `.agent.md` frontmatter. Multi-model picker includes OpenAI, Anthropic, and Google models. BYOK (Bring Your Own Key) allows adding custom providers. **Auto mode** selects the best available model automatically.
 

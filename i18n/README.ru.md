@@ -56,6 +56,8 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 **Только знакомитесь с Claude Code или хотите версию с пошаговым сопровождением?** **[Руководство для начинающих](../GETTING-STARTED.md)** проведёт вас через то же самое шаг за шагом. Интересно, для кого всё это? Смотрите [Who Is This For](#who-is-this-for) ниже.
 
+Если это избавило вас от переделок, [звезда](https://github.com/faizkhairi/claude-code-blueprint) поможет другим найти проект.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | architecture-reviewer | sonnet | Направление зависимостей, god-файлы, мёртвый код, модульность (только чтение по замыслу) |
 | memory-curator | sonnet | Проверяет каталог памяти на осиротевшие файлы, рассинхрон индекса, битые ссылки и устаревшие записи (только отчёт) |
 
-«Только чтение по замыслу» означает `permissionMode: plan`; это работает, только если основная сессия запущена в режиме default или dontAsk, а agents с настройкой `memory` всё равно могут писать. О режимах разрешений, относительных ценовых уровнях, полях frontmatter и maxTurns см. [agents/README.md](../agents/README.md). Алиасы `opus`, `sonnet` и `haiku` указывают на новейшую модель каждого семейства (по состоянию на ноябрь 2026 в Anthropic API это Opus 5.5, Sonnet 5.5 и Haiku 5.5), поэтому при выходе новой модели файлы agents править не нужно.
+«Только чтение по замыслу» означает `permissionMode: plan`; это работает, только если основная сессия запущена в режиме default или dontAsk, а agents с настройкой `memory` всё равно могут писать. О режимах разрешений, относительных ценовых уровнях, полях frontmatter и maxTurns см. [agents/README.md](../agents/README.md). В Anthropic API алиасы `opus`, `sonnet` и `haiku` указывают на новейшую модель каждого семейства, поэтому при выходе новой модели файлы agents править не нужно.
 
 </details>
 

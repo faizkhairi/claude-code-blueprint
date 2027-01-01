@@ -1200,6 +1200,9 @@ print_summary() {
     echo "  5. Read agents/README.md for model tiering and cost guidance"
   fi
   echo ""
+  echo "  If this saves you a redo, a star helps other people find it:"
+  echo "  https://github.com/faizkhairi/claude-code-blueprint"
+  echo ""
 }
 
 # ============================================================

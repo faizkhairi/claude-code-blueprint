@@ -56,6 +56,8 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 **剛接觸 Claude Code，或想要有指引的版本？** [**新手指南**](../GETTING-STARTED.md)會一步步帶你完成同樣的事。想知道這適合誰？請參閱下方的[適用對象](#who-is-this-for)。
 
+如果這讓你少了一次重工，[按顆星](https://github.com/faizkhairi/claude-code-blueprint)能幫助其他人找到它。
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | architecture-reviewer | sonnet | 相依方向、god file、無用程式碼、模組化（設計上唯讀） |
 | memory-curator | sonnet | 稽核你的記憶目錄中的孤立檔案、索引漂移、失效連結、過期項目（僅回報） |
 
-「設計上唯讀」指的是 `permissionMode: plan`，只有在你的主要工作階段以 default 或 dontAsk 模式執行時才成立；設定了 `memory` 的 agent 仍然可以寫入。權限模式、相對成本層級、frontmatter 欄位與 maxTurns 請參閱 [agents/README.md](../agents/README.md)。`opus`、`sonnet` 與 `haiku` 這幾個別名會解析為各系列最新的模型（截至 2026 年 11 月，Anthropic API 上為 Opus 5.5、Sonnet 5.5 與 Haiku 5.5），所以新模型推出時，agent 檔案不必修改。
+「設計上唯讀」指的是 `permissionMode: plan`，只有在你的主要工作階段以 default 或 dontAsk 模式執行時才成立；設定了 `memory` 的 agent 仍然可以寫入。權限模式、相對成本層級、frontmatter 欄位與 maxTurns 請參閱 [agents/README.md](../agents/README.md)。在 Anthropic API 上，`opus`、`sonnet` 與 `haiku` 這幾個別名會解析為各系列最新的模型，所以新模型推出時，agent 檔案不必修改。
 
 </details>
 

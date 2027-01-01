@@ -132,7 +132,7 @@ Auto-deletes Claude Code session data older than 60 days. This includes conversa
 
 ### effortLevel
 
-The template does not set `effortLevel`. A top-level `effortLevel` in user settings is ignored for Opus 5.5 and later (Opus 5.5 starts at `medium`) and still applies to older models. See [model configuration](https://code.claude.com/docs/en/model-config).
+The template does not set `effortLevel`. A top-level `effortLevel` in user settings is ignored for Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2 and newer models, which start at `medium`. It still applies to older models. See [model configuration](https://code.claude.com/docs/en/model-config).
 
 **How to set effort now:** Run `/effort`, which saves the level per model under the `modelSettings` key. Subagents and skills can also set `effort` in their frontmatter.
 
@@ -335,13 +335,13 @@ This guide does not reproduce prices, because they change with each model genera
 
 ### Model Tiers
 
-| Tier | Alias (current model) | Relative cost per token | Used By |
+| Tier | Alias | Relative cost per token | Used By |
 |------|----------------------|-------------------------|---------|
-| Opus | `opus` (Opus 5.5) | Highest of the three | project-architect agent |
-| Sonnet | `sonnet` (Sonnet 5.5) | Middle | 10 implementation/review agents + Stop hook |
-| Haiku | `haiku` (Haiku 5.5) | Lowest | docs-writer agent |
+| Opus | `opus` | Highest of the three | project-architect agent |
+| Sonnet | `sonnet` | Middle | 10 implementation/review agents + Stop hook |
+| Haiku | `haiku` | Lowest | docs-writer agent |
 
-On the 5.5 generation's published API rates (checked 2026-11-12), Opus costs about twice Sonnet per token and Haiku about a twentieth of Sonnet for prompts under 100,000 tokens. `fable` (Fable 5.2) sits above Opus at about twice its rate; no agent here uses it. Aliases resolve to the newest model in each family on the Anthropic API and may resolve to older versions on cloud providers ([model configuration](https://code.claude.com/docs/en/model-config)).
+On the published API rates (checked 2027-01-02), Opus costs about twice Sonnet per token and Haiku about a twentieth of Sonnet for prompts under 100,000 tokens. `fable` sits above Opus at about twice its rate; no agent here uses it. Aliases resolve to the newest model in each family on the Anthropic API and may resolve to older versions on cloud providers ([model configuration](https://code.claude.com/docs/en/model-config)).
 
 ### What Drives Cost Up
 

@@ -56,6 +56,8 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 **Claude Code가 처음이거나 안내를 따라 하고 싶으신가요?** [**초보자 가이드**](../GETTING-STARTED.md)가 같은 내용을 단계별로 안내합니다. 누구를 위한 것인지 궁금하다면 아래 [대상자](#who-is-this-for)를 확인하세요.
 
+재작업을 줄이는 데 도움이 되었다면 [스타](https://github.com/faizkhairi/claude-code-blueprint)를 눌러 주세요. 다른 사람들이 이 저장소를 찾는 데 도움이 됩니다.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | architecture-reviewer | sonnet | 의존성 방향, god 파일, 데드 코드, 모듈성 (의도적 읽기 전용) |
 | memory-curator | sonnet | 메모리 디렉터리의 고아 파일, 인덱스 드리프트, 깨진 링크, 오래된 항목 감사 (보고 전용) |
 
-"의도적 읽기 전용"은 `permissionMode: plan`을 의미하며, 메인 세션이 default 또는 dontAsk 모드로 실행될 때만 유지됩니다. `memory`를 설정한 agent는 여전히 쓰기가 가능합니다. 권한 모드, 상대 비용 티어, frontmatter 필드, maxTurns는 [agents/README.md](../agents/README.md)를 참조하세요. `opus`, `sonnet`, `haiku` 별칭은 각 계열의 최신 모델로 해석되므로(2026년 11월 기준 Anthropic API에서 Opus 5.5, Sonnet 5.5, Haiku 5.5), 새 모델이 출시되어도 agent 파일을 수정할 필요가 없습니다.
+"의도적 읽기 전용"은 `permissionMode: plan`을 의미하며, 메인 세션이 default 또는 dontAsk 모드로 실행될 때만 유지됩니다. `memory`를 설정한 agent는 여전히 쓰기가 가능합니다. 권한 모드, 상대 비용 티어, frontmatter 필드, maxTurns는 [agents/README.md](../agents/README.md)를 참조하세요. Anthropic API에서 `opus`, `sonnet`, `haiku` 별칭은 각 계열의 최신 모델로 해석되므로, 새 모델이 출시되어도 agent 파일을 수정할 필요가 없습니다.
 
 </details>
 

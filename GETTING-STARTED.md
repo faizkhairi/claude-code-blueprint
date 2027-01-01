@@ -46,12 +46,12 @@ Claude Code can use different AI models. Here's what to pick:
 
 | If You Are | Recommended Model | Why |
 |------------|-------------------|-----|
-| Just starting out | **Claude Sonnet 5.5** (`sonnet`) | Best balance of speed, quality, and cost. Handles most tasks well. |
-| Building complex features / architecture | **Claude Opus 5.5** (`opus`) | Deeper reasoning. Use for system design, hard debugging, multi-file refactors. |
-| Quick edits, docs, simple tasks | **Claude Haiku 5.5** (`haiku`) | Fastest and cheapest. Great for straightforward work. |
-| Your hardest, longest-running tasks (optional) | **Claude Fable 5.2** (`fable`) | The most capable tier. Never the default; you select it explicitly, and on some plans it bills to usage credits. |
+| Just starting out | **Claude Sonnet** (`sonnet`) | Best balance of speed, quality, and cost. Handles most tasks well. |
+| Building complex features / architecture | **Claude Opus** (`opus`) | Deeper reasoning. Use for system design, hard debugging, multi-file refactors. |
+| Quick edits, docs, simple tasks | **Claude Haiku** (`haiku`) | Fastest and cheapest. Great for straightforward work. |
+| Your hardest, longest-running tasks (optional) | **Claude Fable** (`fable`) | The most capable tier. Never the default; you select it explicitly, and on some plans it bills to usage credits. |
 
-You don't need to pick one forever; switch anytime by typing `/model` in Claude Code, either with an alias (`sonnet`, `opus`, `haiku`, `fable`, `sonnet[1m]`, `opus[1m]`) or a full model ID such as `claude-sonnet-5-5`. `opusplan` uses Opus while planning and Sonnet while executing, and `best` is the same as `opus`. **Start with Sonnet** and move to Opus (or Fable) only when a task clearly needs deeper reasoning. All four current models start at `medium` effort; adjust it per model with `/effort`. Model names and defaults change often, so treat the [model configuration docs](https://code.claude.com/docs/en/model-config) as the source of truth, and see [Claude pricing](https://claude.com/pricing) for current costs.
+You don't need to pick one forever; switch anytime by typing `/model` in Claude Code, either with an alias (`sonnet`, `opus`, `haiku`, `fable`, `sonnet[1m]`, `opus[1m]`) or a full model ID when you need one exact version. `opusplan` uses Opus while planning and Sonnet while executing, and `best` is the same as `opus`. **Start with Sonnet** and move to Opus (or Fable) only when a task clearly needs deeper reasoning. The newest model of each family starts at `medium` effort; adjust it per model with `/effort`. Model names and defaults change often, so treat the [model configuration docs](https://code.claude.com/docs/en/model-config) as the source of truth, and see [Claude pricing](https://claude.com/pricing) for current costs.
 
 ### The 1-Minute Setup (Easiest Possible Start)
 

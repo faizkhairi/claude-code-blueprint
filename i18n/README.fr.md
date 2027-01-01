@@ -56,6 +56,8 @@ Pour toutes les options d'installation (fork / clone / sélection de fichiers / 
 
 **Vous débutez avec Claude Code, ou vous préférez être guidé ?** Le **[guide du débutant](../GETTING-STARTED.md)** vous accompagne pas à pas dans la même démarche. Vous vous demandez à qui s'adresse ce projet ? Voir [Who Is This For](#who-is-this-for) ci-dessous.
 
+Si cela vous a évité de refaire un travail, [une étoile](https://github.com/faizkhairi/claude-code-blueprint) aide d'autres personnes à trouver le projet.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ D'autres dépôts vous déversent des dizaines d'agents. Nous vous en donnons **
 | architecture-reviewer | sonnet | Sens des dépendances, fichiers monolithiques, code mort, modularité (lecture seule par intention) |
 | memory-curator | sonnet | Audite votre dossier mémoire : orphelins, dérive de l'index, liens cassés, entrées périmées (rapport uniquement) |
 
-« Lecture seule par intention » signifie `permissionMode: plan`, qui ne tient que si votre session principale s'exécute en mode default ou dontAsk ; les agents qui définissent `memory` peuvent tout de même écrire. Consultez [agents/README.md](../agents/README.md) pour les modes de permission, les niveaux de coût relatifs, les champs de frontmatter et maxTurns. Les alias `opus`, `sonnet` et `haiku` pointent vers le modèle le plus récent de chaque famille (Opus 5.5, Sonnet 5.5 et Haiku 5.5 sur l'API Anthropic en novembre 2026), donc les fichiers d'agents n'ont pas besoin d'être modifiés à la sortie d'un nouveau modèle.
+« Lecture seule par intention » signifie `permissionMode: plan`, qui ne tient que si votre session principale s'exécute en mode default ou dontAsk ; les agents qui définissent `memory` peuvent tout de même écrire. Consultez [agents/README.md](../agents/README.md) pour les modes de permission, les niveaux de coût relatifs, les champs de frontmatter et maxTurns. Les alias `opus`, `sonnet` et `haiku` pointent vers le modèle le plus récent de chaque famille sur l'API Anthropic, donc les fichiers d'agents n'ont pas besoin d'être modifiés à la sortie d'un nouveau modèle.
 
 </details>
 

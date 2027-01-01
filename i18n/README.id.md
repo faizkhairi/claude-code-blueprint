@@ -56,6 +56,8 @@ Untuk semua opsi instalasi (fork / clone / cherry-pick / preset) beserta daftar 
 
 **Baru mengenal Claude Code, atau ingin versi dengan panduan?** **[Panduan pemula](../GETTING-STARTED.md)** menuntun Anda langkah demi langkah melalui hal yang sama. Penasaran blueprint ini cocok untuk siapa? Lihat [Who Is This For](#who-is-this-for) di bawah.
 
+Jika ini menghemat waktu Anda dari pengerjaan ulang, [sebuah bintang](https://github.com/faizkhairi/claude-code-blueprint) membantu orang lain menemukannya.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ Repo lain menjejali Anda dengan puluhan agent. Kami memberi Anda **12**, dan men
 | architecture-reviewer | sonnet | Arah dependensi, god file, dead code, modularitas (dimaksudkan read-only) |
 | memory-curator | sonnet | Mengaudit direktori memory untuk mencari file yatim, indeks yang melenceng, link rusak, dan entri usang (hanya melapor) |
 
-"Dimaksudkan read-only" berarti `permissionMode: plan`, yang hanya berlaku jika sesi utama Anda berjalan dalam mode default atau dontAsk; agent yang menyetel `memory` tetap bisa menulis. Lihat [agents/README.md](../agents/README.md) untuk permission mode, tingkatan biaya relatif, field frontmatter, dan maxTurns. Alias `opus`, `sonnet` dan `haiku` mengarah ke model terbaru di setiap keluarganya (Opus 5.5, Sonnet 5.5 dan Haiku 5.5 di Anthropic API per November 2026), sehingga file agent tidak perlu diubah saat model baru dirilis.
+"Dimaksudkan read-only" berarti `permissionMode: plan`, yang hanya berlaku jika sesi utama Anda berjalan dalam mode default atau dontAsk; agent yang menyetel `memory` tetap bisa menulis. Lihat [agents/README.md](../agents/README.md) untuk permission mode, tingkatan biaya relatif, field frontmatter, dan maxTurns. Alias `opus`, `sonnet` dan `haiku` mengarah ke model terbaru di setiap keluarganya di Anthropic API, sehingga file agent tidak perlu diubah saat model baru dirilis.
 
 </details>
 

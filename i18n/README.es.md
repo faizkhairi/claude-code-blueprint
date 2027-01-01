@@ -56,6 +56,8 @@ Para ver todas las opciones de instalación (fork / clone / cherry-pick / preset
 
 **¿Eres nuevo en Claude Code o prefieres la versión guiada?** La **[guía para principiantes](../GETTING-STARTED.md)** te lleva paso a paso por lo mismo. ¿Quieres saber a quién va dirigido? Consulta [Who Is This For](#who-is-this-for) más abajo.
 
+Si esto te ahorró rehacer trabajo, [una estrella](https://github.com/faizkhairi/claude-code-blueprint) ayuda a que otras personas lo encuentren.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ Otros repositorios te lanzan decenas de agents. Nosotros te damos **12** y te ex
 | architecture-reviewer | sonnet | Dirección de dependencias, archivos gigantes, código muerto, modularidad (pensado como solo lectura) |
 | memory-curator | sonnet | Audita tu directorio de memoria en busca de huérfanos, desfase del índice, enlaces rotos y entradas obsoletas (solo informa) |
 
-«Pensado como solo lectura» significa `permissionMode: plan`, que solo se cumple cuando tu sesión principal se ejecuta en modo default o dontAsk; los agents que definen `memory` aún pueden escribir. Consulta [agents/README.md](../agents/README.md) para ver los modos de permisos, los niveles de coste relativo, los campos del frontmatter y maxTurns. Los alias `opus`, `sonnet` y `haiku` apuntan al modelo más reciente de cada familia (Opus 5.5, Sonnet 5.5 y Haiku 5.5 en la API de Anthropic a noviembre de 2026), así que los archivos de los agents no necesitan cambios cuando sale un modelo nuevo.
+«Pensado como solo lectura» significa `permissionMode: plan`, que solo se cumple cuando tu sesión principal se ejecuta en modo default o dontAsk; los agents que definen `memory` aún pueden escribir. Consulta [agents/README.md](../agents/README.md) para ver los modos de permisos, los niveles de coste relativo, los campos del frontmatter y maxTurns. Los alias `opus`, `sonnet` y `haiku` apuntan al modelo más reciente de cada familia en la API de Anthropic, así que los archivos de los agents no necesitan cambios cuando sale un modelo nuevo.
 
 </details>
 
