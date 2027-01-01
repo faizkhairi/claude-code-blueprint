@@ -1,0 +1,17 @@
+{
+  "name": "blueprint-skills",
+  "description": "Skills from Claude Code Blueprint for the thinking before the edit: check a finding before you call it a bug, and settle what a feature must do before you build it.",
+  "author": {
+    "name": "Faiz Khairi",
+    "url": "https://github.com/faizkhairi"
+  },
+  "homepage": "https://github.com/faizkhairi/claude-code-blueprint/tree/main/plugins/blueprint-skills",
+  "repository": "https://github.com/faizkhairi/claude-code-blueprint",
+  "license": "MIT",
+  "keywords": [
+    "skills",
+    "debugging",
+    "code-review",
+    "requirements"
+  ]
+}

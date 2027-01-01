@@ -4,3 +4,6 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Results that `claude plugin eval` writes
+plugins/*/evals/results/
