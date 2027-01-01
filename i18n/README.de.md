@@ -13,7 +13,7 @@ In 60 Sekunden startklar. Eine Datei kopieren. Mehr hinzufügen, wenn dein Proje
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**, kopiere nur, was du brauchst, oder installiere ein Preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**, kopiere nur, was du brauchst, oder installiere ein Preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -163,7 +163,7 @@ Anpassung und Einrichtung der Platzhaltervariablen findest du in [skills/README.
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: deterministische Lifecycle-Automatisierung (feuert immer, anders als CLAUDE.md-Regeln, die das Modell geringer gewichten kann)</summary>
+<summary><strong>20 Hooks</strong>: deterministische Lifecycle-Automatisierung (feuert immer, anders als CLAUDE.md-Regeln, die das Modell geringer gewichten kann)</summary>
 
 &nbsp;
 
@@ -185,9 +185,10 @@ Anpassung und Einrichtung der Platzhaltervariablen findest du in [skills/README.
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Ausweichhinweise, wenn ein MCP-Tool fehlschlägt |
 | PreCompact | precompact-state.sh | Zustand auf den Datenträger serialisieren + der Kompaktierungszusammenfassung sagen, was erhalten bleiben soll |
 | Stop | Sicherheits- und Belegprüfung + cost-tracker.sh + session-checkpoint.sh | Letzte Verteidigungslinie + Metriken |
+| StopFailure (Opt-in) | limit-resume.sh | Setzt eine Sitzung nach dem Zurücksetzen des 5-Stunden-Limits selbst fort |
 | SessionEnd | session-checkpoint.sh | Garantierte abschließende Sicherung |
 
-Dazu 2 Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet, sowie ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger, der vor dem Veröffentlichen läuft, für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zur Gesamtzahl „19 hooks“.
+Dazu 2 Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet, sowie ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger, der vor dem Veröffentlichen läuft, für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zur Gesamtzahl „20 hooks“.
 
 Führe `bash hooks/test-hooks.sh` aus, um zu prüfen, dass alle Hooks die Tests bestehen (über 1000 automatisierte Prüfungen).
 
@@ -231,7 +232,7 @@ Eigene Regeln erstellen: siehe [rules/README.md](../rules/README.md).
 
 3. **Kontext ist Währung**: Jedes in den Kontext geladene Token steht für deinen Code nicht mehr zur Verfügung. Halte MEMORY.md unter 100 Zeilen. Lagere in Themendateien aus. Nutze pfadbezogene Regeln, damit irrelevante Regeln nicht geladen werden.
 
-4. **Hooks sind gratis, Kontext ist günstig**: Die 19 Hook-Skripte kosten null Tokens (sie laufen außerhalb von Claudes Kontext). CLAUDE.md fügt ~3300 Tokens pro Sitzung hinzu, grob 2-7% einer typischen Sitzung. Das Blueprint spart mehr Tokens, als es kostet, weil es Wiederholungsdurchläufe verhindert. Siehe [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks sind gratis, Kontext ist günstig**: Die 20 Hook-Skripte kosten null Tokens (sie laufen außerhalb von Claudes Kontext). CLAUDE.md fügt ~3300 Tokens pro Sitzung hinzu, grob 2-7% einer typischen Sitzung. Das Blueprint spart mehr Tokens, als es kostet, weil es Wiederholungsdurchläufe verhindert. Siehe [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Praxiserprobt statt theoretisch**: Jede Regel in diesem Repo existiert, weil ohne sie etwas schiefgelaufen ist. Das „Warum“ zählt mehr als das „Was“.
 

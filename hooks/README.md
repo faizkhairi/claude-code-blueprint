@@ -1,6 +1,6 @@
 # Hooks
 
-17 lifecycle hooks + 2 utility scripts (plus one companion tool, `check-no-dash-file.py`), covering 8 lifecycle events. Hooks are deterministic (they fire every time) vs CLAUDE.md instructions (followed most of the time, but not guaranteed).
+18 lifecycle hooks + 2 utility scripts (plus one companion tool, `check-no-dash-file.py`), covering 8 lifecycle events in the settings template. One of the 18, `limit-resume.sh`, is opt-in: it uses a ninth event, `StopFailure`, and no preset installs it. Hooks are deterministic (they fire every time) vs CLAUDE.md instructions (followed most of the time, but not guaranteed).
 
 ## Hook Lifecycle
 
@@ -23,6 +23,7 @@
 | PostToolUseFailure (MCP) | When an MCP tool fails | mcp-failure-hint.sh | Fallback guidance |
 | PreCompact | Before context compaction | precompact-state.sh | Serialize state to disk; its stdout tells the compaction summary what to keep |
 | Stop | After each response | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | Last defense + metrics + crash recovery |
+| StopFailure (`rate_limit`, opt-in) | The turn ends on a usage limit | limit-resume.sh | Resume the session by itself after the 5-hour limit resets |
 | SessionEnd | Session terminates | session-checkpoint.sh | Guaranteed final save |
 | CwdChanged | Working directory changes | *(not used)* | Auto-load project context on directory switch |
 | FileChanged | External file modification detected | *(not used)* | React to .env changes, config reloads |
@@ -57,7 +58,7 @@ Claude Code currently exposes 33 hook events. The table lists every one, marks t
 | `TaskCreated` | A task is created via `TaskCreate` | | all five |
 | `TaskCompleted` | A task is marked completed | | all five |
 | `Stop` | Claude finishes responding | Yes | all five |
-| `StopFailure` | The turn ends on an API error | | command, http, mcp_tool |
+| `StopFailure` | The turn ends on an API error | Opt-in | command, http, mcp_tool |
 | `TeammateIdle` | An agent-team teammate is about to go idle | | all five |
 | `ConfigChange` | A configuration file changes mid-session | | command, http, mcp_tool |
 | `CwdChanged` | The working directory changes | | command, http, mcp_tool |
@@ -193,6 +194,51 @@ When the hook cannot tell what a push or commit would do (a variable or a substi
 The hooks' own git calls never receive a command-supplied `-c` pair, with one exception: `block-git-push.sh` passes pairs whose key starts with `remote.`, `url.`, `branch.` or `push.` (any case) to the calls that resolve the push target, so `git -c core.fsmonitor=<program> commit` cannot make a hook run a program before you decide. Without Python, `pre-commit-secret-scan.sh` prints a warning on stderr and allows the commit (fail-open, like `block-git-push.sh`).
 
 The three git hooks (these two and `post-commit-review.sh`) start Python only when the command could hold a push or a commit. Any other command, such as `ls`, is let through by a short check in Bash.
+
+## Optional: resume after the 5-hour limit
+
+`limit-resume.sh` continues a session that stopped on the 5-hour usage limit, one to three minutes after the limit resets. It is for the editor extension: in the terminal, use the built-in `autoContinueAtUsageLimit` setting instead.
+
+No preset installs it. It starts work, and uses tokens, while you may be away, so turn it on yourself:
+
+1. Copy the script: `cp hooks/limit-resume.sh ~/.claude/hooks/`. It needs `jq`; without it the hook does nothing.
+2. Merge this into the `hooks` block of `~/.claude/settings.json`. If you already have `SessionEnd` entries, add this one next to them.
+
+```json
+"StopFailure": [
+  {
+    "matcher": "rate_limit",
+    "hooks": [
+      {
+        "type": "command",
+        "command": "bash \"$HOME/.claude/hooks/limit-resume.sh\"",
+        "timeout": 86400,
+        "asyncRewake": true
+      }
+    ]
+  }
+],
+"SessionEnd": [
+  {
+    "hooks": [
+      {
+        "type": "command",
+        "command": "bash \"$HOME/.claude/hooks/limit-resume.sh\" end",
+        "timeout": 15
+      }
+    ]
+  }
+]
+```
+
+What it does and does not do:
+
+- It wakes a session only for the 5-hour limit. A weekly limit never wakes anything, and on a plan without a 5-hour limit the hook has nothing to react to.
+- The tab and the computer must stay open. Closing the tab, `/clear`, or typing a message yourself cancels the wait.
+- At most 3 wakes for one reset, and sessions wake up to 90 seconds apart so they do not all start at once.
+- The wake tells Claude that no new message came from you, and not to go on if it was waiting for your answer. Permission rules and prompts stay as they are.
+- To switch it off without editing settings: `mkdir -p ~/.claude/logs/limit-resume && touch ~/.claude/logs/limit-resume/off`. What it did is in `~/.claude/logs/limit-resume.log` (times and short session ids, no message text).
+- The hooks reference says the exit code of a `StopFailure` hook is ignored. With `asyncRewake` it did wake sessions when this was written (Claude Code 2.1.358), but an update may change that. Then the session just stays stopped, as it would without the hook.
 
 ## Testing Hooks
 

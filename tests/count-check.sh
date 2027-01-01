@@ -527,7 +527,7 @@ preset_card Full     "$N_FULL"
 echo ""
 echo "--- i18n table parity ---"
 
-HOOK_EVENTS='SessionStart|InstructionsLoaded|PreToolUse|PostToolUse|PostToolUseFailure|PreCompact|Stop|SessionEnd'
+HOOK_EVENTS='SessionStart|InstructionsLoaded|PreToolUse|PostToolUse|PostToolUseFailure|PreCompact|Stop|StopFailure|SessionEnd'
 
 # The Hook cell (third field) of every data row in the hooks table, one per line. The
 # table is the first block of consecutive "|" lines that holds a known event row; its

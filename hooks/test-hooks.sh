@@ -22,6 +22,7 @@
 # Section 11 holds context-budget (warn once at 60% and 85%, run against a throwaway HOME).
 # Section 12 holds what status-line prints (run from throwaway folders) and which files
 # notify-file-changed reminds about. Section 13 checks the session-start stale-session warning.
+# Section 14 holds the opt-in limit-resume hook (which limits wake a session, and which never do).
 # A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
@@ -48,7 +49,7 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # new section whose header is not right inside its wrapper fails at once. The check
 # reads lines, not structure: it cannot tell that a section's cases end before its
 # "fi", so keep each section's cases between its wrapper and that "fi".
-LAST_SECTION=13
+LAST_SECTION=14
 
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
@@ -3162,6 +3163,78 @@ else
   ss_check "missing session file" normal
 
   rm -rf "$T13"
+fi
+echo ""
+fi
+
+if section_selected 14; then
+# 14. limit-resume.sh (opt-in): wakes only for a 5-hour limit that has reset.
+echo "--- Limit Resume ---"
+if ! command -v jq >/dev/null 2>&1; then
+  skip "limit-resume: cases need jq"
+else
+  T14=$(mktemp -d)
+  LR_N=0
+  lr_env() {  # run a command with a short clock and throwaway paths; nothing real is written
+    env HOME="$T14/home" LIMIT_RESUME_DIR="$LR_DIR" LIMIT_RESUME_LOG="$T14/log" LIMIT_RESUME_POLL=1 \
+      LIMIT_RESUME_MARGIN=0 LIMIT_RESUME_SPREAD=0 LIMIT_RESUME_GAP=0 LIMIT_RESUME_RETRY=0 "$@"
+  }
+  lr_new()   { LR_N=$((LR_N + 1)); LR_SID=s$LR_N; LR_T=$T14/$LR_SID.jsonl; LR_DIR=$T14/d$LR_N; mkdir -p "$LR_DIR"; : > "$LR_T"; LR_NOW=$(date +%s); lr_human "do it"; }
+  lr_pay()   { jq -cn --arg s "$LR_SID" --arg t "$(winpath "$LR_T")" '{hook_event_name:"StopFailure",error:"rate_limit",session_id:$s,transcript_path:$t}'; }
+  lr_human() { jq -cn --arg c "$1" '{type:"user",origin:{kind:"human"},message:{role:"user",content:$c}}' >> "$LR_T"; }
+  lr_limit() { jq -cn --argjson r "$1" --arg k "${2:-five_hour}" '{type:"assistant",isApiErrorMessage:true,error:"rate_limit",quotaLimits:{status:"rejected",resetsAt:$r,rateLimitType:$k},message:{content:[]}}' >> "$LR_T"; }
+  lr_raw()   { printf '%s\n' "$1" >> "$LR_T"; }
+  lr_run()   { lr_pay | lr_env bash "$HOOKS_DIR/limit-resume.sh" >"$T14/out" 2>"$T14/err"; LR_RC=$?; }
+  lr_wakes() { lr_run; expect "limit-resume: $1" 2 "$LR_RC"; }
+  lr_quiet() { lr_run; expect "limit-resume: $1" "0 silent" "$LR_RC $(cat "$T14/out" "$T14/err" | grep -q . && echo noisy || echo silent)"; }
+  lr_bg()    { { lr_pay | lr_env bash "$HOOKS_DIR/limit-resume.sh" >/dev/null 2>&1; echo $? > "$T14/rc.$1"; } & }
+  lr_owned() { local i; for ((i = 0; i < 60; i++)); do [ -s "$LR_DIR/$LR_SID" ] && return; sleep 0.25; done; }
+  lr_ended() { local i; for ((i = 0; i < 60; i++)); do [ -s "$T14/rc.$1" ] && break; sleep 0.5; done; cat "$T14/rc.$1" 2>/dev/null || echo running; }
+
+  lr_new; lr_limit $((LR_NOW - 5)); lr_wakes "a 5-hour limit that has reset wakes the session"
+  case "$(cat "$T14/err")" in "The 5-hour usage limit has reset"*) got=yes ;; *) got=no ;; esac
+  expect "limit-resume: the wake text is on stderr, with nothing before it" yes "$got"
+  lr_new; lr_limit $((LR_NOW + 4)); lr_wakes "a reset still to come is waited for"
+  expect "limit-resume: no wake before the reset" yes "$([ "$(date +%s)" -ge $((LR_NOW + 4)) ] && echo yes || echo no)"
+  lr_new; lr_limit $((LR_NOW - 5))
+  lr_raw '{"type":"user","origin":{"kind":"task-notification"},"message":{"role":"user","content":"<task-notification>x"}}'
+  lr_raw '{"type":"user","isMeta":true,"message":{"role":"user","content":"meta"}}'
+  lr_raw '{"type":"assistant","isSidechain":true,"message":{"role":"assistant","content":[]}}'
+  lr_raw 'not json'
+  lr_wakes "notification, meta, subagent and broken lines do not cancel"
+
+  lr_new; lr_limit $((LR_NOW - 5)) seven_day; lr_quiet "a weekly limit never wakes"
+  lr_new; lr_limit $((LR_NOW - 5)) overage; lr_quiet "a plan with no 5-hour limit never wakes (another limit type)"
+  lr_new; lr_raw '{"type":"assistant","isApiErrorMessage":true,"error":"rate_limit","message":{"content":[]}}'; lr_quiet "a plan with no 5-hour limit never wakes (no limit details)"
+  lr_new; lr_limit $((LR_NOW + 90000)); lr_quiet "a reset more than 5 h 10 min away is not the 5-hour limit"
+  lr_new; lr_raw '{"type":"assistant","isApiErrorMessage":true,"error":"server_error","message":{"content":[]}}'; lr_quiet "another API error"
+  lr_new; lr_raw '{"type":"assistant","message":{"content":[{"type":"text","text":"5-hour limit, rate_limit, resetsAt 1"}]}}'; lr_quiet "limit words inside a normal reply"
+  lr_new; lr_limit $((LR_NOW - 5)); lr_human continue; lr_quiet "the user already went on"
+  lr_new; rm -f "$LR_T"; lr_quiet "a missing transcript"
+  lr_new; lr_limit $((LR_NOW - 5)); touch "$LR_DIR/off"; lr_quiet "the off switch"
+
+  # PATH holds every tool the hook calls except jq.
+  lr_new; lr_limit $((LR_NOW - 5)); mkdir -p "$T14/nojq"; lr_pay > "$T14/pay"
+  lr_env PATH="$T14/nojq" "$BASH" "$HOOKS_DIR/limit-resume.sh" < "$T14/pay" >"$T14/out" 2>&1; LR_RC=$?
+  expect "limit-resume: without jq it ends quietly" "0 silent" "$LR_RC $([ -s "$T14/out" ] && echo noisy || echo silent)"
+
+  lr_new; echo keep > "$T14/keep"
+  printf '{"session_id":"../keep"}' | lr_env bash "$HOOKS_DIR/limit-resume.sh" end
+  expect "limit-resume: a session id with a path deletes nothing" keep "$(cat "$T14/keep" 2>/dev/null)"
+  lr_new; lr_limit $((LR_NOW - 5)); got=""
+  for _ in 1 2 3 4; do lr_run; got="$got$LR_RC"; done
+  expect "limit-resume: 3 wakes for one reset, then it stops" 2220 "$got"
+
+  lr_new; lr_limit $((LR_NOW + 600)); lr_bg end; lr_owned
+  lr_pay | lr_env bash "$HOOKS_DIR/limit-resume.sh" end
+  lr_new; lr_limit $((LR_NOW + 600)); lr_bg off; lr_owned; touch "$LR_DIR/off"
+  lr_new; lr_limit $((LR_NOW + 600)); lr_bg user; lr_owned; lr_human continue
+  expect "limit-resume: the end of the session stops the wait" 0 "$(lr_ended end)"
+  expect "limit-resume: the off switch stops a wait that is running" 0 "$(lr_ended off)"
+  expect "limit-resume: a typed message stops the wait" 0 "$(lr_ended user)"
+  expect "limit-resume: the log holds no message text" 0 "$(grep -c 'do it' "$T14/log")"
+  wait
+  rm -rf "$T14"
 fi
 echo ""
 fi
