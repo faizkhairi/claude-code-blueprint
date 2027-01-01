@@ -6,6 +6,14 @@ For getting started, see the [root README](../README.md) instead.
 
 ## Contents
 
+### One problem, one page
+
+- [How do I stop Claude Code from pushing to main?](guides/stop-claude-code-pushing-to-main.md)
+- [How do I stop Claude Code from committing secrets?](guides/stop-claude-code-committing-secrets.md)
+- [How do I make Claude Code check its work before saying "done"?](guides/make-claude-code-check-its-work.md)
+- [What should I put in CLAUDE.md?](guides/what-to-put-in-claude-md.md)
+- [How do I keep an agent read-only, and can a hidden prompt change my files?](guides/keep-a-claude-code-agent-read-only.md)
+
 ### Start here
 
 - **[WHY.md](WHY.md)**: Battle stories behind each component

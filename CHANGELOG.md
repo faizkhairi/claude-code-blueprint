@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+### Added
+- `docs/guides/`: five pages that each answer one question, with steps to copy and their limits. They cover pushes to main, committed secrets, checking work before "done", what to put in CLAUDE.md, and keeping an agent read-only.
+
 ### Changed
 - `review-diff` checks six things that apply to any language. Its four Nuxt/Vue checks moved to an example of adding your own stack's rows, a hard delete counts only when the project soft-deletes, and it no longer repeats a secret it finds. It now points to `review-full`, where it used to name a command that does not exist here. `review-full` describes its auth, API call and query checks without framework names.
 - The docs name model families and aliases, not versions, so they do not go stale with each release. Price ratios were checked again on 2027-01-02.
