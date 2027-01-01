@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**, salin hanya yang Anda perlukan, atau pasang preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**, salin hanya yang Anda perlukan, atau pasang preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -163,7 +163,7 @@ Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan v
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: Otomasi siklus hidup yang deterministik (selalu terpicu, tidak seperti aturan CLAUDE.md yang prioritasnya bisa diturunkan model)</summary>
+<summary><strong>20 Hooks</strong>: Otomasi siklus hidup yang deterministik (selalu terpicu, tidak seperti aturan CLAUDE.md yang prioritasnya bisa diturunkan model)</summary>
 
 &nbsp;
 
@@ -185,9 +185,10 @@ Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan v
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Panduan cadangan saat tool MCP gagal |
 | PreCompact | precompact-state.sh | Menyerialisasi state ke disk + memberi tahu ringkasan kompaksi apa yang harus dipertahankan |
 | Stop | pemeriksaan keamanan dan bukti klaim + cost-tracker.sh + session-checkpoint.sh | Pertahanan terakhir + metrik |
+| StopFailure (opsional) | limit-resume.sh | Melanjutkan sesi secara otomatis setelah batas pemakaian 5 jam direset |
 | SessionEnd | session-checkpoint.sh | Penyimpanan akhir yang terjamin |
 
-Ditambah 2 skrip utilitas: `verify-mcp-sync.sh` (pemeriksa konfigurasi MCP) dan `status-line.sh` (status branch/proyek), keduanya di-deploy oleh preset full, serta satu tool pendamping `check-no-dash-file.py` (pembersih gaya penulisan sebelum posting untuk hook `no-dash-check.sh`). File terakhir di folder itu adalah `test-hooks.sh`, harness pengujian lokal, dijalankan dengan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks. File ini satu-satunya yang tidak di-deploy ke `~/.claude/hooks/`, dan tidak dihitung dalam total "19 hooks".
+Ditambah 2 skrip utilitas: `verify-mcp-sync.sh` (pemeriksa konfigurasi MCP) dan `status-line.sh` (status branch/proyek), keduanya di-deploy oleh preset full, serta satu tool pendamping `check-no-dash-file.py` (pembersih gaya penulisan sebelum posting untuk hook `no-dash-check.sh`). File terakhir di folder itu adalah `test-hooks.sh`, harness pengujian lokal, dijalankan dengan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks. File ini satu-satunya yang tidak di-deploy ke `~/.claude/hooks/`, dan tidak dihitung dalam total "20 hooks".
 
 Jalankan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks lolos (lebih dari 1000 pemeriksaan otomatis).
 
@@ -231,7 +232,7 @@ Lihat [rules/README.md](../rules/README.md) untuk membuat rule kustom.
 
 3. **Konteks adalah mata uang**: Setiap token yang dimuat ke konteks adalah token yang tidak tersedia untuk kode Anda. Jaga MEMORY.md di bawah 100 baris. Pindahkan sisanya ke file topik. Gunakan rule dengan cakupan path agar rule yang tidak relevan tidak dimuat.
 
-4. **Hooks gratis, konteks murah**: 19 skrip hook tidak memakai token sama sekali (berjalan di luar konteks Claude). CLAUDE.md menambah ~3300 token per sesi, kira-kira 2-7% dari sesi biasa. Blueprint ini menghemat lebih banyak token daripada yang dikeluarkannya dengan mencegah siklus pengerjaan ulang. Lihat [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks gratis, konteks murah**: 20 skrip hook tidak memakai token sama sekali (berjalan di luar konteks Claude). CLAUDE.md menambah ~3300 token per sesi, kira-kira 2-7% dari sesi biasa. Blueprint ini menghemat lebih banyak token daripada yang dikeluarkannya dengan mencegah siklus pengerjaan ulang. Lihat [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Teruji di lapangan, bukan teoretis**: Setiap rule di repo ini ada karena sesuatu berjalan salah tanpanya. "MENGAPA" lebih penting daripada "APA".
 

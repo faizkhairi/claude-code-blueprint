@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**、必要なものだけコピーするか、プリセット（minimal / standard / core / full）をインストール
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**、必要なものだけコピーするか、プリセット（minimal / standard / core / full）をインストール
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -163,7 +163,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>：決定論的なライフサイクル自動化（毎回必ず発火します。モデルに優先度を下げられることがある CLAUDE.md のルールとは異なります）</summary>
+<summary><strong>20 Hooks</strong>：決定論的なライフサイクル自動化（毎回必ず発火します。モデルに優先度を下げられることがある CLAUDE.md のルールとは異なります）</summary>
 
 &nbsp;
 
@@ -185,9 +185,10 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP ツールが失敗したときのフォールバックガイダンス |
 | PreCompact | precompact-state.sh | 状態をディスクにシリアライズ + 圧縮サマリーに何を残すかを伝える |
 | Stop | セキュリティと主張根拠のチェック + cost-tracker.sh + session-checkpoint.sh | 最終防御 + メトリクス |
+| StopFailure (opt-in) | limit-resume.sh | 5 時間の使用量制限がリセットされた後、セッションを自動で再開する |
 | SessionEnd | session-checkpoint.sh | 保証された最終保存 |
 
-ほかにユーティリティスクリプトが 2 つあります：`verify-mcp-sync.sh`（MCP 設定チェッカー）と `status-line.sh`（ブランチ/プロジェクトステータス）、およびコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前の文章チェック）。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行して、すべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「19 hooks」の合計には含まれません。
+ほかにユーティリティスクリプトが 2 つあります：`verify-mcp-sync.sh`（MCP 設定チェッカー）と `status-line.sh`（ブランチ/プロジェクトステータス）、およびコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前の文章チェック）。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行して、すべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「20 hooks」の合計には含まれません。
 
 すべての hook が動作することを確認するには `bash hooks/test-hooks.sh` を実行してください（1,000件を超える自動チェック）。
 
@@ -231,7 +232,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 3. **コンテキストは通貨である**：コンテキストに読み込まれるすべてのトークンは、コードに使えないトークンです。MEMORY.md は 100 行以下に保ちましょう。topic ファイルに抽出します。パススコープルールを使って、無関係なルールがロードされないようにします。
 
-4. **hook は無料、コンテキストは安い**：19個の hook スクリプトはトークンコストゼロです（Claude のコンテキスト外で実行されます）。CLAUDE.md はセッションあたり約 3,300 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはやり直しサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
+4. **hook は無料、コンテキストは安い**：20個の hook スクリプトはトークンコストゼロです（Claude のコンテキスト外で実行されます）。CLAUDE.md はセッションあたり約 3,300 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはやり直しサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
 
 5. **理論より実戦経験**：このリポジトリのすべてのルールは、それがなければ何か問題が起きたから存在します。「WHY」が「WHAT」より重要です。
 

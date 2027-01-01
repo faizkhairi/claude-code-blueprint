@@ -61,7 +61,7 @@ The bold line at the top of each README, word for word.
 | Latest release | 1.5.1, 2026-12-26 |
 | Agents | 12 |
 | Skills | 22 |
-| Hooks | 19 |
+| Hooks | 20 |
 | Rules | 6 |
 | Presets | minimal, standard, core, full |
 | README languages | 11 |

@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**，只複製你需要的，或安裝預設組合（minimal / standard / core / full）
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**，只複製你需要的，或安裝預設組合（minimal / standard / core / full）
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -163,7 +163,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 </details>
 
 <details>
-<summary><strong>19 個 Hooks</strong>：確定性的生命週期自動化（一定會觸發，不像 CLAUDE.md 的規則可能被模型降低優先順序）</summary>
+<summary><strong>20 個 Hooks</strong>：確定性的生命週期自動化（一定會觸發，不像 CLAUDE.md 的規則可能被模型降低優先順序）</summary>
 
 &nbsp;
 
@@ -185,9 +185,10 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 工具失敗時提供備援指引 |
 | PreCompact | precompact-state.sh | 將狀態序列化到磁碟，並告訴壓縮摘要該保留什麼 |
 | Stop | 安全與主張佐證檢查 + cost-tracker.sh + session-checkpoint.sh | 最後一道防線 + 指標 |
+| StopFailure (opt-in) | limit-resume.sh | 5 小時用量上限重置後自動繼續工作階段 |
 | SessionEnd | session-checkpoint.sh | 保證最後一次儲存 |
 
-另外還有 2 個工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署，以及一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「19 hooks」的總數。
+另外還有 2 個工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署，以及一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「20 hooks」的總數。
 
 執行 `bash hooks/test-hooks.sh` 即可確認所有 hooks 都通過（超過 1,000 項自動化檢查）。
 
@@ -231,7 +232,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 3. **上下文就是貨幣**：載入上下文的每個 token，都是無法留給你程式碼的 token。讓 MEMORY.md 維持在 100 行以內，其餘拆到主題檔案。使用路徑範圍規則，讓無關的規則不會被載入。
 
-4. **Hooks 免費，上下文便宜**：19 個 hook 腳本零 token 成本（在 Claude 的上下文之外執行）。CLAUDE.md 每個工作階段增加約 3,300 個 token，大約是典型工作階段的 2-7%。這份藍圖靠著避免重做循環，省下的 token 比花掉的更多。請參閱 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
+4. **Hooks 免費，上下文便宜**：20 個 hook 腳本零 token 成本（在 Claude 的上下文之外執行）。CLAUDE.md 每個工作階段增加約 3,300 個 token，大約是典型工作階段的 2-7%。這份藍圖靠著避免重做循環，省下的 token 比花掉的更多。請參閱 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 5. **實戰驗證勝過紙上談兵**：本儲存庫中的每條規則，都是因為少了它就出過問題。「為什麼」比「是什麼」更重要。
 

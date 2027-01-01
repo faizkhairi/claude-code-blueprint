@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**, 필요한 것만 복사하거나 프리셋(minimal / standard / core / full)을 설치하세요
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -163,7 +163,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: 결정론적 라이프사이클 자동화(항상 발동하며, 모델이 우선순위를 낮출 수 있는 CLAUDE.md 규칙과 다름)</summary>
+<summary><strong>20 Hooks</strong>: 결정론적 라이프사이클 자동화(항상 발동하며, 모델이 우선순위를 낮출 수 있는 CLAUDE.md 규칙과 다름)</summary>
 
 &nbsp;
 
@@ -185,9 +185,10 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 도구가 실패할 때의 대체 안내 |
 | PreCompact | precompact-state.sh | 상태를 디스크에 직렬화 + 압축 요약에 무엇을 남길지 알림 |
 | Stop | 보안 및 주장 근거 검사 + cost-tracker.sh + session-checkpoint.sh | 최후 방어 + 메트릭 |
+| StopFailure (opt-in) | limit-resume.sh | 5시간 사용량 한도가 초기화되면 세션을 자동으로 이어서 실행 |
 | SessionEnd | session-checkpoint.sh | 최종 저장 보장 |
 
-유틸리티 스크립트 2개가 더 있습니다: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 보조 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 문장 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "19 hooks" 총합에도 포함되지 않습니다.
+유틸리티 스크립트 2개가 더 있습니다: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 보조 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 문장 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "20 hooks" 총합에도 포함되지 않습니다.
 
 `bash hooks/test-hooks.sh`를 실행하여 모든 hooks가 통과하는지 확인하세요 (1,000개가 넘는 자동 검사).
 
@@ -231,7 +232,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 3. **컨텍스트는 통화다**: 컨텍스트에 로드된 모든 토큰은 코드에 사용할 수 없는 토큰입니다. MEMORY.md는 100줄 미만으로 유지하세요. 주제 파일로 추출하세요. 관련 없는 규칙이 로드되지 않도록 경로 범위 규칙을 사용하세요.
 
-4. **Hooks는 무료, 컨텍스트는 저렴**: 19개 hook 스크립트는 토큰 비용 제로입니다 (Claude 컨텍스트 외부에서 실행). CLAUDE.md는 세션당 약 3,300 토큰을 추가합니다. 일반 세션의 약 2-7%입니다. 블루프린트는 재작업 사이클을 방지해서 비용 이상의 토큰을 절약합니다. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) 참조.
+4. **Hooks는 무료, 컨텍스트는 저렴**: 20개 hook 스크립트는 토큰 비용 제로입니다 (Claude 컨텍스트 외부에서 실행). CLAUDE.md는 세션당 약 3,300 토큰을 추가합니다. 일반 세션의 약 2-7%입니다. 블루프린트는 재작업 사이클을 방지해서 비용 이상의 토큰을 절약합니다. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) 참조.
 
 5. **이론 위의 실전**: 이 저장소의 모든 규칙은 그 규칙이 없어서 문제가 생겼기 때문에 존재합니다. "왜"가 "무엇"보다 중요합니다.
 
