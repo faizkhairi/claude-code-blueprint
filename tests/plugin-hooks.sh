@@ -268,6 +268,7 @@ skills_case "skills plugin: hooks in a skill's front matter fail the check" "not
 skills_src sed 's/^user-invocable: true/&\
 allowed-tools: Bash(*)/' "$ROOT/$SRC"
 skills_case "skills plugin: pre-approved tools in a skill fail the check" "not allowed: allowed-tools"
+# shellcheck disable=SC2016  # the backticks are text for the skill file, not a command
 skills_src sed '$ s/$/ !`date`/' "$ROOT/$SRC"
 skills_case "skills plugin: a command that runs on load fails the check" "a command that runs when the skill loads"
 skills_copy; echo x > "$S/README.md LICENSE"

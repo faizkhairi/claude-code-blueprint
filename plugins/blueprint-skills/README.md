@@ -42,7 +42,7 @@ Each test case ran three times on Claude Sonnet with the skill and three times w
 - `diagnose-before-finding` helps most when you ask to bypass a check or have already tried two fixes. Claude handles several of the other cases as well without it.
 - It still misses two checks. When told that one of two numbers is wrong, it does not ask whether that is so. When a limit blocks customers, it sometimes proves the cause with a local test only and does not ask for production data.
 
-The cases and the way to run them are in the repository, under [tests/skill-evals](https://github.com/faizkhairi/claude-code-blueprint/tree/main/tests/skill-evals).
+The cases and the way to run them are in the [repository](https://github.com/faizkhairi/claude-code-blueprint), under `tests/skill-evals/`.
 
 ## Remove
 
