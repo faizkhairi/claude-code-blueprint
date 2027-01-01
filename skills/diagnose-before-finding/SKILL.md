@@ -1,6 +1,6 @@
 ---
 name: diagnose-before-finding
-description: "Gate before calling a mismatch a bug, a review item a MUST FIX, or a guard something to remove or widen: four sourced lines, a repro command that can go red, and a cap on fix attempts. Triggers on: 'diagnose', 'debug', 'root cause', 'why is this wrong', 'data mismatch', 'is this a bug', 'this guard is blocking', 'review finding', 'must fix', 'relay this finding', 'propose a fix'. Not for: a typo, a rename, or implementing a rule the owner of the flow already stated."
+description: "Check before you call something a bug or change it: four sourced lines, a repro command that can go red, and a cap on fix attempts. Use when someone reports a defect or passes on a review or scanner finding, asks to remove, bypass or loosen a check that blocks them, or says an earlier fix did not help. Triggers on: 'diagnose', 'debug', 'root cause', 'why is this wrong', 'is this a bug', 'data mismatch', 'the fix did not work', 'bypass this check', 'this guard is blocking', 'review finding', 'must fix', 'propose a fix'. Not for: a typo, a rename, explaining code, or implementing a rule the owner of the flow already stated."
 user-invocable: true
 argument-hint: "[the finding or symptom to diagnose]"
 ---
@@ -10,6 +10,13 @@ argument-hint: "[the finding or symptom to diagnose]"
 Use this before a review verdict, before a "this is the cause" conclusion, before relaying a subagent's or reviewer's finding as real, and before any change that restores, removes or widens a guard. The failure it prevents: the evidence is real, but it was read as the wrong rule, and a confident fix ships for a bug that was not there.
 
 A finding stays open until each of the four lines below has a source. "Not asked" is an allowed answer. It is not a pass.
+
+## What the reply holds, in this order
+
+1. **Verdict so far**: confirmed, wrong, or open, with the four lines below as its evidence. Say "open" when one of them has no source.
+2. **The check that settles it**: a command, request or query that shows the symptom, and what result means what. If you cannot run it, write it out for the user to run.
+3. **What to take out**: earlier attempts that did not help. Remove them before anything new goes in.
+4. **The fix, last**, and only for a cause that step 2 can confirm. Call it a proposal until that check has run.
 
 ## The four lines
 
@@ -31,7 +38,7 @@ If any line says "not asked" or has no source, the finding is not final: do not 
 
 ## Repro loop
 
-Before forming a theory, have one command you have already run (a test, a curl, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
+Before you call a cause confirmed, have one command you have already run (a test, a curl, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
 
 - **Shrink it.** Remove inputs, callers, config and steps one at a time until removing any remaining one turns it green. What is left is the cause's neighbourhood.
 - **One change at a time.** Test one hypothesis with the smallest change. Never stack a second fix on a failed one: revert the first.
