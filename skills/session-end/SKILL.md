@@ -63,7 +63,7 @@ Entry structure (our actual format):
 
 ## Step 6: Commit and Push Memory, Only When It Has Its Own Repository
 
-Run `git -C ./memory rev-parse --show-prefix`. If it succeeds and prints nothing, the memory folder is its own repository (see `memory/README.md`): stage the changed files there, commit with a descriptive message, and push its current branch. In every other case do not commit or push, and say the files are saved on this machine only. The folder then sits inside a project repository, which may be public or may not allow a push to its main branch.
+Run `git -C ./memory rev-parse --show-prefix`. If it succeeds and prints nothing, the memory folder is its own repository (see `memory/README.md`): stage the changed files there, commit with a descriptive message, and push its current branch. In every other case do not commit or push, and say the files are saved on this machine only. The folder is then in no repository, or inside a project's repository, which may be public or may not allow a push to its main branch.
 
 ## Step 7: Confirm and Close
 

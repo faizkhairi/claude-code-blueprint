@@ -44,7 +44,7 @@ The agent checks OWASP Top 10 plus project-specific patterns (read from `CLAUDE.
 - **Auth gaps**: New endpoints/handlers without an auth check (guard, middleware, decorator, session check)
 - **Soft-delete violations**: Hard DELETE/destroy used instead of soft-delete pattern (check `CLAUDE.md` for convention, e.g., `is_active=false + deleted_at=new Date()`)
 - **Secrets exposure**: Hardcoded tokens, passwords, API keys in code (not .env)
-- **API call patterns**: Direct low-level fetch calls instead of the project's API composable (check `CLAUDE.md`)
+- **API call patterns**: Direct low-level fetch calls instead of the project's own API wrapper (check `CLAUDE.md`)
 - **Navigation patterns**: Raw router calls instead of the framework-specific navigation function (check `CLAUDE.md`)
 - **CORS/headers**: Missing security headers, overly permissive CORS
 - **Dependency CVEs**: Check for known vulnerabilities in changed dependencies

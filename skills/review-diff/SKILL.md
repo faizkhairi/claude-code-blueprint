@@ -34,7 +34,7 @@ Analyze ONLY `+` lines (additions) in the diff. For each pattern below, search t
 | # | Pattern | What to look for | Severity |
 |---|---------|-----------------|----------|
 | 1 | **Filter logic mismatch** | String `===` comparisons where one value could be a prefix of the other (e.g., `'All' === value` when value could be `'All Categories'`). Also: inconsistent use of `startsWith()` vs `===` on the same field across the diff. This requires semantic understanding, not just regex. | HIGH |
-| 2 | **Auth gaps** | A new route, endpoint or request handler with no sign-in or permission check: no guard, middleware, decorator, filter or session check in its file, and none where the router is set up. Read both before you report it. | HIGH |
+| 2 | **Auth gaps** | A new route, endpoint or request handler with no sign-in or permission check: no guard, middleware, decorator, filter or session check on the handler itself, on its controller or route group, or where the router is set up. Read all three before you report it. A check on another route in the same file does not count. | HIGH |
 | 3 | **Soft-delete violations** | A hard delete (`DELETE FROM`, or the ORM's delete or destroy call) in a project that soft-deletes. Look for the convention in `CLAUDE.md` or the schema (`is_active`, `deleted_at`). If the project has none, a hard delete is not a finding. | CRITICAL |
 | 4 | **Secrets in diff** | A password, token, secret, API key or connection string set to a quoted literal instead of read from the environment or a secret store. Name the file and line, and do not repeat the value. | CRITICAL |
 | 5 | **N+1 queries** | A database query inside a loop or a per-item callback (`for`, `while`, `map`, `each`), so each item costs one round trip. Fetch the rows in one query, or load the relation up front. | HIGH |
@@ -57,7 +57,7 @@ For each finding, extract:
 - **File**: from the diff `+++ b/...` header
 - **Line**: calculate from `@@ -X,Y +Z,W @@` hunk headers by counting `+` lines
 - **Pattern**: the pattern name from the table above
-- **Finding**: the specific line or code that triggered the match
+- **Finding**: the specific line or code that triggered the match. For a secret, mask the value (`apiKey: '***'`)
 - **Recommendation**: what to change
 
 Output format:

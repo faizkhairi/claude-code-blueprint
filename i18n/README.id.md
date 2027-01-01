@@ -56,7 +56,7 @@ Untuk semua opsi instalasi (fork / clone / cherry-pick / preset) beserta daftar 
 
 **Baru mengenal Claude Code, atau ingin versi dengan panduan?** **[Panduan pemula](../GETTING-STARTED.md)** menuntun Anda langkah demi langkah melalui hal yang sama. Penasaran blueprint ini cocok untuk siapa? Lihat [Who Is This For](#who-is-this-for) di bawah.
 
-Jika ini menghemat waktu Anda dari pengerjaan ulang, [sebuah bintang](https://github.com/faizkhairi/claude-code-blueprint) membantu orang lain menemukannya.
+Jika ini membuat Anda tidak perlu mengerjakan ulang, [sebuah bintang](https://github.com/faizkhairi/claude-code-blueprint) membantu orang lain menemukannya.
 
 ---
 
