@@ -1014,7 +1014,7 @@ run_doctor() {
               fi ;;
             UNCHECKED) doc_info "settings.json: ${rest} hook command(s) use a path this check cannot resolve (a variable other than HOME, or a relative path); not checked" ;;
             PLUGIN_DOUBLE) doc_warn "The enabled blueprint-guards plugin ships ${rest}, which settings.json also wires, so each runs twice (Claude Code does not deduplicate a plugin's hook against yours). Pick one path: remove those hooks from settings.json, or disable the plugin." ;;
-            SKILL_DOUBLE) doc_warn "The enabled blueprint-skills plugin ships ${rest}, which is also in ~/.claude/skills, so Claude Code lists each twice. Keep one: delete that folder in ~/.claude/skills, or disable the plugin." ;;
+            SKILL_DOUBLE) doc_warn "The enabled blueprint-skills plugin ships ${rest}, which is also in ~/.claude/skills, so Claude Code lists each twice. Keep one: delete that folder in ~/.claude/skills, or, if you changed your copy, keep it and disable the plugin." ;;
             PLUGIN)    doc_info "blueprint-guards plugin enabled; settings.json wires none of its guards" ;;
           esac
         done <<EOF

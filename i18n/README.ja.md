@@ -312,7 +312,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-中身はテキストファイル 2 つだけで、hook、スクリプト、サーバーは含みません。`setup.sh` でこれらの skill をコピー済みの場合、プラグインは入れないでください。Claude Code の一覧に同じ skill が 2 回表示されます。テスト結果: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+中身はプレーンテキストの skill 2 つだけで、hook、スクリプト、サーバーは含みません。`setup.sh` でこれらの skill をコピー済みの場合、プラグインは入れないでください。Claude Code の一覧に同じ skill が 2 回表示されます。テスト結果: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
 
 **推奨事項：** このブループリントを導入する場合、インストール済みプラグインを監査して、以下を実行するプラグインを無効にしてください：
 1. CLAUDE.md または settings.json hook をオーバーライド

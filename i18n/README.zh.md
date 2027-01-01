@@ -312,7 +312,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-内容只有两个文本文件，没有 hooks、脚本或服务器。如果 `setup.sh` 已经复制过这些 skills，就不要再安装插件，否则 Claude Code 会把每个 skill 列出两次。测试结果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+内容只有这两个纯文本的 skills，没有 hooks、脚本或服务器。如果 `setup.sh` 已经复制过这些 skills，就不要再安装插件，否则 Claude Code 会把每个 skill 列出两次。测试结果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
 
 **建议：** 如果采用此蓝图，审计已安装的插件并禁用符合以下任一情况的插件：
 1. 覆盖 CLAUDE.md 或 settings.json hooks

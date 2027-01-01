@@ -312,7 +312,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-텍스트 파일 두 개만 들어 있으며 hook, 스크립트, 서버는 없습니다. `setup.sh`로 이 skill들을 이미 복사했다면 플러그인은 설치하지 마세요. Claude Code 목록에 각각 두 번씩 표시됩니다. 테스트 결과: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+일반 텍스트로 된 skill 두 개만 들어 있으며 hook, 스크립트, 서버는 없습니다. `setup.sh`로 이 skill들을 이미 복사했다면 플러그인은 설치하지 마세요. Claude Code 목록에 각각 두 번씩 표시됩니다. 테스트 결과: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
 
 **권장사항:** 이 블루프린트를 도입하면 설치된 플러그인을 감사하고 다음 중 하나에 해당하는 플러그인을 비활성화하세요:
 1. CLAUDE.md나 settings.json hooks를 덮어씁니다

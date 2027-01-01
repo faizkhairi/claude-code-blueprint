@@ -312,7 +312,7 @@ Plugin ini hanya membawa hooks: tanpa CLAUDE.md, agents, skills, atau rules. Pil
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-Isinya hanya dua berkas teks: tanpa hooks, skrip, atau server. Jika `setup.sh` sudah menyalin skill ini, jangan pasang pluginnya, karena Claude Code akan menampilkan masing-masing dua kali. Hasil pengujian: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+Isinya hanya kedua skill itu dalam bentuk teks biasa: tanpa hooks, skrip, atau server. Jika `setup.sh` sudah menyalin skill ini, jangan pasang pluginnya, karena Claude Code akan menampilkan masing-masing dua kali. Hasil pengujian: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
 
 **Rekomendasi:** Jika Anda mengadopsi blueprint ini, audit plugin yang terpasang dan nonaktifkan yang:
 1. Menimpa CLAUDE.md atau hooks di settings.json

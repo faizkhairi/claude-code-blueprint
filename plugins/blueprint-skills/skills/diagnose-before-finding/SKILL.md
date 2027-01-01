@@ -60,7 +60,7 @@ Tag every temporary log line with a unique marker, for example `[DEBUG-7f3a]` (4
 
 ## Guards
 
-Do not remove, widen or restore a guard until lines 2 and 4 are answered. A guard that fires is the system reporting a condition: diagnose the condition before touching the guard. If the user still wants it gone, give the removal last, with what it will no longer protect. When the value the guard compares against is resolved at runtime (a config row, a flag, an environment variable), read the live value in every environment the finding covers; a value mocked in a test is not that environment's value.
+Do not remove, widen or restore a guard until lines 2 and 4 are answered. A guard that fires is the system reporting a condition: diagnose the condition before touching the guard. If the user still wants it gone while a line is unanswered, say which one, then give the removal last, with what it will no longer protect. When the value the guard compares against is resolved at runtime (a config row, a flag, an environment variable), read the live value in every environment the finding covers; a value mocked in a test is not that environment's value.
 
 ## Source
 

@@ -312,7 +312,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-內容只有兩個文字檔，沒有 hooks、指令碼或伺服器。如果 `setup.sh` 已經複製過這些 skills，就不要再安裝外掛，否則 Claude Code 會把每個 skill 列出兩次。測試結果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+內容只有這兩個純文字的 skills，沒有 hooks、指令碼或伺服器。如果 `setup.sh` 已經複製過這些 skills，就不要再安裝外掛，否則 Claude Code 會把每個 skill 列出兩次。測試結果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
 
 **建議：** 如果你採用這份藍圖，請檢查已安裝的外掛，並停用符合以下任一情況的外掛：
 1. 覆寫 CLAUDE.md 或 settings.json 的 hooks

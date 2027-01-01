@@ -312,7 +312,7 @@ O plugin traz apenas hooks: sem CLAUDE.md, agents, skills nem rules. Escolha um 
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-Ele contém só dois arquivos de texto: sem hooks, scripts ou servidores. Se o `setup.sh` já copiou esses skills, não instale o plugin, ou o Claude Code vai listar cada um duas vezes. Resultados dos testes: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+Ele contém só os dois skills em texto puro: sem hooks, scripts ou servidores. Se o `setup.sh` já copiou esses skills, não instale o plugin, ou o Claude Code vai listar cada um duas vezes. Resultados dos testes: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
 
 **Recomendação:** se você adotar este blueprint, audite os plugins instalados e desative os que:
 1. Sobrescrevem o CLAUDE.md ou os hooks do settings.json

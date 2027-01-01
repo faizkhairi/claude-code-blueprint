@@ -312,7 +312,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 /plugin install blueprint-skills@claude-code-blueprint
 ```
 
-Внутри только два текстовых файла: без hooks, скриптов и серверов. Если `setup.sh` уже скопировал эти skills, не ставьте плагин, иначе Claude Code покажет каждый из них дважды. Результаты тестов: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+Внутри только эти два skills в виде простого текста: без hooks, скриптов и серверов. Если `setup.sh` уже скопировал эти skills, не ставьте плагин, иначе Claude Code покажет каждый из них дважды. Результаты тестов: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
 
 **Рекомендация:** если вы внедряете этот blueprint, проверьте установленные плагины и отключите те, которые:
 1. Переопределяют CLAUDE.md или hooks в settings.json

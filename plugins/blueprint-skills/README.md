@@ -27,7 +27,7 @@ In a Claude Code session:
 
 ## What it reads and sends
 
-The plugin is two text files with instructions. It has no hooks, scripts or servers, and it sends nothing anywhere itself. The skills tell Claude to read the code in your project that the question is about. Claude Code's own permission prompts apply as usual. `elicit-requirements` saves the summary only after you confirm it.
+The plugin is two skills written as plain text. It has no hooks, scripts or servers, and it sends nothing anywhere itself. The skills tell Claude to read the code in your project that the question is about. Claude Code's own permission prompts apply as usual. `elicit-requirements` saves the summary only after you confirm it.
 
 ## Does it help?
 
@@ -40,7 +40,7 @@ Each test case ran three times on Claude Sonnet with the skill and three times w
 
 - These are our own cases, and we changed the wording after seeing earlier results on most of them. Expect a smaller gain on your work.
 - `diagnose-before-finding` helps most when you ask to bypass a check or have already tried two fixes. Claude handles several of the other cases as well without it.
-- It missed two checks in every run. When told that one of two numbers is wrong, it does not ask whether that is so. When a limit blocks customers, it proves the cause with a local test and does not ask for production data.
+- It still misses two checks. When told that one of two numbers is wrong, it does not ask whether that is so. When a limit blocks customers, it sometimes proves the cause with a local test only and does not ask for production data.
 
 The cases and the way to run them are in the repository, under [tests/skill-evals](https://github.com/faizkhairi/claude-code-blueprint/tree/main/tests/skill-evals).
 

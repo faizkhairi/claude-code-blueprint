@@ -12,6 +12,7 @@ claude plugin eval /tmp/skill-evals/plugin --scaffold --model sonnet --judge-mod
 ```
 
 - Start with one case: add `--case diagnose-blocking-guard`.
+- The first run asks whether you trust the folder, because each case runs a small `setup.sh`. Read those first, or pass `--trust-plugin` when there is no terminal to ask in.
 - `--scaffold` is needed. Each case copies its `project/` folder into the empty workspace, and without it Claude has no code to read.
 - Keep `--judge-model sonnet`. The default judge gave opposite verdicts on nearly the same answer.
 - The `quiet-on` cases check that a skill does not start when it has nothing to add.

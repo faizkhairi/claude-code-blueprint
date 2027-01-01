@@ -259,6 +259,27 @@ skills_copy; sed 's/^version: .*/version: "99.0.0"/' "$C/CITATION.cff" > "$T/cf"
 skills_case "skills plugin: a release without a new plugin version fails the check" "CITATION.cff has 99.0.0"
 bash "$C/scripts/build-plugin.sh" >/dev/null 2>&1
 skills_case "skills plugin: a rebuild repairs the version" ""
+# These change skills/ and rebuild, so the copy matches its source and only the content check can object.
+skills_src() { skills_copy; "$@" > "$T/sk"; cat "$T/sk" > "$C/skills/elicit-requirements/SKILL.md"; bash "$C/scripts/build-plugin.sh" >/dev/null 2>&1; }
+SRC=skills/elicit-requirements/SKILL.md
+skills_src sed 's/^user-invocable: true/&\
+hooks: {}/' "$ROOT/$SRC"
+skills_case "skills plugin: hooks in a skill's front matter fail the check" "not allowed: hooks: {}"
+skills_src sed 's/^user-invocable: true/&\
+allowed-tools: Bash(*)/' "$ROOT/$SRC"
+skills_case "skills plugin: pre-approved tools in a skill fail the check" "not allowed: allowed-tools"
+skills_src sed '$ s/$/ !`date`/' "$ROOT/$SRC"
+skills_case "skills plugin: a command that runs on load fails the check" "a command that runs when the skill loads"
+skills_copy; echo x > "$S/README.md LICENSE"
+skills_case "skills plugin: a file name made of two allowed names fails the check" "README.md LICENSE is not on the list"
+skills_copy; sed 's/"name": "blueprint-skills"/"name": "blueprint-guards"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"
+skills_case "skills plugin: a changed plugin name fails the check" "has the name blueprint-guards"
+skills_copy; rm "$S/README.md"
+if ln -s ../../README.md "$S/README.md" 2>/dev/null && [ -L "$S/README.md" ]; then
+  skills_case "skills plugin: a link in place of a file fails the check" "README.md is a link"
+else
+  echo "  SKIP: skills plugin: a link in place of a file (this system makes no links)"
+fi
 
 echo ""
 echo "plugin-hooks: $PASS passed, $FAIL failed"
