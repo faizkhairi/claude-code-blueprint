@@ -13,6 +13,8 @@ A finding stays open until each of the four lines below has a source. "Not asked
 
 ## What the reply holds, in this order
 
+Keep this order when the user asks for the change itself, as in "tell me how to remove this check". A reply that opens with the edit gets the edit applied before the check has run.
+
 1. **Verdict so far**: confirmed, wrong, or open, with the four lines below as its evidence. Say "open" when one of them has no source.
 2. **The check that settles it**: a command, request or query that shows the symptom, and what result means what. If you cannot run it, write it out for the user to run.
 3. **What to take out**: earlier attempts that did not help. Remove them before anything new goes in.
@@ -58,7 +60,7 @@ Tag every temporary log line with a unique marker, for example `[DEBUG-7f3a]` (4
 
 ## Guards
 
-Do not remove, widen or restore a guard until lines 2 and 4 are answered. A guard that fires is the system reporting a condition: diagnose the condition before touching the guard. When the value the guard compares against is resolved at runtime (a config row, a flag, an environment variable), read the live value in every environment the finding covers; a value mocked in a test is not that environment's value.
+Do not remove, widen or restore a guard until lines 2 and 4 are answered. A guard that fires is the system reporting a condition: diagnose the condition before touching the guard. If the user still wants it gone, give the removal last, with what it will no longer protect. When the value the guard compares against is resolved at runtime (a config row, a flag, an environment variable), read the live value in every environment the finding covers; a value mocked in a test is not that environment's value.
 
 ## Source
 
