@@ -273,6 +273,14 @@ Then grow into the rest with this order:
 
 ## Common Questions
 
+**Here with one problem?** Each page has the answer first, then steps to copy:
+
+- [How do I stop Claude Code from pushing to main?](docs/guides/stop-claude-code-pushing-to-main.md)
+- [How do I stop Claude Code from committing secrets?](docs/guides/stop-claude-code-committing-secrets.md)
+- [How do I make Claude Code check its work before saying "done"?](docs/guides/make-claude-code-check-its-work.md)
+- [What should I put in CLAUDE.md?](docs/guides/what-to-put-in-claude-md.md)
+- [Can a hidden prompt or a subagent change my files, and how do I keep an agent read-only?](docs/guides/keep-a-claude-code-agent-read-only.md)
+
 **Works with my framework?** Yes. The blueprint is framework-agnostic: it configures Claude Code, not your stack. [More...](FAQ.md#what-framework-or-language-does-this-work-with)
 
 **Too advanced for me?** No. Start with one file (CLAUDE.md). Add more only when you need it. [More...](FAQ.md#im-a-juniorintermediate-developer-is-this-for-me)

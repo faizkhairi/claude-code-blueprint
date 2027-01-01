@@ -46,6 +46,8 @@ The user typically does one of three things:
 
 ## How to help the user
 
+**If the user has one specific problem** (Claude pushes to main, commits secrets, says "done" too early, what belongs in CLAUDE.md, a read-only agent): open the matching page in [docs/guides/](docs/guides/README.md). Each has the answer first, then steps to copy and their limits.
+
 **If the user asks "what is this?"**: explain it's a library of copy-paste files, not software to install. Point them to README.md.
 
 **If the user asks "how do I set this up?"**: ask their skill level first (beginner / experienced). Beginners -> GETTING-STARTED.md. Experienced -> SETUP.md or `./setup.sh --preset=standard`.

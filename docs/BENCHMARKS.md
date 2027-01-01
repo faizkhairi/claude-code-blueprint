@@ -40,10 +40,10 @@ Measured from the shipped files by [`tests/token-budget.sh`](../tests/token-budg
 | **skills/review-full** | 5.8 KB | ~1,490 tokens | When you ask for a review | 0-1 per session |
 | **skills/deploy-check** | 2.6 KB | ~650 tokens | When you mention deploying | 0-1 per session |
 | **skills/test-check** | 2.1 KB | ~540 tokens | When you mention testing | 0-1 per session |
-| **Hooks (all, zero-token)** | N/A | **Zero** | Run as external processes | Every relevant event |
+| **Hooks (scripts, zero-token)** | N/A | **Zero** | Run as external processes | Every relevant event |
 | **Agents (per spawn)** | Varies | Full context window | Only when invoked | 0-3 per session |
 
-> **Key insight:** Hooks are the blueprint's primary enforcement mechanism AND they cost zero tokens. This is by design: enforcement that costs nothing means you never have to choose between safety and budget.
+> **Key insight:** Hooks are the blueprint's primary enforcement mechanism AND the script hooks cost zero tokens. The one exception is the optional `Stop` prompt, which makes one Sonnet call per response. This is by design: enforcement that costs nothing means you never have to choose between safety and budget.
 
 ### Always Loaded, Per Preset
 
@@ -103,7 +103,7 @@ Different billing models mean different optimization strategies.
 Subscription plans measure usage in messages/interactions rather than raw tokens. The blueprint's impact on your usage quota is minimal because:
 
 1. **CLAUDE.md loads once per session**: it's a fixed cost, not per-message
-2. **Hooks consume zero usage**: they run outside Claude's context entirely
+2. **Script hooks consume zero usage**: they run outside Claude's context entirely (the `Stop` prompt is the exception)
 3. **Rules and skills load on-demand**: only when relevant, not every message
 4. **The biggest usage consumers are agents**: each spawn is like starting a mini-session
 

@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [Unreleased]
 
 ### Added
+- `docs/guides/`: five pages that each answer one question, with steps to copy and their limits. They cover pushes to main, committed secrets, checking work before "done", what to put in CLAUDE.md, and keeping an agent read-only.
 - `hooks/limit-resume.sh`, an opt-in `StopFailure` hook that continues a session after the 5-hour usage limit resets, for the editor extension, where the built-in `autoContinueAtUsageLimit` has no effect. Weekly limits never wake a session. No preset installs it; the settings block is in `hooks/README.md`.
 
 ### Changed
