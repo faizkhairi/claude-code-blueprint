@@ -1,6 +1,6 @@
 # How do I make Claude Code check its work before saying "done"?
 
-Tell it in `CLAUDE.md` which check proves each kind of work, and that it must quote the result. Then add a `Stop` hook that runs your tests and sends Claude back to work when they fail, because an instruction can be forgotten and a hook cannot.
+Tell it in `CLAUDE.md` which check proves each kind of work, and that it must quote the result. Then add a `Stop` hook, a script that runs your tests when Claude is about to finish and sends it back to work when they fail. Claude can forget an instruction. It cannot skip the hook.
 
 ## 1. Say what counts as proof
 
@@ -29,7 +29,7 @@ The last table row matters more than it looks. Tests can pass on a function that
 
 A `Stop` hook runs when Claude is about to end its turn. Exit code 2 [keeps it working](https://code.claude.com/docs/en/hooks) and shows it the error.
 
-Save this as `.claude/hooks/tests-before-done.sh`:
+Save this as `.claude/hooks/tests-before-done.sh`, and replace `npm test` with your own test command:
 
 ```bash
 #!/bin/bash
@@ -47,7 +47,7 @@ fi
 exit 0
 ```
 
-Add it to `.claude/settings.json`:
+Add it to `.claude/settings.json`. If the file already exists, add the new lines inside the `hooks` key it has. Do not paste a second `hooks` block, because only one of the two would count.
 
 ```json
 {
@@ -67,6 +67,8 @@ Add it to `.claude/settings.json`:
 }
 ```
 
+On Windows, install [Git for Windows](https://git-scm.com/downloads) first, because the hook runs in bash. Type `/hooks` in Claude Code to see that it loaded.
+
 We ran the script in four situations:
 
 | Situation | Result |
@@ -76,19 +78,25 @@ We ran the script in four situations:
 | Nothing changed | Tests are skipped |
 | Claude was already sent back once | Claude stops, even if tests still fail |
 
-We also ran it in a real session with a broken `sum` function, asked for an unrelated text file, and told Claude to fix anything a hook reported. The hook sent Claude back, it fixed the function, and the tests passed.
+We also tried it in a real session. The project had a broken `sum` function. We asked Claude for an unrelated text file, and to fix anything a hook reported. The hook sent Claude back, Claude fixed the function, and the tests passed.
 
-Stopping after one retry is a choice. It prevents a loop, and it means the hook gives Claude one more try, not unlimited ones. Pick a fast test command: this runs at the end of every turn that leaves uncommitted changes.
+What it does not catch:
+
+- **Work that is already committed.** The hook looks for uncommitted changes, so it skips the tests after a commit. It also needs a git repository.
+- **Slow tests.** When they take longer than `timeout` (120 seconds here), Claude stops as if nothing was wrong. Raise the number, or pick a faster test command. It runs at the end of every turn that leaves uncommitted changes.
+- **A second failure.** Claude gets one more try, not unlimited ones. That is what prevents a loop.
 
 ## 3. Check the claim as well as the code
 
 Tests say nothing about "I updated the docs" or "it is deployed". The [settings template](../../examples/settings-template.json) in this repo has a second kind of `Stop` hook: a prompt that reads Claude's last message and objects when it claims something is done without showing evidence.
 
-It calls a model after every reply, so it costs usage. [BENCHMARKS.md](../BENCHMARKS.md) has the numbers. Start with step 2 and add this if unproven claims still get through.
+It makes one Sonnet call after every reply, so it costs usage. Start with section 2 and add this if unproven claims still get through. The two share one retry: if the prompt sends Claude back first, the test hook above does not run again in that turn.
 
 ## 4. Use a second reader for bigger work
 
-The session that wrote the code tends to agree with itself. For a large change, ask for a review by a subagent that sees only the diff and the requirement. This repo has two ready to copy: [code-reviewer](../../agents/code-reviewer.md) for a diff and [verify-plan](../../agents/verify-plan.md) for a plan. Check what they report before you act on it. Reviewers are wrong sometimes too.
+The session that wrote the code tends to agree with itself. For a large change, ask for a review by a subagent (a separate Claude with its own empty context) that sees only the diff and the requirement. This repo has two ready to copy: [code-reviewer](../../agents/code-reviewer.md) for a diff and [verify-plan](../../agents/verify-plan.md) for a plan. Neither has a shell, so paste the diff or the plan into the request. `code-reviewer` keeps notes, which also lets it write files. Delete its `memory:` line if you want it [read-only](keep-a-claude-code-agent-read-only.md).
+
+Check what they report before you act on it. Reviewers are wrong sometimes too.
 
 ---
 

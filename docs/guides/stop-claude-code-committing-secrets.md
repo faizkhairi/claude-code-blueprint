@@ -11,7 +11,9 @@ brew install gitleaks       # macOS
 winget install gitleaks     # Windows
 ```
 
-On Linux, download it from the [releases page](https://github.com/gitleaks/gitleaks/releases).
+On Linux, download it from the [releases page](https://github.com/gitleaks/gitleaks/releases) and put it in a folder on your `PATH`, such as `/usr/local/bin`.
+
+Open a new terminal and run `gitleaks version`. When it prints a number, restart Claude Code so that it finds gitleaks too.
 
 ## 2. Scan every commit with a git hook
 
@@ -22,20 +24,27 @@ This covers commits from Claude, from you and from any other tool. Save it as `.
 exec gitleaks git --pre-commit --staged --redact --no-banner
 ```
 
-Turn it on, once per clone:
+First check whether the project already uses git hooks:
+
+```bash
+git config core.hooksPath   # prints a path if a hook manager such as Husky is set up
+ls .git/hooks               # files without .sample are hooks in use
+```
+
+If you see either, add the script to that hook folder instead. The commands below switch git to a new folder, and the old hooks stop running.
+
+If you see neither, turn it on, once per clone:
 
 ```bash
 chmod +x .githooks/pre-commit
 git config core.hooksPath .githooks
 ```
 
-`core.hooksPath` replaces the folder git reads hooks from. If you use Husky or another hook manager, put the gitleaks line there instead.
-
-In our test with gitleaks 8.30.1, a staged file holding a made-up GitHub token was blocked. The same file reading the token from the environment was committed.
+In our test with gitleaks 8.30.1, a commit with a made-up GitHub token was blocked. After we changed the file to read the token from an environment variable, the commit went through.
 
 ## 3. Scan Claude's commits even with `--no-verify`
 
-`git commit --no-verify` skips git hooks. A Claude Code hook runs before the command does, so that flag does not turn it off. [pre-commit-secret-scan.sh](../../hooks/pre-commit-secret-scan.sh) scans what the commit would record and blocks it when gitleaks finds something. The secret is hidden in the message Claude sees.
+`git commit --no-verify` skips git hooks. A Claude Code hook is a script that Claude Code runs before the command, so that flag does not turn it off. [pre-commit-secret-scan.sh](../../hooks/pre-commit-secret-scan.sh) scans what the commit would record and blocks it when gitleaks finds something. The secret is hidden in the message Claude sees.
 
 Install it with the [guards plugin](../../plugins/blueprint-guards/README.md):
 
@@ -44,7 +53,9 @@ Install it with the [guards plugin](../../plugins/blueprint-guards/README.md):
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-It needs bash, Python 3 and gitleaks. If gitleaks or Python is missing, it prints a note and **lets the commit through**, so check step 1 first.
+It needs bash, Python 3 and gitleaks. If gitleaks or Python is missing, it **lets the commit through**, and you may not see any message. Test it once: ask Claude to commit a file with a made-up token.
+
+It reads the command Claude is about to run, so it has gaps. It does not see a secret written to a new file in the same command line, or a commit started from inside another program. Keep the git hook from section 2 as well.
 
 ## 4. Keep `.env` out of git
 
@@ -56,7 +67,7 @@ Add this to `.gitignore`:
 !.env.example
 ```
 
-If `.env` was committed before, `.gitignore` does not remove it. Run `git rm --cached .env`, then treat what it held as leaked.
+If `.env` was committed before, `.gitignore` does not remove it. Run `git rm --cached .env`, commit that, then treat what the file held as leaked.
 
 ## 5. Keep `.env` away from Claude's file tools
 
@@ -65,16 +76,27 @@ Add this to `.claude/settings.json`:
 ```json
 {
   "permissions": {
-    "deny": ["Read(.env)", "Read(.env.*)", "Read(./secrets/**)"]
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(./secrets/**)"
+    ]
   }
 }
 ```
 
-This stops [Claude's built-in file tools](https://code.claude.com/docs/en/permissions). It is not a wall: a script that Claude runs can still open the file. It blocks `.env.example` too, so remove the second entry if Claude needs to read that one.
+If the file already exists, add the new lines inside the `permissions` key it has. Do not paste a second `permissions` block, because only one of the two would count.
 
-## 6. Turn on push protection
+The line with `!` is an exception: it keeps `.env.example` readable, and it must come after the line it makes an exception to.
 
-GitHub [blocks pushes that contain known secret formats to public repositories](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection), on by default for your account. Treat it as the last net. By the time it fires, the secret is already in your local history.
+This stops [Claude's built-in file tools](https://code.claude.com/docs/en/permissions). It is not a wall: a script that Claude runs can still open the file.
+
+## 6. Know what GitHub blocks
+
+GitHub [refuses a push to a public repository](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection) when it contains a known secret format. This is on by default for your account, and the person pushing can choose to go past it. A private repository needs GitHub Secret Protection, which is off by default.
+
+Treat it as the last net. By the time it fires, the secret is already in your local history.
 
 ## A secret already got in. What now?
 

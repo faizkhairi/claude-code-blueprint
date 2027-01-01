@@ -279,7 +279,7 @@ Then grow into the rest with this order:
 - [How do I stop Claude Code from committing secrets?](docs/guides/stop-claude-code-committing-secrets.md)
 - [How do I make Claude Code check its work before saying "done"?](docs/guides/make-claude-code-check-its-work.md)
 - [What should I put in CLAUDE.md?](docs/guides/what-to-put-in-claude-md.md)
-- [How do I keep an agent read-only, and can a hidden prompt change my files?](docs/guides/keep-a-claude-code-agent-read-only.md)
+- [Can a hidden prompt or a subagent change my files, and how do I keep an agent read-only?](docs/guides/keep-a-claude-code-agent-read-only.md)
 
 **Works with my framework?** Yes. The blueprint is framework-agnostic: it configures Claude Code, not your stack. [More...](FAQ.md#what-framework-or-language-does-this-work-with)
 

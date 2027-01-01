@@ -4,7 +4,10 @@ Put in what Claude cannot work out from the code: your commands, the rules your 
 
 ## A starter you can paste
 
-Save this as `CLAUDE.md` in your project root and replace every line with your own:
+Save this as `CLAUDE.md` in your project root and replace every line with your own.
+
+- **Already have a `CLAUDE.md`?** Add the sections you are missing. Do not overwrite it.
+- **Already have an `AGENTS.md`?** Put `@AGENTS.md` on the first line of the new file. Without that line, [Claude reads only `CLAUDE.md`](https://code.claude.com/docs/en/memory) once both exist.
 
 ```markdown
 # Project
@@ -31,7 +34,7 @@ Online shop. TypeScript API in `api/`, React app in `web/`, PostgreSQL.
 - The dev server does not reload after a change in `api/config/`. Restart it.
 ```
 
-To check that Claude reads it, start a new session and ask, "What command runs the tests here?" It should answer with your command.
+To check that Claude loads it, start a new session, type `/context all` and look for the file under **Memory files**.
 
 ## What earns a line
 
@@ -43,9 +46,9 @@ Ask one question about each line: **would Claude get this wrong without it?**
 | A rule with a name or path in it | "Write clean code" |
 | A trap that cost you an hour | How the framework works |
 | What must never happen, and what to do instead | Anything your linter already checks |
-| | Passwords, keys and customer names |
+| A pointer to where secrets are kept | Passwords, keys and customer names |
 
-Make a line something you could check. "Use 2-space indentation" works. "Format code properly" does not.
+Write each line so that you can check whether Claude followed it. "Use 2-space indentation" works. "Format code properly" does not.
 
 ## Where the rest goes
 
@@ -55,12 +58,12 @@ Make a line something you could check. "Use 2-space indentation" works. "Format 
 | Your own preferences, every project | `~/.claude/CLAUDE.md` |
 | Your own notes, this project only | `CLAUDE.local.md`, listed in `.gitignore` |
 | A rule for some files only | `.claude/rules/`, with `paths:` at the top |
-| A procedure with several steps | A skill |
-| Something that must never happen | A hook or a permission rule |
+| A procedure with several steps | A skill: a folder in `.claude/skills/` that Claude opens when the task needs it |
+| Something that must never happen | A hook (a script that can block an action) or a permission rule |
 
 The last row is the one people miss. Claude treats `CLAUDE.md` as [context, not as enforced configuration](https://code.claude.com/docs/en/memory). If breaking a rule would hurt, back it with something that blocks. See [stopping a push to main](stop-claude-code-pushing-to-main.md) and [stopping a committed secret](stop-claude-code-committing-secrets.md).
 
-A rule for some files only looks like this, and loads when Claude works with a matching file:
+A rule for some files only looks like this. Save it as `.claude/rules/api.md`, and it loads when Claude works with a matching file:
 
 ```markdown
 ---
@@ -79,4 +82,4 @@ Do not copy a whole template, including ours, without reading it. The [CLAUDE.md
 
 ---
 
-More from this repo: [all guides](README.md), [example rules for some files only](../../rules/), [presets for solo, team and CI](../PRESETS.md)
+More from this repo: [all guides](README.md), [example rules](../../rules/), [presets for solo, team and CI](../PRESETS.md)

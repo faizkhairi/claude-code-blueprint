@@ -1,19 +1,21 @@
 # How do I stop Claude Code from pushing to main?
 
-Protect `main` on the server with a GitHub ruleset that requires a pull request, and leave its bypass list empty. Then add a `pre-push` hook or an `ask` rule on your machine, so Claude is stopped before the push leaves your laptop.
+Protect `main` on GitHub with a ruleset (a set of branch rules) that requires a pull request, and leave its bypass list empty. Then add a `pre-push` hook or an `ask` rule on your machine, so Claude is stopped before the push leaves your laptop.
 
 A line in `CLAUDE.md` such as "never push to main" helps, but [Claude reads it as context, not as an enforced setting](https://code.claude.com/docs/en/memory). Use it along with the steps below, not in place of them.
 
 ## 1. Protect the branch on GitHub
 
-This is the only step that no command on your machine can skip.
+GitHub refuses the push itself, so this holds for every direct push, from any tool on any machine.
 
 1. Open your repository, then **Settings**, **Rules**, **Rulesets**, **New ruleset**, **New branch ruleset**.
 2. Set enforcement to **Active** and add the default branch as the target.
 3. Turn on **Require a pull request before merging** and **Block force pushes**.
 4. Leave the bypass list empty. Claude pushes with your login, so a bypass for you is a bypass for Claude.
 
-Rulesets work in public repositories on GitHub Free. A private repository needs [GitHub Pro, Team or Enterprise Cloud](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets). Without one of those, steps 2 and 3 are what you have.
+Rulesets work in public repositories on GitHub Free. A private repository needs [GitHub Pro, Team or Enterprise Cloud](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets). Without one of those, use sections 2 and 3 below.
+
+This stops direct pushes, not merges. Claude works with your login, so it could still open a pull request and merge it. To prevent that, require an approval from another person, or add the merge rule in section 3.
 
 ## 2. Add a git hook that refuses main
 
@@ -32,14 +34,21 @@ done
 exit 0
 ```
 
-Turn it on, once per clone:
+First check whether the project already uses git hooks:
+
+```bash
+git config core.hooksPath   # prints a path if a hook manager such as Husky is set up
+ls .git/hooks               # files without .sample are hooks in use
+```
+
+If you see either, add the script to that hook folder instead. The commands below switch git to a new folder, and the old hooks stop running.
+
+If you see neither, turn it on, once per clone:
 
 ```bash
 chmod +x .githooks/pre-push
 git config core.hooksPath .githooks
 ```
-
-`core.hooksPath` replaces the folder git reads hooks from. If you use Husky or another hook manager, add the script there instead.
 
 We ran these against a test remote:
 
@@ -52,6 +61,8 @@ We ran these against a test remote:
 | `git push origin feature` | goes through |
 | `git push --no-verify origin feature:main` | **goes through**: `--no-verify` skips git hooks |
 
+Claude can also edit the hook file or change `core.hooksPath`. This hook stops mistakes, not a determined attempt.
+
 ## 3. Make Claude Code ask before any push
 
 Add this to `.claude/settings.json` in the project, or to `~/.claude/settings.json` for every project:
@@ -59,18 +70,27 @@ Add this to `.claude/settings.json` in the project, or to `~/.claude/settings.js
 ```json
 {
   "permissions": {
-    "ask": ["Bash(git push *)", "PowerShell(git push *)"]
+    "ask": [
+      "Bash(git push *)",
+      "PowerShell(git push *)",
+      "Bash(gh pr merge *)",
+      "PowerShell(gh pr merge *)"
+    ]
   }
 }
 ```
 
-An `ask` rule [still prompts in bypass permissions mode](https://code.claude.com/docs/en/permission-modes). We ran the same push twice in a session where Bash was already allowed, with nobody there to answer a prompt. Without this rule it went through. With it, nothing was pushed.
+If the file already exists, add the new lines inside the `permissions` key it has. Do not paste a second `permissions` block, because only one of the two would count. Type `/permissions` in Claude Code to see that the rules loaded.
 
-Use `deny` in place of `ask` if Claude should never push at all. A rule cannot say "main only" reliably, because it matches the text of the command. The docs give the gap themselves: `Bash(git push *)` stops `git push origin main` but [not `git -C . push origin main`](https://code.claude.com/docs/en/permissions).
+An `ask` rule prompts [even in bypass permissions mode](https://code.claude.com/docs/en/permission-modes), the mode that skips most prompts.
+
+We tested the push rule in a session where every Bash command was allowed and nobody was there to answer. Without the rule, the push went through. With it, nothing was pushed.
+
+Use `deny` in place of `ask` to refuse the usual push commands outright. Either way, a rule matches the text of the command, so it cannot reliably say "main only" and it misses unusual forms. The docs give an example: `Bash(git push *)` stops `git push origin main` but [not `git -C . push origin main`](https://code.claude.com/docs/en/permissions).
 
 ## 4. Block a whole server or repository
 
-Some remotes should never get a push from Claude, for example a server where each push starts a deploy. [block-git-push.sh](../../hooks/block-git-push.sh) is a Claude Code hook for that. It works out where a push really goes, including through `git -C`, `cd` and `bash -c`, and blocks it when the remote's address contains text on your list.
+Some remotes should never get a push from Claude, for example a server where each push starts a deploy. [block-git-push.sh](../../hooks/block-git-push.sh) is a Claude Code hook for that: a script Claude Code runs before each command. It works out where a push really goes, including through `git -C`, `cd` and `bash -c`, and blocks it when the remote's address contains text on your list.
 
 Install it with the [guards plugin](../../plugins/blueprint-guards/README.md):
 
@@ -84,11 +104,15 @@ At the last step, enter a server (`git.example.com`) or a repository (`acme/shop
 
 - It blocks **every** branch of that remote, not only `main`.
 - It looks for your text anywhere in the address, so `acme/shop` also blocks `acme/shop-api`.
-- It needs bash and Python 3. Without Python it prints a warning and lets the push through.
+- It needs bash and Python 3. Without Python it lets the push through, and you may not see any message. Try one push that should be blocked before you rely on it.
 
 ## Which ones do I need?
 
-Step 1 if your plan allows it, plus step 2 or 3. Step 2 knows which branch is being pushed, but `--no-verify` skips it. Step 3 covers the usual `git push --no-verify`, but it asks on every branch and misses unusual forms. Together they cover each other's common gaps, and the ruleset catches the rest.
+Use section 1 if your plan allows it, plus section 2 or 3.
+
+- **The git hook (2)** knows which branch is being pushed, but `--no-verify` skips it.
+- **The ask rule (3)** catches the usual `git push --no-verify`, but it asks for every branch and misses unusual forms.
+- **The ruleset (1)** refuses any direct push the other two miss. An admin login can still change or delete the ruleset, so keep admin tokens away from Claude where you can.
 
 ---
 
