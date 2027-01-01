@@ -13,7 +13,7 @@ A finding stays open until each of the four lines below has a source. "Not asked
 
 ## What the reply holds, in this order
 
-1. **Verdict so far**: confirmed, wrong, or open, with the evidence. Say "open" when a line below has no source.
+1. **Verdict so far**: confirmed, wrong, or open, with the four lines below as its evidence. Say "open" when one of them has no source.
 2. **The check that settles it**: a command, request or query that shows the symptom, and what result means what. If you cannot run it, write it out for the user to run.
 3. **What to take out**: earlier attempts that did not help. Remove them before anything new goes in.
 4. **The fix, last**, and only for a cause that step 2 can confirm. Call it a proposal until that check has run.
@@ -38,7 +38,7 @@ If any line says "not asked" or has no source, the finding is not final: do not 
 
 ## Repro loop
 
-Before forming a theory, have one command you have already run (a test, a curl, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
+Before you call a cause confirmed, have one command you have already run (a test, a curl, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
 
 - **Shrink it.** Remove inputs, callers, config and steps one at a time until removing any remaining one turns it green. What is left is the cause's neighbourhood.
 - **One change at a time.** Test one hypothesis with the smallest change. Never stack a second fix on a failed one: revert the first.
