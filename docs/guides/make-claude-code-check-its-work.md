@@ -1,6 +1,6 @@
 # How do I make Claude Code check its work before saying "done"?
 
-Tell it in `CLAUDE.md` which check proves each kind of work, and that it must quote the result. Then add a `Stop` hook, a script that runs your tests when Claude is about to finish and sends it back to work when they fail. Claude can forget an instruction. It cannot skip the hook.
+Tell it in `CLAUDE.md` which check proves each kind of work, and that it must quote the result. Then add a `Stop` hook, a script that runs your tests when Claude is about to finish and sends it back to work when they fail. Claude can forget an instruction. The hook runs either way, with the gaps listed below.
 
 ## 1. Say what counts as proof
 
@@ -39,15 +39,16 @@ INPUT=$(cat)
 case "$INPUT" in *'"stop_hook_active":true'*|*'"stop_hook_active": true'*) exit 0 ;; esac
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 [ -z "$(git status --porcelain)" ] && exit 0
-if ! OUT=$(npm test 2>&1); then
-  echo "The tests fail, so this is not done. Last lines:" >&2
-  echo "$OUT" | tail -n 20 >&2
+if ! npm test >/dev/null 2>&1; then
+  echo "The tests fail, so this is not done. Run npm test, read the output and fix the cause." >&2
   exit 2
 fi
 exit 0
 ```
 
-Add it to `.claude/settings.json`. If the file already exists, add the new lines inside the `hooks` key it has. Do not paste a second `hooks` block, because only one of the two would count.
+The message leaves out the test output on purpose. If it held the words "No such file", Claude Code would [take it for a missing script](https://code.claude.com/docs/en/hooks) and let Claude stop.
+
+Add it to `.claude/settings.json`. If the file already has a `hooks` key or a `Stop` list, add only the new entry inside it. Never write the same key twice, because only one of the two would count.
 
 ```json
 {
@@ -85,12 +86,15 @@ What it does not catch:
 - **Work that is already committed.** The hook looks for uncommitted changes, so it skips the tests after a commit. It also needs a git repository.
 - **Slow tests.** When they take longer than `timeout` (120 seconds here), Claude stops as if nothing was wrong. Raise the number, or pick a faster test command. It runs at the end of every turn that leaves uncommitted changes.
 - **A second failure.** Claude gets one more try, not unlimited ones. That is what prevents a loop.
+- **A changed hook.** Claude can edit the script or the settings file, so look at the diff for both.
 
 ## 3. Check the claim as well as the code
 
 Tests say nothing about "I updated the docs" or "it is deployed". The [settings template](../../examples/settings-template.json) in this repo has a second kind of `Stop` hook: a prompt that reads Claude's last message and objects when it claims something is done without showing evidence.
 
-It makes one Sonnet call after every reply, so it costs usage. Start with section 2 and add this if unproven claims still get through. The two share one retry: if the prompt sends Claude back first, the test hook above does not run again in that turn.
+It makes one Sonnet call after every reply, so it costs usage. Start with section 2 and add this if unproven claims still get through. Copy only the entry with `"type": "prompt"` from the template's `Stop` list into the `hooks` list of your own `Stop` entry. Do not copy the whole file, which changes the permission mode and expects other scripts.
+
+With both in place, the prompt can send Claude back when the tests passed. The test hook then lets Claude stop without testing what it changed after that.
 
 ## 4. Use a second reader for bigger work
 

@@ -12,14 +12,15 @@ GitHub refuses the push itself, so this holds for every direct push, from any to
 2. Set enforcement to **Active** and add the default branch as the target.
 3. Turn on **Require a pull request before merging** and **Block force pushes**.
 4. Leave the bypass list empty. Claude pushes with your login, so a bypass for you is a bypass for Claude.
+5. Give it a name and click **Create**.
 
 Rulesets work in public repositories on GitHub Free. A private repository needs [GitHub Pro, Team or Enterprise Cloud](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets). Without one of those, use sections 2 and 3 below.
 
-This stops direct pushes, not merges. Claude works with your login, so it could still open a pull request and merge it. To prevent that, require an approval from another person, or add the merge rule in section 3.
+This stops direct pushes, not merges. Claude works with your login, so it could still open a pull request and merge it. If someone else can review, require one approval. If you work alone, you cannot approve your own pull request, so leave that off and add the merge rule in section 3. It makes Claude ask before `gh pr merge`, but not before other ways of merging.
 
 ## 2. Add a git hook that refuses main
 
-Git runs this hook for every push from this clone, whichever tool starts it. Save it as `.githooks/pre-push`:
+Git runs this hook for every push from this clone, whichever tool starts it, unless the command says `--no-verify`. Save it as `.githooks/pre-push`:
 
 ```sh
 #!/bin/sh
@@ -41,14 +42,18 @@ git config core.hooksPath   # prints a path if a hook manager such as Husky is s
 ls .git/hooks               # files without .sample are hooks in use
 ```
 
-If you see either, add the script to that hook folder instead. The commands below switch git to a new folder, and the old hooks stop running.
-
-If you see neither, turn it on, once per clone:
+**If you see neither**, turn it on, once per clone:
 
 ```bash
 chmod +x .githooks/pre-push
 git config core.hooksPath .githooks
 ```
+
+**If you see either**, skip those two commands, because they would turn the old hooks off. Use the folder you already have:
+
+- **Husky** prints `.husky/_`. Leave that folder alone, since Husky writes it again on each install. Use `.husky/pre-push`, one level up.
+- **The folder has no `pre-push` yet:** save the script there, then run `chmod +x` on it.
+- **It already has a `pre-push`:** do not paste this one into it. Git sends the list of branches once, and the first command that reads it uses it up (Git LFS does this). Use section 1 or 3 instead.
 
 We ran these against a test remote:
 
@@ -80,7 +85,7 @@ Add this to `.claude/settings.json` in the project, or to `~/.claude/settings.js
 }
 ```
 
-If the file already exists, add the new lines inside the `permissions` key it has. Do not paste a second `permissions` block, because only one of the two would count. Type `/permissions` in Claude Code to see that the rules loaded.
+If the file already has a `permissions` key or an `ask` list, add only the new lines inside it. Never write the same key twice, because only one of the two would count. Type `/permissions` in Claude Code to see that the rules loaded.
 
 An `ask` rule prompts [even in bypass permissions mode](https://code.claude.com/docs/en/permission-modes), the mode that skips most prompts.
 
@@ -92,7 +97,7 @@ Use `deny` in place of `ask` to refuse the usual push commands outright. Either 
 
 Some remotes should never get a push from Claude, for example a server where each push starts a deploy. [block-git-push.sh](../../hooks/block-git-push.sh) is a Claude Code hook for that: a script Claude Code runs before each command. It works out where a push really goes, including through `git -C`, `cd` and `bash -c`, and blocks it when the remote's address contains text on your list.
 
-Install it with the [guards plugin](../../plugins/blueprint-guards/README.md):
+Install it with the [guards plugin](../../plugins/blueprint-guards/README.md), which brings three other guards with it. Skip this if you already ran this repo's `setup.sh`, and edit the `BLOCKED_DOMAINS` line in `~/.claude/hooks/block-git-push.sh` instead:
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
@@ -104,7 +109,7 @@ At the last step, enter a server (`git.example.com`) or a repository (`acme/shop
 
 - It blocks **every** branch of that remote, not only `main`.
 - It looks for your text anywhere in the address, so `acme/shop` also blocks `acme/shop-api`.
-- It needs bash and Python 3. Without Python it lets the push through, and you may not see any message. Try one push that should be blocked before you rely on it.
+- It needs bash and Python 3. Without Python it lets the push through, and you may not see any message. So test it: ask Claude to run `git push --dry-run origin main`, with the name of the blocked remote in place of `origin`. A dry run changes nothing even if the hook fails. It works if you see `Blocked: git push to`.
 
 ## Which ones do I need?
 

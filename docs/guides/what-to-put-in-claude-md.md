@@ -58,7 +58,7 @@ Write each line so that you can check whether Claude followed it. "Use 2-space i
 | Your own preferences, every project | `~/.claude/CLAUDE.md` |
 | Your own notes, this project only | `CLAUDE.local.md`, listed in `.gitignore` |
 | A rule for some files only | `.claude/rules/`, with `paths:` at the top |
-| A procedure with several steps | A skill: a folder in `.claude/skills/` that Claude opens when the task needs it |
+| A procedure with several steps | A skill: a folder in `.claude/skills/` with a `SKILL.md` file, which Claude opens when the task needs it |
 | Something that must never happen | A hook (a script that can block an action) or a permission rule |
 
 The last row is the one people miss. Claude treats `CLAUDE.md` as [context, not as enforced configuration](https://code.claude.com/docs/en/memory). If breaking a rule would hurt, back it with something that blocks. See [stopping a push to main](stop-claude-code-pushing-to-main.md) and [stopping a committed secret](stop-claude-code-committing-secrets.md).

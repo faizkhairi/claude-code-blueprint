@@ -17,11 +17,11 @@ Open a new terminal and run `gitleaks version`. When it prints a number, restart
 
 ## 2. Scan every commit with a git hook
 
-This covers commits from Claude, from you and from any other tool. Save it as `.githooks/pre-commit`:
+This covers `git commit` in this clone, from Claude, from you and from any other tool. Merges, cherry-picks and rebases do not run it. Save it as `.githooks/pre-commit`:
 
 ```sh
 #!/bin/sh
-exec gitleaks git --pre-commit --staged --redact --no-banner
+exec gitleaks git --pre-commit --staged --redact --verbose --no-banner
 ```
 
 First check whether the project already uses git hooks:
@@ -31,13 +31,21 @@ git config core.hooksPath   # prints a path if a hook manager such as Husky is s
 ls .git/hooks               # files without .sample are hooks in use
 ```
 
-If you see either, add the script to that hook folder instead. The commands below switch git to a new folder, and the old hooks stop running.
-
-If you see neither, turn it on, once per clone:
+**If you see neither**, turn it on, once per clone:
 
 ```bash
 chmod +x .githooks/pre-commit
 git config core.hooksPath .githooks
+```
+
+**If you see either**, skip those two commands, because they would turn the old hooks off. Use the folder you already have:
+
+- **Husky** prints `.husky/_`. Leave that folder alone, since Husky writes it again on each install. Use `.husky/pre-commit`, one level up.
+- **The folder has no `pre-commit` yet:** save the script there, then run `chmod +x` on it.
+- **It already has a `pre-commit`:** do not paste the whole script. Add this one line near the top, without `exec`, so that the rest of the hook still runs:
+
+```sh
+gitleaks git --pre-commit --staged --redact --verbose --no-banner || exit 1
 ```
 
 In our test with gitleaks 8.30.1, a commit with a made-up GitHub token was blocked. After we changed the file to read the token from an environment variable, the commit went through.
@@ -46,14 +54,20 @@ In our test with gitleaks 8.30.1, a commit with a made-up GitHub token was block
 
 `git commit --no-verify` skips git hooks. A Claude Code hook is a script that Claude Code runs before the command, so that flag does not turn it off. [pre-commit-secret-scan.sh](../../hooks/pre-commit-secret-scan.sh) scans what the commit would record and blocks it when gitleaks finds something. The secret is hidden in the message Claude sees.
 
-Install it with the [guards plugin](../../plugins/blueprint-guards/README.md):
+Install it with the [guards plugin](../../plugins/blueprint-guards/README.md), which brings three other guards with it. Skip this if you already ran this repo's `setup.sh`:
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-It needs bash, Python 3 and gitleaks. If gitleaks or Python is missing, it **lets the commit through**, and you may not see any message. Test it once: ask Claude to commit a file with a made-up token.
+It needs bash, Python 3 and gitleaks. If gitleaks or Python is missing, it **lets the commit through**, and you may not see any message. So test it once. Make a file with a token that looks real, since a simple one such as `ghp_123` passes:
+
+```bash
+echo "token = ghp_$(openssl rand -hex 18)" > fake.txt
+```
+
+Ask Claude to commit that file. The hook works if the message starts with `Blocked: gitleaks detected`. Any other refusal comes from the git hook or from Claude. Delete the file afterwards.
 
 It reads the command Claude is about to run, so it has gaps. It does not see a secret written to a new file in the same command line, or a commit started from inside another program. Keep the git hook from section 2 as well.
 
@@ -86,7 +100,7 @@ Add this to `.claude/settings.json`:
 }
 ```
 
-If the file already exists, add the new lines inside the `permissions` key it has. Do not paste a second `permissions` block, because only one of the two would count.
+If the file already has a `permissions` key or a `deny` list, add only the new lines inside it. Never write the same key twice, because only one of the two would count.
 
 The line with `!` is an exception: it keeps `.env.example` readable, and it must come after the line it makes an exception to.
 

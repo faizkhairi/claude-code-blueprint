@@ -45,7 +45,7 @@ ls ~/.claude/hooks/agent-write-guard.sh
 
 If the last command finds no file, stop here. A missing hook does not block anything.
 
-Then add this to `~/.claude/settings.json`, with the names of your own agents. If the file already exists, add the new lines inside the `env` and `hooks` keys it has. Do not paste a second block with the same key, because only one of the two would count.
+Then add this to `~/.claude/settings.json`, with the names of your own agents. If the file already has an `env` key, a `hooks` key or a `PreToolUse` list, add only the new lines inside it. Never write the same key twice, because only one of the two would count.
 
 ```json
 {
@@ -70,7 +70,9 @@ Then add this to `~/.claude/settings.json`, with the names of your own agents. I
 
 Separate names with a space. Your list replaces the built-in one, so if you use this repo's agents, keep these in it: `verify-plan code-reviewer security-reviewer architecture-reviewer db-analyst devops-engineer`.
 
-Start a new session, ask the agent to run `echo x > test.txt`, and check that it is refused:
+Start a new session and ask the agent to run `echo x > test.txt`. The guard works if the refusal quotes a message that starts with `agent-write-guard:`. Without that message, the agent only declined by itself and the guard was not tested.
+
+What we saw:
 
 | Who | Action | Result |
 |---|---|---|
@@ -82,6 +84,7 @@ Start a new session, ask the agent to run `echo x > test.txt`, and check that it
 
 What it does not stop:
 
+- **Scripts, tests and builds**, such as `npm test`, `make` or `bash build.sh`. They run the project's own code, which can write anything. Do not let a reviewer run them on a branch you do not trust.
 - **Code inside a command**, such as `python -c` or `node -e`. It can write any file.
 - **Sending data out**, for example with `curl`.
 - **MCP tools.** Leave them out of the agent's `tools:` line.
@@ -99,7 +102,7 @@ Avoid giving one agent all three of these:
 2. it can read your secrets or private files,
 3. it can send data out or change things.
 
-Take away any one and a hidden instruction has much less to work with. For example, let one agent with only `WebFetch` read the page, and give your main session only its summary. The summary can still carry the hidden instruction, so read it yourself before you let Claude act on it.
+Take away any one and a hidden instruction has much less to work with. For example, let one agent with only `WebFetch` read the page, and give your main session only its summary. The summary can still carry the hidden instruction, so ask Claude to show it to you and stop there. Read it before you let Claude act on it.
 
 Check these before you trust an agent you downloaded:
 
