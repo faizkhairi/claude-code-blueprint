@@ -37,7 +37,7 @@ When the user signals they're done, using phrases like "bye", "goodbye", "done",
 3. **Update per-project context**: If working on a registered project, update `./memory/projects/active/{project}.md` → Session Context section
 4. **If the session was significant** (feature shipped, bug fixed, architecture decision, new project started): append a diary entry to `./memory/diary/current/YYYY-MM-DD.md`
 5. **If new technical learnings or gotchas** were discovered: update `{CLAUDE_CONFIG_PATH}/projects/{project}/memory/MEMORY.md`
-6. **Git commit + push** all memory changes (adjust remote and branch name to match your memory repo's configuration)
+6. **Commit and push memory only when it has its own repository**: `git -C ./memory rev-parse --show-prefix` succeeds and prints nothing. In every other case do not commit or push it
 7. Move any next-steps that have persisted across 3+ sessions to `reminders.md`, since session.md is for ephemeral context, not persistent deferrals
 
 ## Key Behavioral Notes

@@ -41,10 +41,10 @@ The agent checks:
 
 The agent checks OWASP Top 10 plus project-specific patterns (read from `CLAUDE.md`):
 - **Injection**: SQL injection (raw queries without parameterization), command injection, XSS (unsanitized user input in templates)
-- **Auth gaps**: New endpoints/handlers without auth middleware (@UseGuards, defineMiddleware, session check)
+- **Auth gaps**: New endpoints/handlers without an auth check (guard, middleware, decorator, session check)
 - **Soft-delete violations**: Hard DELETE/destroy used instead of soft-delete pattern (check `CLAUDE.md` for convention, e.g., `is_active=false + deleted_at=new Date()`)
 - **Secrets exposure**: Hardcoded tokens, passwords, API keys in code (not .env)
-- **API call patterns**: Direct low-level fetch calls instead of the project's API composable (check `CLAUDE.md`)
+- **API call patterns**: Direct low-level fetch calls instead of the project's own API wrapper (check `CLAUDE.md`)
 - **Navigation patterns**: Raw router calls instead of the framework-specific navigation function (check `CLAUDE.md`)
 - **CORS/headers**: Missing security headers, overly permissive CORS
 - **Dependency CVEs**: Check for known vulnerabilities in changed dependencies
@@ -54,8 +54,8 @@ The agent checks OWASP Top 10 plus project-specific patterns (read from `CLAUDE.
 The agent checks:
 - **ORM null-handling**: many ORMs distinguish "skip field" from "set NULL" (e.g. Prisma's `undefined` vs `null`); mixing them causes bugs
 - **Schema/code drift**: unmodeled tables can be dropped by destructive sync commands (e.g. `prisma db push`); verify every table is represented
-- **N+1 queries**: findMany/findFirst inside loops; should use `include` or batch queries
-- **Relation loading**: Missing `include` for needed relations, or over-fetching with deep includes
+- **N+1 queries**: a query inside a loop; load the relation up front or fetch in one batch
+- **Relation loading**: Needed relations not loaded, or deep nested loading that fetches too much
 - **Migration safety**: Schema changes that could drop data, rename columns, or break existing queries
 
 ## Step 4b: Structural review (via architecture-reviewer agent, if applicable)

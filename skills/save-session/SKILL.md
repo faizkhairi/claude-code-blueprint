@@ -31,6 +31,6 @@ Save session state to memory:
 
 7. **Diary** (if this was a significant session, e.g., feature shipped, major bug fixed, architecture decision made): Use the `save-diary` skill to create or append an entry to `./memory/diary/current/YYYY-MM-DD.md`
 
-8. **Git commit + push memory**: Stage all changed files in memory, commit with a descriptive message, and push to GitHub (`git push origin main`). This keeps the remote diary and session state up to date.
+8. **Commit and push memory, only when it has its own repository**: Run `git -C ./memory rev-parse --show-prefix`. If it succeeds and prints nothing, the memory folder is its own repository (see `memory/README.md`): stage the changed files there, commit with a descriptive message, and push its current branch. In every other case do not commit or push, and say the files are saved on this machine only. The folder is then in no repository, or inside a project's repository, which may be public or may not allow a push to its main branch.
 
 9. **Confirm**: Summarize what was saved and where

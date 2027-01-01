@@ -56,6 +56,8 @@ Para todas as opções de instalação (fork / clone / cherry-pick / presets) e 
 
 **Está começando no Claude Code ou prefere a versão guiada?** O **[guia para iniciantes](../GETTING-STARTED.md)** conduz você pelo mesmo caminho, passo a passo. Quer saber para quem é? Veja [Who Is This For](#who-is-this-for) abaixo.
 
+Se isto evitou retrabalho para você, [uma estrela](https://github.com/faizkhairi/claude-code-blueprint) ajuda outras pessoas a encontrar o projeto.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ Outros repositórios despejam dezenas de agents em você. Aqui são só **12**, 
 | architecture-reviewer | sonnet | Direção de dependências, arquivos gigantes, código morto, modularidade (somente leitura por intenção) |
 | memory-curator | sonnet | Audita seu diretório de memória em busca de órfãos, índice desatualizado, links quebrados e entradas obsoletas (apenas relatório) |
 
-"Somente leitura por intenção" significa `permissionMode: plan`, que só vale quando a sua sessão principal roda no modo default ou dontAsk; agents que definem `memory` ainda podem escrever. Veja [agents/README.md](../agents/README.md) para modos de permissão, níveis relativos de custo, campos do frontmatter e maxTurns. Os aliases `opus`, `sonnet` e `haiku` apontam para o modelo mais novo de cada família (Opus 5.5, Sonnet 5.5 e Haiku 5.5 na API da Anthropic em novembro de 2026), então os arquivos de agent não precisam de edição quando um novo modelo é lançado.
+"Somente leitura por intenção" significa `permissionMode: plan`, que só vale quando a sua sessão principal roda no modo default ou dontAsk; agents que definem `memory` ainda podem escrever. Veja [agents/README.md](../agents/README.md) para modos de permissão, níveis relativos de custo, campos do frontmatter e maxTurns. Os aliases `opus`, `sonnet` e `haiku` apontam para o modelo mais novo de cada família na API da Anthropic, então os arquivos de agent não precisam de edição quando um novo modelo é lançado.
 
 </details>
 

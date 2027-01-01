@@ -42,7 +42,7 @@ Every agent follows this structure:
 | Structural review | sonnet | Analyzes architecture without the cost of opus for pattern-matching |
 | Documentation | haiku | Straightforward prose, cost-efficient |
 
-The agent files use the aliases `opus`, `sonnet`, and `haiku`, which resolve to the newest version of each family. Today that is Opus 5.5 (`claude-opus-5-5`), Sonnet 5.5 (`claude-sonnet-5-5`), and Haiku 5.5 (`claude-haiku-5-5`), so the files need no change when a new generation ships. Fable 5.2 (`claude-fable-5-2`, alias `fable`) is an optional top tier for the hardest long-running tasks. Set `model: fable` on an agent if you want it there. No shipped agent does.
+The agent files use the aliases `opus`, `sonnet`, and `haiku`, which resolve to the newest version of each family on the Anthropic API. The files therefore need no change when a new generation ships. Fable (alias `fable`) is an optional top tier for the hardest long-running tasks. Set `model: fable` on an agent if you want it there. No shipped agent does.
 
 ## Frontmatter fields
 
@@ -54,7 +54,7 @@ Subagent files are Markdown with YAML frontmatter. Only `name` and `description`
 | `description` | When Claude should delegate to this subagent. |
 | `tools` | Tools the subagent can use (comma-separated string or YAML list). Inherits all if omitted. |
 | `disallowedTools` | Tools to remove from the inherited or specified list. |
-| `model` | `sonnet`, `opus`, `haiku`, `fable`, a full model ID such as `claude-opus-5-5`, or `inherit`. |
+| `model` | `sonnet`, `opus`, `haiku`, `fable`, a full model ID, or `inherit`. |
 | `permissionMode` | `default`, `acceptEdits`, `auto`, `dontAsk`, `bypassPermissions`, `plan`, or `manual` (alias for `default`). See [Permission Modes](#permission-modes). |
 | `maxTurns` | Maximum agentic turns before the subagent stops. |
 | `skills` | Skills to preload at startup. The full skill content is injected, not only the description. |

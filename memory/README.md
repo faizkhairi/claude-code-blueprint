@@ -52,6 +52,8 @@ By default, memory lives in this folder on one machine, git-ignored for privacy.
 2. Replace this `memory/` folder with a clone of that private repo, OR symlink it.
 3. Commit only the parts you want synced (e.g., `core/decisions.md`, `core/preferences.md`), keeping diary/projects local if they contain sensitive context.
 
+With that in place, `save-session` and `session-end` commit and push the memory repository for you. They do so only when `memory/` is the top of its own repository (`git -C ./memory rev-parse --show-prefix` prints nothing). If `memory/` sits inside another repository, such as a private fork of this blueprint, they save the files and leave the commit and push to you.
+
 This is advanced and most users don't need it. Single-machine setup is the default and works for the majority of adopters.
 
 ### Advanced: manual setup (skip if you used `setup.sh`)

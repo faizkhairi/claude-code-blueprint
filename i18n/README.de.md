@@ -56,6 +56,8 @@ Alle Installationsoptionen (Fork / Clone / Cherry-Pick / Presets) samt Prüflist
 
 **Neu bei Claude Code oder lieber geführt?** Die **[Anleitung für Einsteiger](../GETTING-STARTED.md)** führt dich Schritt für Schritt durch dasselbe. Neugierig, für wen das gedacht ist? Siehe unten [Who Is This For](#who-is-this-for).
 
+Hat dir das eine Korrekturrunde erspart? [Ein Stern](https://github.com/faizkhairi/claude-code-blueprint) hilft anderen, das Projekt zu finden.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ Andere Repos kippen dir Dutzende Agents vor die Tür. Wir geben dir **12** und e
 | architecture-reviewer | sonnet | Abhängigkeitsrichtung, God Files, toter Code, Modularität (absichtlich nur lesend) |
 | memory-curator | sonnet | Prüft dein Memory-Verzeichnis auf verwaiste Einträge, Index-Drift, defekte Links und veraltete Einträge (nur Bericht) |
 
-„Absichtlich nur lesend“ bedeutet `permissionMode: plan`. Das gilt nur, wenn deine Hauptsitzung im Default- oder dontAsk-Modus läuft; Agents, die `memory` setzen, können trotzdem schreiben. Berechtigungsmodi, relative Kostenstufen, Frontmatter-Felder und maxTurns findest du in [agents/README.md](../agents/README.md). Die Aliase `opus`, `sonnet` und `haiku` verweisen auf das jeweils neueste Modell der Familie (Stand November 2026 in der Anthropic API: Opus 5.5, Sonnet 5.5 und Haiku 5.5), sodass die Agent-Dateien bei einem neuen Modell nicht angepasst werden müssen.
+„Absichtlich nur lesend“ bedeutet `permissionMode: plan`. Das gilt nur, wenn deine Hauptsitzung im Default- oder dontAsk-Modus läuft; Agents, die `memory` setzen, können trotzdem schreiben. Berechtigungsmodi, relative Kostenstufen, Frontmatter-Felder und maxTurns findest du in [agents/README.md](../agents/README.md). Die Aliase `opus`, `sonnet` und `haiku` verweisen auf das jeweils neueste Modell der Familie in der Anthropic API, sodass die Agent-Dateien bei einem neuen Modell nicht angepasst werden müssen.
 
 </details>
 

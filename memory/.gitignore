@@ -2,8 +2,9 @@
 # If you push your fork of this blueprint publicly, your memory stays local.
 #
 # To enable cross-machine memory sync, see memory/README.md.
-# Short version: fork the blueprint to a PRIVATE repo, comment out the lines
-# below, and push memory/ explicitly.
+# Short version: make memory/ its own PRIVATE repo and the session skills push it.
+# In a PRIVATE fork of the blueprint, comment out the lines below, then commit
+# and push memory/ by hand.
 
 # Session-scoped + personal:
 core/session.md

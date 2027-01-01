@@ -46,12 +46,12 @@ Claude Code can use different AI models. Here's what to pick:
 
 | If You Are | Recommended Model | Why |
 |------------|-------------------|-----|
-| Just starting out | **Claude Sonnet 5.5** (`sonnet`) | Best balance of speed, quality, and cost. Handles most tasks well. |
-| Building complex features / architecture | **Claude Opus 5.5** (`opus`) | Deeper reasoning. Use for system design, hard debugging, multi-file refactors. |
-| Quick edits, docs, simple tasks | **Claude Haiku 5.5** (`haiku`) | Fastest and cheapest. Great for straightforward work. |
-| Your hardest, longest-running tasks (optional) | **Claude Fable 5.2** (`fable`) | The most capable tier. Never the default; you select it explicitly, and on some plans it bills to usage credits. |
+| Just starting out | **Claude Sonnet** (`sonnet`) | Best balance of speed, quality, and cost. Handles most tasks well. |
+| Building complex features / architecture | **Claude Opus** (`opus`) | Deeper reasoning. Use for system design, hard debugging, multi-file refactors. |
+| Quick edits, docs, simple tasks | **Claude Haiku** (`haiku`) | Fastest and cheapest. Great for straightforward work. |
+| Your hardest, longest-running tasks (optional) | **Claude Fable** (`fable`) | The most capable tier. Never the default; you select it explicitly, and on some plans it bills to usage credits. |
 
-You don't need to pick one forever; switch anytime by typing `/model` in Claude Code, either with an alias (`sonnet`, `opus`, `haiku`, `fable`, `sonnet[1m]`, `opus[1m]`) or a full model ID such as `claude-sonnet-5-5`. `opusplan` uses Opus while planning and Sonnet while executing, and `best` is the same as `opus`. **Start with Sonnet** and move to Opus (or Fable) only when a task clearly needs deeper reasoning. All four current models start at `medium` effort; adjust it per model with `/effort`. Model names and defaults change often, so treat the [model configuration docs](https://code.claude.com/docs/en/model-config) as the source of truth, and see [Claude pricing](https://claude.com/pricing) for current costs.
+You don't need to pick one forever; switch anytime by typing `/model` in Claude Code, either with an alias (`sonnet`, `opus`, `haiku`, `fable`, `sonnet[1m]`, `opus[1m]`) or a full model ID when you need one exact version. `opusplan` uses Opus while planning and Sonnet while executing, and `best` is the same as `opus`. **Start with Sonnet** and move to Opus (or Fable) only when a task clearly needs deeper reasoning. The newest model of each family starts at `medium` effort; adjust it per model with `/effort`. Model names and defaults change often, so treat the [model configuration docs](https://code.claude.com/docs/en/model-config) as the source of truth, and see [Claude pricing](https://claude.com/pricing) for current costs.
 
 ### The 1-Minute Setup (Easiest Possible Start)
 
@@ -681,7 +681,7 @@ The blueprint includes an opt-in memory system that gives Claude persistent cont
 
 **How to disable**: re-run `./setup.sh` and answer **n** to the memory prompt. The memory skills (`load-session`, `save-session`, `save-diary`, `session-end`) become no-ops with a clear "memory disabled" message. Your data is not deleted; `memory/` stays on disk unchanged in case you re-enable later.
 
-**Optional cross-machine sync**: the default setup gives you memory on this machine only. For cross-machine sync, see `memory/README.md`. Short version: fork the blueprint to a **private** repo, comment out the `.gitignore` entries, and push. Treat the fork as private since it now contains your personal memory content.
+**Optional cross-machine sync**: the default setup gives you memory on this machine only. For cross-machine sync, see `memory/README.md`. Short version: make `memory/` its own **private** repository, and the session skills commit and push it for you. If you keep it inside a private fork of the blueprint instead, comment out the `.gitignore` entries and commit and push by hand: the skills never push the repository around `memory/`.
 
 > **Credit**: the memory pattern in this blueprint was inspired by [Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore) by Kiyoraka. The blueprint ships a lean built-in version; for a deeper memory architecture with LRU project management, echo recall, and 11 feature extensions, check out the original project. It's the more comprehensive option for users who want full memory architecture.
 

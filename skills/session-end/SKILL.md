@@ -61,9 +61,9 @@ Entry structure (our actual format):
 - **Key Insight**: Lessons learned or important observations
 - **Pending / Next Steps**: What's left to do
 
-## Step 6: Git Commit + Push memory
+## Step 6: Commit and Push Memory, Only When It Has Its Own Repository
 
-Stage all changed files in memory, commit with a descriptive message, and push to GitHub (`git push origin main`). This keeps the remote diary and session state up to date.
+Run `git -C ./memory rev-parse --show-prefix`. If it succeeds and prints nothing, the memory folder is its own repository (see `memory/README.md`): stage the changed files there, commit with a descriptive message, and push its current branch. In every other case do not commit or push, and say the files are saved on this machine only. The folder is then in no repository, or inside a project's repository, which may be public or may not allow a push to its main branch.
 
 ## Step 7: Confirm and Close
 
@@ -75,7 +75,7 @@ Session saved:
 - {project}.md: [updated / N/A]
 - MEMORY.md: [updated with X / no changes]
 - Dev Diary: [entry added / no significant session]
-- memory: committed + pushed
+- memory: [committed + pushed / saved on this machine only]
 See you next time.
 ```
 

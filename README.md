@@ -56,6 +56,8 @@ For every install option (fork / clone / cherry-pick / presets) plus a verificat
 
 **New to Claude Code, or want the guided version?** The **[beginner guide](GETTING-STARTED.md)** walks you through the same thing step by step. Curious who this is for? See [Who Is This For](#who-is-this-for) below.
 
+If this saved you a redo, [a star](https://github.com/faizkhairi/claude-code-blueprint) helps other people find it.
+
 ---
 
 ## What It Costs You (Token Budget)
@@ -132,7 +134,7 @@ Other repos dump dozens of agents on you. We give you **12**, and explain why ea
 | architecture-reviewer | sonnet | Dependency direction, god files, dead code, modularity (read-only by intent) |
 | memory-curator | sonnet | Audits your memory directory for orphans, index drift, broken links, stale entries (report-only) |
 
-"Read-only by intent" means `permissionMode: plan`, which holds only when your main session runs in default or dontAsk mode; agents that set `memory` can still write. See [agents/README.md](agents/README.md) for permission modes, relative cost tiers, frontmatter fields, and maxTurns. The `opus`, `sonnet` and `haiku` aliases resolve to the newest model in each family (Opus 5.5, Sonnet 5.5 and Haiku 5.5 on the Anthropic API as of November 2026), so agent files need no edit when a new model ships.
+"Read-only by intent" means `permissionMode: plan`, which holds only when your main session runs in default or dontAsk mode; agents that set `memory` can still write. See [agents/README.md](agents/README.md) for permission modes, relative cost tiers, frontmatter fields, and maxTurns. The `opus`, `sonnet` and `haiku` aliases resolve to the newest model in each family on the Anthropic API, so agent files need no edit when a new model ships.
 
 </details>
 
