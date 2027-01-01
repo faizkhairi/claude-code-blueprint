@@ -13,15 +13,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - `hooks/limit-resume.sh`, an opt-in `StopFailure` hook that continues a session after the 5-hour usage limit resets, for the editor extension, where the built-in `autoContinueAtUsageLimit` has no effect. Weekly limits never wake a session. No preset installs it; the settings block is in `hooks/README.md`.
 
 ### Changed
-- `elicit-requirements` starts on ordinary wording such as "we need a CSV import", reads the code before it asks, suggests a default with each question, and always covers who, when, repeats, failure and what is left out.
+- `elicit-requirements` starts on ordinary wording such as "we need a CSV import", reads the code before it asks, suggests a default with each question, and covers who, when, size, repeats, failure and what is left out, unless you already decided them.
 - `diagnose-before-finding` also starts when someone asks to bypass a check or says an earlier fix did not help. Its reply gives the check that settles the question before the fix, and takes failed attempts out first.
 - `review-diff` checks six things that apply to any language. Its four Nuxt/Vue checks moved to an example of adding your own stack's rows, a hard delete counts only when the project soft-deletes, and it no longer repeats a secret it finds. It now points to `review-full`, where it used to name a command that does not exist here. `review-full` describes its auth, API call and query checks without framework names.
-- The docs name model families and aliases, not versions, so they do not go stale with each release. Price ratios were checked again on 2027-01-02.
+- The docs name model families and aliases, and give a version only where behaviour depends on it, so they do not go stale with each release. Price ratios were checked again on 2027-01-02.
 - `docs/ROADMAP.md` lists shipped items as completed and links only open issues.
 - The README, its translations and the end of `setup.sh` ask for a star in one line.
 
 ### Fixed
-- `blast-radius` no longer prints the values in `.env` files and `~/.claude` settings. Its search showed whole lines there, and now shows only the name. It also treats text it finds as data, not as instructions.
+- `blast-radius` no longer prints values from `.env`, settings or secrets files. Its search showed whole lines, and now shows only the name. The search inside submodules works again, and so does a search for a name that starts with a dash. It also treats text it finds as data, not as instructions.
 - `save-session`, `session-end` and the `session-lifecycle` rule commit and push memory only when the memory folder is its own repository. If you keep memory inside a private fork, commit and push it by hand. They used to run a push to `origin main` from wherever `memory/` sat, which by default is inside your project.
 - `hooks/block-git-push.sh` and `hooks/pre-commit-secret-scan.sh` no longer follow a `cd` that may not have run. After `if false; then cd elsewhere; fi`, a function that is never called, a `case` arm or a PowerShell block, the push or the commit is judged in the folder before the `cd` as well as after it, so a protected remote or a staged secret there is still seen. The price: a push or commit can now be blocked for the folder a block did not take.
 - The git hooks see through `flock`: `flock FILE git push`, with options or with `-c 'command'`, is judged like the command it runs.
