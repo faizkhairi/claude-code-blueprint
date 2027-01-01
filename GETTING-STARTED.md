@@ -516,9 +516,9 @@ Advanced:    Full custom setup (agents, skills, hooks, memory)
 Power user:  This blueprint, adapted to your workflow
 ```
 
-### The Optional Guards Plugin
+### The Optional Plugins
 
-One part of the blueprint does ship as a plugin: `blueprint-guards`, which carries the four deterministic guard hooks (block-git-push, pre-commit-secret-scan, protect-config, protect-claude-settings) and nothing else. Guard hooks are the one component that works without being read first: each explains itself in the message it shows when it fires.
+Two parts of the blueprint ship as plugins. The first is `blueprint-guards`, which carries the four deterministic guard hooks (block-git-push, pre-commit-secret-scan, protect-config, protect-claude-settings) and nothing else. Guard hooks are the one component that works without being read first: each explains itself in the message it shows when it fires.
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
@@ -529,11 +529,15 @@ One part of the blueprint does ship as a plugin: `blueprint-guards`, which carri
 - **Updates are your call.** Third-party marketplaces do not auto-update by default. When you want the latest guards, run `claude plugin marketplace update claude-code-blueprint`, then `claude plugin update blueprint-guards@claude-code-blueprint`, and restart.
 - **Blocked push domains** come from the plugin's `blocked_domains` option: `/plugin configure blueprint-guards@claude-code-blueprint`.
 
-The rest of the blueprint stays copy-and-adapt, because a plugin cannot carry `CLAUDE.md`. See [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
+See [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
+
+The second is `blueprint-skills`, with two skills: `diagnose-before-finding` and `elicit-requirements`. Install it from the same marketplace with `/plugin install blueprint-skills@claude-code-blueprint`. It holds no hooks, scripts or servers. Skip it if `setup.sh` already copied these skills, or Claude Code lists each twice. See [plugins/blueprint-skills](plugins/blueprint-skills/README.md).
+
+The rest of the blueprint stays copy-and-adapt, because a plugin cannot carry `CLAUDE.md`.
 
 ### Packaging Your Fork as a Plugin
 
-The blueprint as a whole is not packaged as a plugin on purpose: it is meant to be read and adapted, not installed as a black box (the guards plugin above is the one exception). Once your fork is tuned to your team, you can package it yourself:
+The blueprint as a whole is not packaged as a plugin on purpose: it is meant to be read and adapted, not installed as a black box (the two small plugins above are the exceptions). Once your fork is tuned to your team, you can package it yourself:
 
 - Make a plugin directory with a manifest at `.claude-plugin/plugin.json` (`name` is the only required field). Put `skills/`, `agents/`, and `hooks/hooks.json` at the plugin root, not inside `.claude-plugin/`. MCP servers go in `.mcp.json`.
 - Try it without a marketplace by loading the folder with `--plugin-dir`, and check the manifest with `claude plugin validate`.

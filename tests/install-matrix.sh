@@ -433,6 +433,46 @@ plugin_case "guard in settings.json and the plugin enabled WARNs (double install
 plugin_case "guard in settings.json and the plugin disabled: no plugin WARN" false yes nowarn
 plugin_case "plugin enabled, no guard in settings.json: INFO, no plugin WARN" true no info
 
+# 7b3) A skill in ~/.claude/skills while the blueprint-skills plugin is enabled is listed twice: the
+#      doctor WARNs and names it, exit 0, read-only. Controls: plugin disabled, and plugin alone.
+# skills_plugin_case <label> <enabledPlugins value> <skill installed: yes|no> <expected: warn|nowarn>
+skills_plugin_case() {
+  local label="$1" value="$2" installed="$3" want="$4"
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
+  HOME="$H" bash "$SETUP" --preset=minimal --yes >/dev/null 2>&1
+  if [ "$installed" = yes ]; then
+    mkdir -p "$H/.claude/skills/elicit-requirements"
+    cp "$(dirname "$SETUP")/skills/elicit-requirements/SKILL.md" "$H/.claude/skills/elicit-requirements/SKILL.md"
+  fi
+  "$PY" - "$H/.claude/settings.json" "$value" << 'PYSKILLS'
+import json, sys
+p, value = sys.argv[1], sys.argv[2]
+with open(p, encoding="utf-8") as f:
+    d = json.load(f)
+d["enabledPlugins"] = {"blueprint-skills@claude-code-blueprint": value == "true"}
+with open(p, "w", encoding="utf-8", newline="\n") as f:
+    json.dump(d, f, indent=2)
+PYSKILLS
+  before="$(tree_sum "$H")"
+  run_setup "$H" "$OUT" "$ERR" --doctor
+  after="$(tree_sum "$H")"
+  ok=0
+  assert_exit "doctor ($label)" 0 "$RUN_CODE" || ok=1
+  assert_stderr_clean "doctor ($label)" "$ERR" || ok=1
+  assert_unchanged "doctor ($label)" "$before" "$after" || ok=1
+  if [ "$want" = warn ]; then
+    assert_out "doctor ($label)" "$OUT" '\[WARN\].*blueprint-skills.*elicit-requirements' || ok=1
+    assert_no_out "doctor ($label)" "$OUT" '\[WARN\].*diagnose-before-finding' || ok=1
+  else
+    assert_no_out "doctor ($label)" "$OUT" 'blueprint-skills' || ok=1
+  fi
+  record "doctor: $label" "$ok"
+  rm -rf "$H" "$ERR" "$OUT"
+}
+skills_plugin_case "skill installed and the skills plugin enabled WARNs (listed twice)" true yes warn
+skills_plugin_case "skill installed and the skills plugin disabled: no WARN" false yes nowarn
+skills_plugin_case "skills plugin enabled, skill not installed: no WARN" true no nowarn
+
 # 7c) gitleaks missing is a WARN, not a FAIL: a full install (which installs
 #     pre-commit-secret-scan.sh) checked with every PATH entry holding gitleaks removed.
 # A PATH dir that holds gitleaks is replaced by a mirror of it without gitleaks, so the

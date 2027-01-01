@@ -58,14 +58,14 @@ The bold line at the top of each README, word for word.
 | Repository | https://github.com/faizkhairi/claude-code-blueprint |
 | License | MIT |
 | First release | 1.0.0, 2026-03-25 |
-| Latest release | 1.6.0, 2027-01-02 |
+| Latest release | 1.7.0, 2027-01-02 |
 | Agents | 12 |
 | Skills | 22 |
 | Hooks | 20 |
 | Rules | 6 |
 | Presets | minimal, standard, core, full |
 | README languages | 11 |
-| Optional plugin | `blueprint-guards`: the guard hooks only, from this repository's plugin marketplace |
+| Optional plugins | `blueprint-guards` (the guard hooks) and `blueprint-skills` (two tested skills), from this repository's plugin marketplace |
 | Other tools | The [cross-tool guide](docs/CROSS-TOOL-GUIDE.md) maps the same ideas to Copilot, Cursor, Cline and others |
 
 The counts above are checked against the repository's files on every pull request.
@@ -75,7 +75,7 @@ The counts above are checked against the repository's files on every pull reques
 - **It is a reference.** Files to read, copy and adapt, each with the reason it exists ([WHY.md](docs/WHY.md)).
 - **It is framework-agnostic.** It shapes how Claude Code works, not your application code, so the language and stack do not matter.
 - **It is not a project template.** You copy files out of it. Running Claude Code inside the repository itself loads the blueprint's own CLAUDE.md.
-- **It is not one plugin.** Only the guard hooks ship as a plugin. Everything else is copied by hand or with `setup.sh`.
+- **It is not one plugin.** Only the guard hooks and two skills ship as plugins. Everything else is copied by hand or with `setup.sh`.
 - **It is not affiliated with Anthropic.** It is an independent community project. Claude and Claude Code are Anthropic's products.
 
 ## Images

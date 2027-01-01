@@ -11,8 +11,8 @@
 #                 (tests/pin-check.sh), and that every published token and size
 #                 figure matches the measured files and CLAUDE.md stays under its
 #                 line and byte limits (tests/token-budget.sh). It also checks that
-#                 the blueprint-guards plugin matches its sources
-#                 (scripts/build-plugin.sh --check) and that the plugin's hooks.json
+#                 both plugins match their sources
+#                 (scripts/build-plugin.sh --check) and that the guards plugin's hooks.json
 #                 commands deny and allow as the source hooks do (tests/plugin-hooks.sh).
 # judge-eval-offline
 #                 advisory: dry-runs tests/judge-eval.sh (fixture validation and request
@@ -24,8 +24,7 @@
 # shellcheck      advisory: lints hooks/*.sh, setup.sh, tests/*.sh, scripts/*.sh and
 #                 the plugin's hook copies with shellcheck. Not a required status check.
 # plugin-validate advisory: runs `claude plugin validate` (pinned CLI version) on the
-#                 marketplace and on the blueprint-guards plugin. Not a required
-#                 status check.
+#                 marketplace and on both plugins. Not a required status check.
 # install-portability
 #                 advisory: runs install-matrix, hook-tests, count-check, the two
 #                 plugin checks and token-budget on macos-latest (the system bash
@@ -42,7 +41,7 @@ on:
       - "examples/settings-template.json"
       - "tests/**"
       - "hooks/**"
-      # The blueprint-guards plugin, its generator, and the marketplace entry.
+      # The two plugins, their generator, and the marketplace entries.
       - "plugins/**"
       - "scripts/**"
       - ".claude-plugin/**"
@@ -98,7 +97,7 @@ jobs:
         run: bash tests/token-budget.sh
 
       # Same reason: the plugin copies must match the source hooks and the template.
-      - name: Verify the blueprint-guards plugin matches its sources
+      - name: Verify the plugins match their sources
         run: bash scripts/build-plugin.sh --check
 
       - name: Run the plugin's hooks.json commands on deny and allow fixtures
@@ -156,10 +155,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Validate the marketplace and the blueprint-guards plugin
+      - name: Validate the marketplace and the plugins
         run: |
           npx -y @anthropic-ai/claude-code@2.1.341 plugin validate .
           npx -y @anthropic-ai/claude-code@2.1.341 plugin validate ./plugins/blueprint-guards
+          npx -y @anthropic-ai/claude-code@2.1.341 plugin validate ./plugins/blueprint-skills
 
   # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
   # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). The required install-matrix
@@ -214,7 +214,7 @@ jobs:
         run: bash tests/count-check.sh
 
       # The plugin's hooks run under the same shells as the source hooks.
-      - name: Verify the blueprint-guards plugin matches its sources
+      - name: Verify the plugins match their sources
         if: ${{ !cancelled() }}
         run: bash scripts/build-plugin.sh --check
 

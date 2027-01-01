@@ -305,6 +305,15 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push의 차단 도메인 목록에는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 들어 있습니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
+**선택 사항: 테스트를 거친 skill 두 개를 플러그인으로 설치.** `diagnose-before-finding`은 Claude가 버그라고 단정하기 전에 지적 사항을 확인합니다. `elicit-requirements`는 Claude가 기능을 만들기 전에 그 기능이 무엇을 해야 하는지 묻습니다.
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+텍스트 파일 두 개만 들어 있으며 hook, 스크립트, 서버는 없습니다. `setup.sh`로 이 skill들을 이미 복사했다면 플러그인은 설치하지 마세요. Claude Code 목록에 각각 두 번씩 표시됩니다. 테스트 결과: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+
 **권장사항:** 이 블루프린트를 도입하면 설치된 플러그인을 감사하고 다음 중 하나에 해당하는 플러그인을 비활성화하세요:
 1. CLAUDE.md나 settings.json hooks를 덮어씁니다
 2. SessionStart에 프롬프트를 주입합니다(session-lifecycle 규칙과 충돌)

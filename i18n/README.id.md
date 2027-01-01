@@ -305,6 +305,15 @@ Blueprint ini dirancang sebagai **konfigurasi mandiri**; tidak memerlukan plugin
 
 Plugin ini hanya membawa hooks: tanpa CLAUDE.md, agents, skills, atau rules. Pilih satu jalur untuk guard: jika `setup.sh` sudah memasangnya ke `~/.claude/settings.json`, mengaktifkan plugin juga akan menjalankan setiap guard dua kali, dan `bash setup.sh --doctor` akan memperingatkan hal itu. Daftar domain yang diblokir oleh block-git-push hanya berisi placeholder `internal.example.com` sampai Anda mengaturnya sendiri dengan `/plugin configure blueprint-guards@claude-code-blueprint`. Detail: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
+**Opsional: dua skill teruji sebagai plugin.** `diagnose-before-finding` memeriksa temuan sebelum Claude menyebutnya bug. `elicit-requirements` menanyakan apa yang harus dilakukan sebuah fitur sebelum Claude membuatnya.
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+Isinya hanya dua berkas teks: tanpa hooks, skrip, atau server. Jika `setup.sh` sudah menyalin skill ini, jangan pasang pluginnya, karena Claude Code akan menampilkan masing-masing dua kali. Hasil pengujian: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+
 **Rekomendasi:** Jika Anda mengadopsi blueprint ini, audit plugin yang terpasang dan nonaktifkan yang:
 1. Menimpa CLAUDE.md atau hooks di settings.json
 2. Menyuntikkan prompt pada SessionStart (bentrok dengan rule session-lifecycle Anda)

@@ -13,7 +13,7 @@ The user typically does one of three things:
 
 ## What this repo is NOT
 
-- A Claude Code plugin as a whole (Claude Code's plugin system bundles skills, agents, hooks and MCP servers from marketplaces, but a plugin cannot carry `CLAUDE.md`, so the blueprint stays copy-and-adapt; see [docs/ROADMAP.md](docs/ROADMAP.md)). The one exception: the four guard hooks are also available as the optional `blueprint-guards` plugin from this repo's own marketplace
+- A Claude Code plugin as a whole (Claude Code's plugin system bundles skills, agents, hooks and MCP servers from marketplaces, but a plugin cannot carry `CLAUDE.md`, so the blueprint stays copy-and-adapt; see [docs/ROADMAP.md](docs/ROADMAP.md)). Two parts are also available as optional plugins from this repo's own marketplace: the four guard hooks (`blueprint-guards`) and two tested skills (`blueprint-skills`)
 - A framework or library to import
 - A working application
 - Software the user runs in this directory (running Claude Code inside this repo causes it to read this blueprint's CLAUDE.md instead of the user's project rules; a common newcomer mistake)
@@ -40,9 +40,9 @@ The user typically does one of three things:
 | `memory/` | Built-in memory system: enabled via setup.sh (Y/n), git-ignored by default for privacy |
 | `docs/` | Deep reference docs (architecture, benchmarks, settings, etc.) |
 | `i18n/` | Translated READMEs (Japanese, Korean, Simplified and Traditional Chinese, French, German, Russian, Spanish, Brazilian Portuguese, Indonesian) |
-| `.claude-plugin/` | `marketplace.json`: this repo as a plugin marketplace that lists one plugin, `blueprint-guards` |
-| `plugins/` | `blueprint-guards/`: the optional guards-only plugin (four guard hooks and a generated `hooks.json`). Generated; do not edit by hand, except `.claude-plugin/icon.png`, rendered by hand from `assets/icon-blueprint-guards.html` |
-| `scripts/` | `build-plugin.sh`: regenerates `plugins/blueprint-guards/` from `hooks/` and `examples/settings-template.json`; `--check` fails on drift (runs in CI) |
+| `.claude-plugin/` | `marketplace.json`: this repo as a plugin marketplace that lists two plugins, `blueprint-guards` and `blueprint-skills` |
+| `plugins/` | `blueprint-guards/`: the optional guards-only plugin (four guard hooks and a generated `hooks.json`). Generated; do not edit by hand, except `.claude-plugin/icon.png`, rendered by hand from `assets/icon-blueprint-guards.html`. `blueprint-skills/`: two skills copied from `skills/`, with no hooks, scripts or servers; its README and icon are written by hand |
+| `scripts/` | `build-plugin.sh`: regenerates `plugins/blueprint-guards/` from `hooks/` and `examples/settings-template.json`, and the skill copies in `plugins/blueprint-skills/` from `skills/`; `--check` fails on drift (runs in CI) |
 
 ## How to help the user
 
@@ -59,6 +59,8 @@ The user typically does one of three things:
 **If the user asks about persistent memory**: explain that `./memory/` is a built-in opt-in feature. Running `./setup.sh` asks "Enable persistent memory? [Y/n]" with Y default. When enabled, Claude remembers preferences and session context across sessions on this machine. Personal memory content is `.gitignore`d by default; it stays local even if the user pushes their fork publicly. Point to `memory/README.md` for details. The memory pattern was inspired by [Kiyoraka/Project-AI-MemoryCore](https://github.com/Kiyoraka/Project-AI-MemoryCore); see the acknowledgement in README.md.
 
 **If the user wants only the guard hooks, or asks about a plugin**: point them to `plugins/blueprint-guards/README.md` (`/plugin marketplace add faizkhairi/claude-code-blueprint`, then `/plugin install blueprint-guards@claude-code-blueprint`). Tell them to install the guards one way: if `setup.sh` already wired them, the plugin runs each guard a second time, and `./setup.sh --doctor` warns about it.
+
+**If the user wants Claude to check a finding before calling it a bug, or to ask about a feature before building it, and nothing else**: point them to `plugins/blueprint-skills/README.md` (`/plugin install blueprint-skills@claude-code-blueprint`, after adding the same marketplace). Skip it when `setup.sh` already copied those skills.
 
 **If the user asks about a specific component** (agents/skills/hooks/rules): point them to `agents/README.md`, `skills/README.md`, etc.; each folder has its own README.
 

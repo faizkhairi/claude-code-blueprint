@@ -305,6 +305,15 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 Плагин содержит только hooks: ни CLAUDE.md, ни agents, ни skills, ни rules. Выберите один путь для защитных hooks: если `setup.sh` уже подключил их в `~/.claude/settings.json`, включение плагина запустит каждый hook дважды, и `bash setup.sh --doctor` предупредит об этом. В списке заблокированных доменов block-git-push лежит только заглушка `internal.example.com`, пока вы не зададите свои домены через `/plugin configure blueprint-guards@claude-code-blueprint`. Подробности: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
+**По желанию: два проверенных skills в виде плагина.** `diagnose-before-finding` проверяет замечание, прежде чем Claude назовёт его багом. `elicit-requirements` спрашивает, что должна делать функция, прежде чем Claude начнёт её писать.
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+Внутри только два текстовых файла: без hooks, скриптов и серверов. Если `setup.sh` уже скопировал эти skills, не ставьте плагин, иначе Claude Code покажет каждый из них дважды. Результаты тестов: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+
 **Рекомендация:** если вы внедряете этот blueprint, проверьте установленные плагины и отключите те, которые:
 1. Переопределяют CLAUDE.md или hooks в settings.json
 2. Внедряют промпты на SessionStart (конфликт с вашим правилом session-lifecycle)

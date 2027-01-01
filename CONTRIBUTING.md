@@ -207,7 +207,7 @@ bash hooks/test-hooks.sh    # hook smoke suite
 bash tests/count-check.sh   # published component counts
 bash tests/pin-check.sh     # every workflow action pinned by commit SHA
 bash tests/token-budget.sh  # published token figures, CLAUDE.md size limits
-bash scripts/build-plugin.sh --check  # blueprint-guards plugin matches its sources
+bash scripts/build-plugin.sh --check  # both plugins match their sources
 bash tests/plugin-hooks.sh  # plugin hooks.json commands on deny and allow fixtures
 ```
 
@@ -215,7 +215,7 @@ A no-argument `bash hooks/test-hooks.sh` runs every section. To run the section 
 
 If you add or change a `uses:` line in a workflow, pin it as `owner/repo@<40-character sha> # v1.2.3`. Resolve the SHA with `git ls-remote https://github.com/<owner>/<repo> 'refs/tags/<tag>' 'refs/tags/<tag>^{}'`; when a `^{}` line is printed (an annotated tag), its SHA is the commit. Write every `uses:` block style, one per line; the guard fails flow-style forms. Dependabot keeps the workflow pins current.
 
-If you change `block-git-push.sh`, `pre-commit-secret-scan.sh`, `protect-config.sh` or `protect-claude-settings.sh`, or their entries in `examples/settings-template.json`, run `bash scripts/build-plugin.sh` and commit the regenerated `plugins/blueprint-guards/` with your change; `--check` fails the PR otherwise.
+If you change `block-git-push.sh`, `pre-commit-secret-scan.sh`, `protect-config.sh` or `protect-claude-settings.sh`, or their entries in `examples/settings-template.json`, run `bash scripts/build-plugin.sh` and commit the regenerated `plugins/blueprint-guards/` with your change; `--check` fails the PR otherwise. The same goes for `skills/diagnose-before-finding` and `skills/elicit-requirements`, which are copied into `plugins/blueprint-skills/`. That plugin may hold no hooks, scripts or servers. When you change the wording of one of these two skills, run its cases too: [tests/skill-evals](tests/skill-evals/README.md).
 
 `tests/install-matrix.sh` exercises every installer preset. It is slower and also runs in CI, so run it when you have touched `setup.sh` or a preset array.
 

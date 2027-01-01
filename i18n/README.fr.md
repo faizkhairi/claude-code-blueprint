@@ -305,6 +305,15 @@ Ce blueprint est conçu comme une **configuration autonome** ; aucun plugin req
 
 Le plugin ne contient que des hooks : ni CLAUDE.md, ni agents, ni skills, ni règles. Choisissez une seule voie pour les garde-fous : si `setup.sh` les a déjà branchés dans `~/.claude/settings.json`, activer aussi le plugin exécute chaque garde-fou deux fois, et `bash setup.sh --doctor` vous en avertit. La liste des domaines bloqués de block-git-push ne contient que le placeholder `internal.example.com` tant que vous n'avez pas défini la vôtre avec `/plugin configure blueprint-guards@claude-code-blueprint`. Détails : [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
+**Facultatif : deux skills testés sous forme de plugin.** `diagnose-before-finding` vérifie un constat avant que Claude ne parle de bug. `elicit-requirements` demande ce qu'une fonctionnalité doit faire avant que Claude ne la construise.
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+Il ne contient que deux fichiers texte : ni hooks, ni scripts, ni serveurs. Si `setup.sh` a déjà copié ces skills, n'installez pas le plugin, sinon Claude Code affichera chacun deux fois. Résultats des tests : [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).
+
 **Recommandation :** si vous adoptez ce blueprint, passez en revue vos plugins installés et désactivez ceux qui :
 1. Remplacent CLAUDE.md ou les hooks de settings.json
 2. Injectent des prompts à SessionStart (en conflit avec votre règle session-lifecycle)
