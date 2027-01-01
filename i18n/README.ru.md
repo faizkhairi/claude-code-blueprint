@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**, копируйте только то, что нужно, или установите пресет (minimal / standard / core / full)
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**, копируйте только то, что нужно, или установите пресет (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -161,7 +161,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: детерминированная автоматизация жизненного цикла (срабатывают всегда, в отличие от правил CLAUDE.md, приоритет которых модель может занизить)</summary>
+<summary><strong>20 Hooks</strong>: детерминированная автоматизация жизненного цикла (срабатывают всегда, в отличие от правил CLAUDE.md, приоритет которых модель может занизить)</summary>
 
 &nbsp;
 
@@ -183,9 +183,10 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Запасные подсказки при сбое инструмента MCP |
 | PreCompact | precompact-state.sh | Сериализует состояние на диск и сообщает сводке сжатия контекста, что сохранить |
 | Stop | проверка безопасности и подтверждения утверждений + cost-tracker.sh + session-checkpoint.sh | Последний рубеж защиты + метрики |
+| StopFailure (по желанию) | limit-resume.sh | Сам продолжает сессию после сброса 5-часового лимита использования |
 | SessionEnd | session-checkpoint.sh | Гарантированное финальное сохранение |
 
-Кроме того, есть 2 вспомогательных скрипта: `verify-mcp-sync.sh` (проверка конфигурации MCP) и `status-line.sh` (статус ветки и проекта), оба разворачиваются пресетом full, а также сопутствующий инструмент `check-no-dash-file.py` (очиститель прозы перед публикацией для hook `no-dash-check.sh`). Последний файл в папке, `test-hooks.sh`, локальный тестовый стенд; запустите `bash hooks/test-hooks.sh`, чтобы проверить все hooks. Это единственный файл, который не копируется в `~/.claude/hooks/` и не входит в общее число «19 hooks».
+Кроме того, есть 2 вспомогательных скрипта: `verify-mcp-sync.sh` (проверка конфигурации MCP) и `status-line.sh` (статус ветки и проекта), оба разворачиваются пресетом full, а также сопутствующий инструмент `check-no-dash-file.py` (очиститель прозы перед публикацией для hook `no-dash-check.sh`). Последний файл в папке, `test-hooks.sh`, локальный тестовый стенд; запустите `bash hooks/test-hooks.sh`, чтобы проверить все hooks. Это единственный файл, который не копируется в `~/.claude/hooks/` и не входит в общее число «20 hooks».
 
 Запустите `bash hooks/test-hooks.sh`, чтобы убедиться, что все hooks проходят проверку (более 1000 автоматических проверок).
 
@@ -229,7 +230,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 3. **Контекст как валюта**: каждый токен, загруженный в контекст, недоступен для вашего кода. Держите MEMORY.md короче 100 строк. Выносите детали в тематические файлы. Используйте правила с привязкой к путям, чтобы лишние правила не загружались.
 
-4. **Hooks бесплатны, контекст дёшев**: 19 скриптов-hooks не тратят токены (они работают вне контекста Claude). CLAUDE.md добавляет ~3300 токенов на сессию, примерно 2-7% типичной сессии. Blueprint экономит больше токенов, чем тратит, предотвращая циклы переделки. См. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks бесплатны, контекст дёшев**: 20 скриптов-hooks не тратят токены (они работают вне контекста Claude). CLAUDE.md добавляет ~3300 токенов на сессию, примерно 2-7% типичной сессии. Blueprint экономит больше токенов, чем тратит, предотвращая циклы переделки. См. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Проверено практикой, а не теорией**: каждое правило в этом репозитории появилось потому, что без него что-то пошло не так. «Почему» важнее, чем «что».
 

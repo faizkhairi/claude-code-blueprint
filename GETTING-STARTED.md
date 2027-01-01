@@ -134,7 +134,7 @@ The short answer: **barely.** Here's why:
 
 | Component | Token Cost | When It Loads |
 |-----------|-----------|---------------|
-| **Hooks** (all 19) | **Zero** | External shell scripts, never touch your token budget |
+| **Hooks** (all 20) | **Zero** | External shell scripts, never touch your token budget |
 | **CLAUDE.md** | ~3,300 tokens | Once at session start (stays in context) |
 | **Rules** | ~270-1,670 each | Only when editing matching files (path-scoped) |
 | **Skills** | ~220-2,510 each | Only when you trigger them |

@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **19 hooks** · **6 rules**, copy only what you need, or install a preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **20 hooks** · **6 rules**, copy only what you need, or install a preset (minimal / standard / core / full)
 
 <sub>[English](README.md) · [日本語](i18n/README.ja.md) · [한국어](i18n/README.ko.md) · [简体中文](i18n/README.zh.md) · [繁體中文](i18n/README.zh-TW.md) · [Français](i18n/README.fr.md) · [Deutsch](i18n/README.de.md) · [Русский](i18n/README.ru.md) · [Español](i18n/README.es.md) · [Português (Brasil)](i18n/README.pt-BR.md) · [Bahasa Indonesia](i18n/README.id.md)</sub>
 
@@ -161,7 +161,7 @@ See [skills/README.md](skills/README.md) for customization and placeholder varia
 </details>
 
 <details>
-<summary><strong>19 Hooks</strong>: Deterministic lifecycle automation (always fire, unlike CLAUDE.md rules which the model can deprioritize)</summary>
+<summary><strong>20 Hooks</strong>: Deterministic lifecycle automation (always fire, unlike CLAUDE.md rules which the model can deprioritize)</summary>
 
 &nbsp;
 
@@ -183,9 +183,10 @@ See [skills/README.md](skills/README.md) for customization and placeholder varia
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Fallback guidance when an MCP tool fails |
 | PreCompact | precompact-state.sh | Serialize state to disk + tell the compaction summary what to keep |
 | Stop | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | Last defense + metrics |
+| StopFailure (opt-in) | limit-resume.sh | Resume a session by itself after the 5-hour usage limit resets |
 | SessionEnd | session-checkpoint.sh | Guaranteed final save |
 
-Plus 2 utility scripts: `verify-mcp-sync.sh` (MCP config checker) and `status-line.sh` (branch/project status), both deployed by the full preset, and a companion tool `check-no-dash-file.py` (a pre-post prose sanitizer for the `no-dash-check.sh` hook). The last file in the folder is `test-hooks.sh`, the local test harness, run via `bash hooks/test-hooks.sh` to verify all hooks. It's the only one not deployed to `~/.claude/hooks/`, and isn't counted in the "19 hooks" total.
+Plus 2 utility scripts: `verify-mcp-sync.sh` (MCP config checker) and `status-line.sh` (branch/project status), both deployed by the full preset, and a companion tool `check-no-dash-file.py` (a pre-post prose sanitizer for the `no-dash-check.sh` hook). The last file in the folder is `test-hooks.sh`, the local test harness, run via `bash hooks/test-hooks.sh` to verify all hooks. It's the only one not deployed to `~/.claude/hooks/`, and isn't counted in the "20 hooks" total.
 
 Run `bash hooks/test-hooks.sh` to verify all hooks pass (over 1,000 automated checks).
 
@@ -229,7 +230,7 @@ See [rules/README.md](rules/README.md) for creating custom rules.
 
 3. **Context is currency**: Every token loaded into context is a token not available for your code. Keep MEMORY.md under 100 lines. Extract to topic files. Use path-scoped rules so irrelevant rules don't load.
 
-4. **Hooks are free, context is cheap**: The 19 hook scripts cost zero tokens (they run outside Claude's context). CLAUDE.md adds ~3,300 tokens per session, roughly 2-7% of a typical session. The blueprint saves more tokens than it costs by preventing redo cycles. See [BENCHMARKS.md](docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks are free, context is cheap**: The 20 hook scripts cost zero tokens (they run outside Claude's context). CLAUDE.md adds ~3,300 tokens per session, roughly 2-7% of a typical session. The blueprint saves more tokens than it costs by preventing redo cycles. See [BENCHMARKS.md](docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Battle-tested over theoretical**: Every rule in this repo exists because something went wrong without it. The "WHY" matters more than the "WHAT".
 
