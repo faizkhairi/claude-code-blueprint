@@ -1,6 +1,6 @@
 ---
 name: elicit-requirements
-description: "Structured pre-feature requirements gathering. Run before writing any new feature or API endpoint to clarify scope, acceptance criteria, and technical constraints. Produces: a Requirements Summary (Problem | Scope | Stories | Acceptance Criteria | Out of Scope | Open Questions), presented to the user for confirmation BEFORE saving to a file, so requirements can be edited before they become reference for implementation."
+description: "Settle what a feature must do before anyone builds it. Asks about users, failures, repeats, limits and what is out of scope, then writes a Requirements Summary (Problem | Scope | Stories | Acceptance Criteria | Out of Scope | Open Questions) that the user confirms before it is saved. Use when the user wants a new feature, endpoint, import, export, report, notification or integration, also when they say to start right away, or wants requirements written up. Triggers on: 'we need a', 'add a feature', 'let us build', 'new endpoint', 'integrate with', 'write the requirements', 'acceptance criteria'. Not for: a bug fix, a small text or style change, or a question about existing code."
 user-invocable: true
 argument-hint: "[feature or integration name]"
 ---
@@ -13,6 +13,16 @@ mid-implementation discoveries that force rewrites.
 ## Elicitation Workflow
 
 Work through these sections with the user. Ask grouped questions; do not ask one at a time.
+
+Read the code first when there is some, and ask only what it does not answer. Give a suggested default with each question, so the user can reply "yes to all". Whatever the feature, the first message covers these five, because they are the ones found too late:
+
+1. **Who** may use it, or who receives it.
+2. **When** it runs, and in which time zone if it is scheduled.
+3. **Nothing or twice**: what happens with no data, and when the same thing arrives again or already exists.
+4. **Failure**: what happens when one item fails, and when everything fails.
+5. **Not in this version**: name two or three related things you would leave out, and ask if that is right.
+
+If the user has already decided everything that matters, skip the questions and go to Output.
 
 ---
 
@@ -54,7 +64,7 @@ For integration or API features, always clarify:
 ### 4. Acceptance Criteria
 
 For each piece of functionality, define:
-- What HTTP endpoint (method + path) if applicable
+- What HTTP endpoint (method + path) if applicable. Mark a path or status code the user did not give as "proposed"
 - What the success response looks like (status code, key fields)
 - What DB rows are created/updated and with which values
 - What external calls are made (APIs, storage, queues)
