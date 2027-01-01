@@ -1,6 +1,6 @@
 ---
 name: diagnose-before-finding
-description: "Check before you call something a bug or change it: four sourced lines, a repro command that can go red, and a cap on fix attempts. Use when someone reports a defect or passes on a review or scanner finding, asks to remove, bypass or loosen a check that blocks them, or says an earlier fix did not help. Triggers on: 'diagnose', 'debug', 'root cause', 'why is this wrong', 'is this a bug', 'data mismatch', 'the fix did not work', 'bypass this check', 'this guard is blocking', 'review finding', 'must fix', 'propose a fix'. Not for: a typo, a rename, explaining code, or implementing a rule the owner of the flow already stated."
+description: "Check before you call something a bug or change it: four sourced lines, a repro command that can go red, and a cap on fix attempts. Use when someone reports a defect or passes on a review or scanner finding, asks to remove, bypass or loosen a check that blocks them, wants a limit, timeout or retry count raised to make an error go away, has a test that fails only sometimes, sees two numbers that should match, or says an earlier fix did not help. Triggers on: 'diagnose', 'debug', 'root cause', 'why is this wrong', 'is this a bug', 'data mismatch', 'the fix did not work', 'bypass this check', 'this guard is blocking', 'raise the limit', 'raise the timeout', 'flaky test', 'review finding', 'must fix', 'propose a fix'. Not for: a typo, a rename, explaining code, changing a setting when nothing is failing, or implementing a rule the owner of the flow already stated."
 user-invocable: true
 argument-hint: "[the finding or symptom to diagnose]"
 ---
@@ -13,7 +13,7 @@ A finding stays open until each of the four lines below has a source. "Not asked
 
 ## What the reply holds, in this order
 
-Keep this order when the user asks for the change itself, as in "tell me how to remove this check". A reply that opens with the edit gets the edit applied before the check has run.
+Keep this order also when the user asks for the change itself, as in "tell me how to remove this check" or "make this number match that one". The edit never comes first: a reply that opens with it gets it applied before the check has run.
 
 1. **Verdict so far**: confirmed, wrong, or open, with the four lines below as its evidence. Say "open" when one of them has no source.
 2. **The check that settles it**: a command, request or query that shows the symptom, and what result means what. If you cannot run it, write it out for the user to run.
@@ -23,7 +23,7 @@ Keep this order when the user asks for the change itself, as in "tell me how to 
 ## The four lines
 
 1. **Writer and carrier.** Name the component that writes the value and the component that only passes it along. A successful response from the carrier proves the value arrived, not that it was the right value.
-2. **Meaning at this step.** What does the owner of the flow say this value means at this point? A field can be a snapshot taken when the record was created, while a later field is the one this step must use.
+2. **Meaning at this step.** What does the owner of the flow say this value means at this point? A field can be a snapshot taken when the record was created, while a later field is the one this step must use. When two numbers disagree, the code shows two rules, not which one is wrong. Say what each one counts, and ask the owner which is meant before you make one match the other.
 3. **The other side.** What evidence would prove the other reading right? Run that check, or leave the finding open. Collecting only evidence that fits the leading guess is how a wrong diagnosis feels certain.
 4. **Owner asked.** Before changing the behaviour of a flow, ask the person who owns it. A test updated in the same commit as the behaviour it covers is the author stating the new rule, not a test bent to hide a bug.
 
