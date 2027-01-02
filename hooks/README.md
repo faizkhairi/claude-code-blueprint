@@ -2,13 +2,15 @@
 
 A hook is a small script that Claude Code runs by itself at a fixed moment, for example before every command. `CLAUDE.md` asks Claude to do something, and Claude can forget. A hook runs every time.
 
-This folder has 21 hooks, 2 of them utility scripts that you run yourself, covering 8 lifecycle events in the settings template. `setup.sh` copies the ones in your [preset](../docs/PRESETS.md) to `~/.claude/hooks/` and turns them on in `~/.claude/settings.json`.
+This folder has 21 hooks, 2 of them utility scripts, covering 8 lifecycle events in the settings template. `setup.sh` copies the ones in your [preset](../docs/PRESETS.md) to `~/.claude/hooks/` and turns them on in `~/.claude/settings.json`.
 
 **On this page:** [what each hook does](#what-each-hook-does), [turn a hook off](#turn-a-hook-off), [the guards](#the-guards), [the other hooks](#notes-on-the-other-hooks), [what you need](#requirements), [resume after the usage limit](#optional-resume-after-the-5-hour-limit), [write your own](#write-or-change-a-hook)
 
 ## What each hook does
 
-**Preset** is the smallest preset that installs the hook. The larger ones include it: minimal, standard, core, full. Most hooks need Python 3.6 or later, and the last column names anything more.
+New here? Take the **standard** preset. It has one hook that asks you, one that can block a push, and five that stay in the background.
+
+**Preset** is the smallest preset that installs the hook, and the larger ones include it. The order is minimal, standard, core, full. Core adds agents and skills, and no hooks. Most hooks need Python 3.6 or later, and the last column names anything more.
 
 **These can stop Claude or ask you:**
 
@@ -21,6 +23,9 @@ This folder has 21 hooks, 2 of them utility scripts that you run yourself, cover
 | `agent-write-guard.sh` | Keeps the read-only agents read-only. It never limits the main chat | The agent is refused, and reports the change instead | full | |
 | `guard-exit-plan.sh` | Holds a plan back until Claude has checked it | Claude runs the `self-audit` skill before you see the plan | full | The `self-audit` skill |
 | `stop-verify-ran.sh` | Notices code that was changed and not checked | Claude is sent back once to test it | full | |
+| The `Stop` prompt (no script file) | A second model reads Claude's last message, for security problems and claims without proof | Claude is sent back to fix it. It costs a few tokens per answer | minimal | |
+
+None of them stops a delete. For that, see [the guide on deleted files](../docs/guides/stop-claude-code-deleting-files.md).
 
 **These only tell Claude something:**
 
@@ -45,11 +50,11 @@ This folder has 21 hooks, 2 of them utility scripts that you run yourself, cover
 
 **This one you turn on yourself:** `limit-resume.sh` continues a session after the 5-hour usage limit. No preset installs it. [How to turn it on](#optional-resume-after-the-5-hour-limit).
 
-**These two you run yourself,** and the full preset installs them:
+**The two utility scripts** come with the full preset. Claude Code runs `status-line.sh` to fill its status line, and you run `verify-mcp-sync.sh` yourself:
 - `verify-mcp-sync.sh`: Compares the user-scope MCP servers in Claude Code (`~/.claude.json`, shared by the CLI and the VS Code extension) with Cursor (`~/.cursor/mcp.json`). Run with `bash ~/.claude/hooks/verify-mcp-sync.sh`
 - `status-line.sh`: Generates a status line showing project name, branch, and dirty state
 
-`settings.json` also holds two hooks that have no script file. A `Stop` prompt asks a second model to look at Claude's last message for security problems and for claims without proof. A short `echo` tells Claude to pick up its todo list and plan again after a compaction. Every preset has both.
+`settings.json` also holds two hooks that have no script file, in every preset: the `Stop` prompt from the first table, and a short `echo` that tells Claude to pick up its todo list and plan again after a compaction.
 
 **Companion tool** (a helper for the `no-dash-check.sh` hook, not itself a hook or counted in the hook total):
 - `check-no-dash-file.py`: A sanitizer gate for prose about to be POSTed to an external system (a PR comment, a webhook) from a shell command, which bypasses the Write/Edit hooks. Run `python hooks/check-no-dash-file.py <file>` before posting; a non-zero exit means do not post.
@@ -57,8 +62,28 @@ This folder has 21 hooks, 2 of them utility scripts that you run yourself, cover
 ## Turn a hook off
 
 1. Open `~/.claude/settings.json` and search for the name of the script, for example `block-git-push.sh`.
-2. Delete its entry, the whole `{ "type": "command", ... }` block. If nothing is left in the `hooks` list around it, delete that block too. Some hooks are listed more than once, for Bash and for PowerShell: delete each one.
-3. Start a new session. `/hooks` shows what is on.
+2. Delete its entry, from `{` to `}`. Some hooks are listed more than once, for Bash and for PowerShell: delete each one.
+3. Run `./setup.sh --doctor` in your copy of this repo. It tells you if the file no longer reads as JSON, and whether Python is found.
+4. Start a new session. `/hooks` shows what is on.
+
+For example, this turns `block-git-push.sh` off and keeps the secret scan. Before:
+
+```json
+"hooks": [
+  { "type": "command", "command": "bash \"$HOME/.claude/hooks/block-git-push.sh\"" },
+  { "type": "command", "command": "bash \"$HOME/.claude/hooks/pre-commit-secret-scan.sh\"" }
+]
+```
+
+After:
+
+```json
+"hooks": [
+  { "type": "command", "command": "bash \"$HOME/.claude/hooks/pre-commit-secret-scan.sh\"" }
+]
+```
+
+The last entry in a list has no comma after it. An empty list, `"hooks": []`, is fine. To turn off the `Stop` prompt, delete the entry with `"type": "prompt"` under `"Stop"`.
 
 You can leave the script file where it is. Without an entry it does nothing.
 
@@ -74,10 +99,12 @@ The guards read what Claude is about to do. They catch honest mistakes and are n
 
 ### block-git-push.sh
 
-- **Stops:** `git push` to a server in its `BLOCKED_DOMAINS` line, and a push whose target it cannot work out. Put your company's git server there.
+- **Stops:** `git push` to a server in its `BLOCKED_DOMAINS` line, and a push whose target it cannot work out. To set it, open `~/.claude/hooks/block-git-push.sh` and change the line `BLOCKED_DOMAINS="internal.example.com"` to your server, for example `BLOCKED_DOMAINS="gitea.mycompany.com"`. Use spaces between several.
 - **Does not stop:** a push to any other server, a push started by a script or another program, or text piped into a shell.
-- **If it fails:** without Python or git, it warns and lets the push through.
-- **You see:** `Blocked: cannot tell where this git push goes: no remote named "origin" in ...`
+- **If it fails:** without Python or git, it warns and lets the push through. If its own check breaks on a push, it blocks the push.
+- **You see:** `Blocked: git push to gitea.mycompany.com is not allowed. Push manually to control CI/CD timing.` The message goes to Claude, which tells you.
+
+When `setup.sh` runs again, it asks before it replaces a script that you changed. If you say yes, or use `--yes`, set your server again. Your old file is in `~/.claude/backup/`.
 
 To keep Claude from pushing to `main` on GitHub, use a branch rule as well: [the guide](../docs/guides/stop-claude-code-pushing-to-main.md).
 
@@ -91,13 +118,13 @@ To keep Claude from pushing to `main` on GitHub, use a branch rule as well: [the
 ### protect-config.sh
 
 - **Asks:** before Claude edits a linter, formatter or build file, such as `.eslintrc`, `tsconfig.json` or `next.config.js`. This is so that Claude fixes the code and does not weaken the check.
-- **Does not ask:** when a shell command changes the file (`sed -i`, `echo >`).
+- **Does not ask:** when a shell command changes the file (`sed -i`, `echo >`). An `ask` rule for that command covers it.
 - **If it fails:** without Python, it does nothing and says nothing.
 - **You see:** `This is a linter/formatter/build config file. Confirm this edit improves the config rather than weakening rules to suppress errors.`
 
 ### protect-claude-settings.sh
 
-- **Asks:** before Claude edits a safety key in `settings.json`, such as `deny`, `ask`, `defaultMode` or `disableAllHooks`. It also tells you when an `allow` rule for a protected path would have no effect.
+- **Asks:** before Claude edits a safety key in `settings.json`, such as `deny`, `ask`, `defaultMode` or `disableAllHooks`. It also tells you when an `allow` rule for a path inside `.claude/` would have no effect.
 - **Does not ask:** for everyday keys such as `env` or the theme, or when a shell command changes the file.
 - **If it fails:** without Python, it does nothing and says nothing.
 - **You see:** `This edit touches a Claude safety setting (...). Confirm it does not weaken the permission guards or disable hooks.`
@@ -154,7 +181,7 @@ for _p in python3 python py; do
 done
 ```
 
-On Windows, `python3` can be the Microsoft Store stub: a launcher under `WindowsApps` that prints a notice and exits 49 without running anything. The `case` line runs only that path with `-c ''` and moves on to `python`, then `py`, when it fails, so no extra process starts on other systems. If no working interpreter is found, the hook lets the action go on, most of them with a warning on stderr. The inline SessionStart `compact` command and the Stop prompt hook have no dependencies.
+On Windows, `python3` can be the Microsoft Store stub: a launcher under `WindowsApps` that prints a notice and exits 49 without running anything. The `case` line runs only that path with `-c ''` and moves on to `python`, then `py`, when it fails, so no extra process starts on other systems. If no working interpreter is found, the hook lets the action go on. Some of them print a warning on stderr, the others say nothing. The inline SessionStart `compact` command and the Stop prompt hook have no dependencies.
 
 **Why Python?** Bash cannot safely parse or construct JSON. All hook input/output uses JSON, so Python handles the serialization boundary. This is a deliberate choice: one dependency for correctness, rather than fragile string manipulation.
 

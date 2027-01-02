@@ -59,6 +59,7 @@ ASK = [
     ("B", 'cmd //c "rmdir /s /q build"'),
     ("B", 'cmd //c "rd /s /q build"'),
     ("B", 'cmd.exe //c "del /s /q build"'),
+    ("B", 'cmd //c "erase /s /q build"'),
     ("B", "cmd //c rd //s //q build"),
     ("B", "robocopy empty build //MIR"),
     ("B", "robocopy.exe a b //MOVE //E"),
@@ -77,6 +78,7 @@ ASK = [
     ("P", 'cmd /c "rd /s /q build"'),
     ("P", "cmd /c RD /s /q build"),
     ("P", 'cmd /c "del /s /q build"'),
+    ("P", 'cmd /c "erase /s /q build"'),
     ("P", "robocopy empty build /MIR"),
     ("BP", "gh repo delete me/app --yes"),
     ("BP", "gh repo archive me/app"),
@@ -209,7 +211,8 @@ def parts(command):
 def matches(tool, pattern, command):
     flags = re.S | (re.I if tool == "PowerShell" else 0)
     tail = ""
-    if pattern.endswith(" *"):  # a last " *" also covers the command with nothing after it
+    # A last " *" also covers the command with nothing after it, if it is the only wildcard.
+    if pattern.endswith(" *") and pattern.count("*") == 1:
         pattern, tail = pattern[:-2], r"(\s.*)?"
     rx = ".*".join(re.escape(p) for p in pattern.split("*")) + tail
     for part in parts(command):

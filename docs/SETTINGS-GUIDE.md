@@ -286,7 +286,7 @@ What happens depends on the mode. In `dontAsk`, which the template sets, a match
 
 **This is not a security boundary.** It catches ordinary mistakes in the usual spelling. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written.
 
-**PowerShell has its own copy of the rules,** because a `Bash(...)` rule does not cover the PowerShell tool. In our test in `bypassPermissions`, `git reset --hard` ran there until it had a `PowerShell(...)` rule. Two rules have no copy: `chmod` is not a Windows command, and PowerShell rules ignore upper and lower case, so a rule for `git branch -D` would also ask about the safe `-d`.
+**PowerShell has its own copy of the rules,** because a `Bash(...)` rule does not cover the PowerShell tool. In our test in `bypassPermissions`, `git reset --hard` ran there until it had a `PowerShell(...)` rule. A few rules have no copy. The `find` and `chmod` rules are for Unix commands, and `Remove-Item` has its own rules in place of the `rm` ones. PowerShell rules also ignore upper and lower case, so a rule for `git branch -D` would ask about the safe `-d` too.
 
 ### additionalDirectories
 

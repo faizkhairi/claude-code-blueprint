@@ -14,6 +14,8 @@ git commit -m "before Claude"
 
 This is the step that brings a file back. `/rewind` restores what Claude changed with its edit tools, and [not what only a shell command changed](https://code.claude.com/docs/en/checkpointing). Files that git ignores, such as `.env` or a local database, need a copy somewhere else.
 
+The commits live in the project folder too, so push them to GitHub or another server. If the folder is not a git repository yet, run `git init` first. If `git status` shows a file with a secret, add it to `.gitignore` before `git add`.
+
 ## 2. Know what is already protected
 
 Claude Code checks some deletes by itself, and [no allow rule turns that off](https://code.claude.com/docs/en/permission-modes#critical-paths):
@@ -32,7 +34,7 @@ Everything else follows your permission mode:
 
 ## 3. Add the rules
 
-Add these to `~/.claude/settings.json`, which covers every project. Skip this step if you ran this repo's `setup.sh` at version 1.9.0 or later, because it adds them.
+Add these to `~/.claude/settings.json`, which covers every project. If you use this repo's `setup.sh`, version 1.9.0 or later adds them for you, unless it warned that it found no Python. Search the file for `find *-delete*` to see whether you have them.
 
 ```json
 {
@@ -48,6 +50,7 @@ Add these to `~/.claude/settings.json`, which covers every project. Skip this st
       "Bash(cmd*/c rd *)",
       "Bash(cmd*/c \"rd *)",
       "Bash(cmd*del */s*)",
+      "Bash(cmd*erase */s*)",
       "Bash(robocopy*)",
       "PowerShell(Remove-Item -r*)",
       "PowerShell(Remove-Item * -r*)",
@@ -55,6 +58,7 @@ Add these to `~/.claude/settings.json`, which covers every project. Skip this st
       "PowerShell(cmd*/c rd *)",
       "PowerShell(cmd*/c \"rd *)",
       "PowerShell(cmd*del */s*)",
+      "PowerShell(cmd*erase */s*)",
       "PowerShell(robocopy*)"
     ]
   }
@@ -63,17 +67,19 @@ Add these to `~/.claude/settings.json`, which covers every project. Skip this st
 
 If the file already has a `permissions` key or an `ask` list, add only the new lines inside it. Never write the same key twice, because only one of the two would count. On macOS and Linux you can leave out the `cmd`, `robocopy` and `PowerShell` lines.
 
-An `ask` rule [wins over an `allow` rule](https://code.claude.com/docs/en/permissions), so these work even if you allowed `Bash(find *)`. A Bash rule does not cover the PowerShell tool, which is why some appear twice.
+An `ask` rule [wins over an `allow` rule](https://code.claude.com/docs/en/permissions), so these work even if you allowed `Bash(find *)`. If one asks too often, delete it, or move it to `allow` if you use `setup.sh`, which would add it again. A Bash rule does not cover the PowerShell tool, which is why some appear twice.
 
 | Asks you first | Not touched by these rules |
 |---|---|
 | `find $DIR -type f -delete` | `find . -name '*.ts'` |
 | `rm -rf ~/projects/app` | `rm -rf node_modules` |
-| `Remove-Item build -Recurse` | `Remove-Item file.txt` |
+| `Remove-Item node_modules -Recurse` | `Remove-Item file.txt` |
 
-**Test it once.** Ask Claude to run `find ./no-such-folder -type f -delete`. Claude Code should stop and ask you. Say no. If it runs, nothing is lost, because the folder does not exist.
+**Test it once.** Start a new session and ask Claude to run `find ./no-such-folder -type f -delete`. Claude Code should stop and ask you, or refuse if you are in `dontAsk` mode, where `setup.sh` starts you. If it asks, say no. If it runs, nothing is lost, because the folder does not exist. In that case, open `/permissions` and look for the rule: if it is not listed, the file has a mistake in it or is in another folder.
 
-## 4. What happens in each mode
+## 4. What happens when a rule matches
+
+The line under the input box shows your mode, and `Shift+Tab` switches between most of them.
 
 - **Default, `acceptEdits`, `auto` and `bypassPermissions`:** Claude Code asks you.
 - **`dontAsk`:** the command is refused. This mode refuses every command that you have not allowed, so most deletes did not run there anyway.

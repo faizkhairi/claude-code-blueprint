@@ -171,6 +171,7 @@
       "Bash(cmd*/c rd *)",
       "Bash(cmd*/c \"rd *)",
       "Bash(cmd*del */s*)",
+      "Bash(cmd*erase */s*)",
       "Bash(robocopy*)",
 
       "PowerShell(Remove-Item -r*)",
@@ -179,6 +180,7 @@
       "PowerShell(cmd*/c rd *)",
       "PowerShell(cmd*/c \"rd *)",
       "PowerShell(cmd*del */s*)",
+      "PowerShell(cmd*erase */s*)",
       "PowerShell(robocopy*)",
 
       "PowerShell(gh repo delete *)",
