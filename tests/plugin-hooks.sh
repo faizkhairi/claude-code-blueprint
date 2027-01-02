@@ -271,6 +271,13 @@ skills_case "skills plugin: pre-approved tools in a skill fail the check" "not a
 # shellcheck disable=SC2016  # the backticks are text for the skill file, not a command
 skills_src sed '$ s/$/ !`date`/' "$ROOT/$SRC"
 skills_case "skills plugin: a command that runs on load fails the check" "a command that runs when the skill loads"
+# shellcheck disable=SC2016  # the variable is text for the README, not an expansion
+for _w in 'Run npm install first.' 'Edit ~/.claude/settings.json.' 'Set $TOKEN.' 'Then run curl.'; do
+  skills_copy; echo "$_w" >> "$S/README.md"
+  skills_case "skills plugin: text the directory refuses fails the check: $_w" "README.md line"
+done
+skills_src sed '$ s/$/ Use wget./' "$ROOT/$SRC"
+skills_case "skills plugin: a shell command named in a skill fails the check" "text that the plugin directory refuses: wget"
 skills_copy; echo x > "$S/README.md LICENSE"
 skills_case "skills plugin: a file name made of two allowed names fails the check" "README.md LICENSE is not on the list"
 skills_copy; sed 's/"name": "faizkhairi-claude-code-blueprint"/"name": "blueprint-guards"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"

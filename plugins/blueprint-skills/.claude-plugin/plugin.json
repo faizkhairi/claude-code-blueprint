@@ -1,7 +1,7 @@
 {
   "name": "faizkhairi-claude-code-blueprint",
   "displayName": "Faiz Khairi's Blueprint for Claude Code",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Two skills from Claude Code Blueprint for the thinking before the edit: check a finding before you call it a bug, and settle what a feature must do before you build it.",
   "author": {
     "name": "Faiz Khairi",

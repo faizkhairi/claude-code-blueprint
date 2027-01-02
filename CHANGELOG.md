@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.9.1] - 2027-01-02
+
+### Changed
+- The README and one skill of the skills plugin no longer contain install steps, shell commands or file names such as `settings.json`, because Anthropic's plugin directory refuses a plugin whose text has them. How to install the plugin is in [README.md](README.md) and [GETTING-STARTED.md](GETTING-STARTED.md). The skills do the same as before.
+- `scripts/build-plugin.sh --check` fails on such text in the skills plugin.
+
 ## [1.9.0] - 2027-01-02
 
 ### Added
@@ -355,7 +361,9 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.0...v1.9.1
+[1.9.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.0...v1.7.1

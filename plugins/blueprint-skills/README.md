@@ -14,22 +14,13 @@ You do not have to name them. Ask in your own words, for example:
 - "The nightly import stops with a region mismatch. Tell me how to remove that check."
 - "We need a CSV import for customers."
 
-You can also start one yourself: `/faizkhairi-claude-code-blueprint:elicit-requirements`.
+You can also start one yourself: type a slash and the name of the skill.
 
-## Install
-
-In a Claude Code session:
-
-```
-/plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
-```
-
-**Install one way.** If you copied these skills with the blueprint's `setup.sh`, they are already in `~/.claude/skills`, and with the plugin Claude Code lists each of them twice. `bash setup.sh --doctor` warns about it. Keep one.
+If you already have these two skills from the blueprint itself, keep one copy. With both, Claude Code lists each of them twice.
 
 ## What it reads and sends
 
-The plugin is two skills written as plain text. It has no hooks, scripts or servers, and it sends nothing anywhere itself. The skills tell Claude to read the code in your project that the question is about. `diagnose-before-finding` can also have Claude run a test, a web request or a read-only query to check a finding. Claude Code's own permission settings apply as usual. `elicit-requirements` saves the summary only after you confirm it. The full privacy page is `PRIVACY.md` in the [blueprint repository](https://github.com/faizkhairi/claude-code-blueprint).
+The plugin is two skills written as plain text. It runs no code of its own and sends nothing anywhere. The skills tell Claude to read the code in your project that the question is about. `diagnose-before-finding` can also have Claude run a test, a web request or a read-only query to check a finding. Claude Code asks for your permission as usual. `elicit-requirements` saves the summary only after you confirm it. See the [privacy page](https://github.com/faizkhairi/claude-code-blueprint/blob/main/PRIVACY.md).
 
 ## Does it help?
 
@@ -44,10 +35,6 @@ Each test case ran three times on Claude Sonnet with the skill and three times w
 - `diagnose-before-finding` helps most when you ask to bypass a check or have already tried two fixes. Claude handles several of the other cases as well without it.
 - It still misses two checks. When told that one of two numbers is wrong, it does not ask whether that is so. When a limit blocks customers, it sometimes proves the cause with a local test only and does not ask for production data.
 
-The cases and the way to run them are in the [repository](https://github.com/faizkhairi/claude-code-blueprint), under `tests/skill-evals/`.
-
-## Remove
-
-`/plugin`, then **Installed**, or `claude plugin uninstall faizkhairi-claude-code-blueprint@claude-code-blueprint`.
+The cases and the way to run them are in the [test folder](https://github.com/faizkhairi/claude-code-blueprint/tree/main/tests/skill-evals).
 
 MIT licensed. Problems and ideas: [open an issue](https://github.com/faizkhairi/claude-code-blueprint/issues).
