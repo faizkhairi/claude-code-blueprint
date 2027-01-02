@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.9.2] - 2027-01-02
+
+### Fixed
+- The Quick Start command no longer replaces your `~/.claude/CLAUDE.md`. It used `curl -o`, which overwrote the file without a warning or a backup. It now leaves an existing file as it is and says so, and a failed or cut-off download leaves no `CLAUDE.md` behind. The command is written for bash or zsh. If you ran the old command over your own file, restore it from your own backup.
+- The paste-into-Claude setup prompts and the other "copy CLAUDE.md" steps now say to keep what you already have. `setup.sh` no longer suggests a `cp` over your own `CLAUDE.md` when you skip that step.
+
 ## [1.9.1] - 2027-01-02
 
 ### Changed
@@ -361,7 +367,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.1...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.2...HEAD
+[1.9.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...v1.8.1

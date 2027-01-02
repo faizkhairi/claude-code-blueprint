@@ -34,9 +34,11 @@
 **먼저 이것부터 하세요.** 파일 하나만 설치하면 60초 안에 끝납니다:
 
 ```bash
-# 모든 프로젝트에 전역으로 설치
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# 모든 프로젝트에 전역으로 설치 (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+이미 `CLAUDE.md`가 있다면 이 명령은 파일을 그대로 둡니다. [저희 CLAUDE.md](../CLAUDE.md)를 열어 원하는 규칙을 직접 복사해 넣으세요.
 
 이렇게 하면 Claude Code에 가장 흔한 AI 코딩 실수를 방지하는 4가지 행동 규칙이 추가됩니다: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**. 이 규칙은 내 컴퓨터의 모든 프로젝트에 적용됩니다. 첫 단계는 이것이 전부입니다. 먼저 써 보고, 더 필요하면 다시 오세요. 프로젝트별 규칙도 원한다면 [설정을 둘 위치](../GETTING-STARTED.md#where-config-belongs-project-vs-personal)를 참조하세요.
 
@@ -49,7 +51,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 ./setup.sh --preset=standard
 ```
 
-또는 Claude에게 맡기세요. Claude Code 세션에 붙여넣으세요: *"Claude Code Blueprint을 설정해 주세요. CLAUDE.md를 ~/.claude/CLAUDE.md에 설치하고, hooks와 설정을 ~/.claude/에 구성해 주세요. 각 단계를 보여주세요."*
+또는 Claude에게 맡기세요. Claude Code 세션에 붙여넣으세요: *"Claude Code Blueprint을 설정해 주세요. CLAUDE.md를 ~/.claude/CLAUDE.md에 설치하고, hooks와 설정을 ~/.claude/에 구성해 주세요. 각 단계를 보여주세요. 이미 CLAUDE.md나 settings.json이 있으면 덮어쓰지 말고 기존 내용을 유지한 채 추가해 주세요."*
 
 모든 설치 옵션(fork / clone / cherry-pick / presets)과 검증 체크리스트는 [**SETUP.md**](../SETUP.md)를 참조하세요.
 </details>

@@ -9,11 +9,13 @@ Action-focused setup for the Claude Code Blueprint. For explanations and backgro
 Install one file. Four behavioral rules, applied to every project.
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
 
-This gives Claude Code: **Verify-After-Complete**, **Diagnose-First**, **Plan-First**. That's enough to start. Add more when you're ready.
+Already have a `CLAUDE.md`? The command leaves it as it is. Open [ours](CLAUDE.md) and copy the rules you want into yours.
+
+This gives Claude Code: **Verify-After-Complete**, **Diagnose-First**, **Plan-First**, **Verify-Before-Exit-Plan**. That's enough to start. Add more when you're ready.
 
 ---
 
@@ -67,6 +69,7 @@ Please help me:
 1. Install the CLAUDE.md behavioral rules to ~/.claude/CLAUDE.md (global, applies to every project)
 2. Set up hooks in my USER-LEVEL config at ~/.claude/hooks/ (NOT in the project directory)
 3. Set up permissions in ~/.claude/settings.json (NOT in .claude/settings.json in the project)
+If I already have a ~/.claude/CLAUDE.md or ~/.claude/settings.json, keep what is in them and add to them. Do not replace them.
 Show me what you're doing at each step so I can learn.
 IMPORTANT: Do NOT modify any project-level .claude/ directory. All hooks, permissions, and personal settings belong in ~/.claude/ (your home directory).
 ```

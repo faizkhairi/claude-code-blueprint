@@ -34,9 +34,11 @@
 **Faça isto primeiro.** Instale um único arquivo e pronto, em 60 segundos:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+Já tem um `CLAUDE.md`? O comando não mexe nele. Abra [o nosso](../CLAUDE.md) e copie para o seu as regras que quiser.
 
 Isso dá ao Claude Code quatro regras de comportamento que evitam os erros mais comuns de programação com IA: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, aplicadas a todos os projetos da sua máquina. O primeiro passo é só isso; experimente e depois volte para ver o resto. Veja [onde a configuração deve ficar](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) se você também quiser convenções específicas do projeto.
 
@@ -49,7 +51,7 @@ Com o CLAUDE.md funcionando, adicione o resto. O caminho mais fácil: rode o ins
 ./setup.sh --preset=standard
 ```
 
-Ou peça para o Claude fazer: cole numa sessão do Claude Code: *"Configure o Claude Code Blueprint. Instale o CLAUDE.md em ~/.claude/CLAUDE.md, configure os hooks e as settings em ~/.claude/. Mostre cada etapa."*
+Ou peça para o Claude fazer: cole numa sessão do Claude Code: *"Configure o Claude Code Blueprint. Instale o CLAUDE.md em ~/.claude/CLAUDE.md, configure os hooks e as settings em ~/.claude/. Mostre cada etapa. Se eu já tiver um CLAUDE.md ou settings.json, mantenha o conteúdo e acrescente; não substitua."*
 
 Para todas as opções de instalação (fork / clone / cherry-pick / presets) e uma checklist de verificação, veja **[SETUP.md](../SETUP.md)**.
 </details>

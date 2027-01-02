@@ -7,7 +7,7 @@ set -euo pipefail
 # https://github.com/faizkhairi/claude-code-blueprint
 # ============================================================
 
-VERSION="1.9.1"
+VERSION="1.9.2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
@@ -802,7 +802,11 @@ offer_claude_md() {
     safe_copy "${SCRIPT_DIR}/CLAUDE.md" "${CLAUDE_DIR}/CLAUDE.md" "claudemd"
     log_info "CLAUDE.md is global: its four behavioral rules now apply to every project you open."
   else
-    log_skip "Skipped CLAUDE.md. Install later: cp ${SCRIPT_DIR}/CLAUDE.md ${CLAUDE_DIR}/CLAUDE.md"
+    if [ -e "${CLAUDE_DIR}/CLAUDE.md" ]; then
+      log_skip "Skipped CLAUDE.md. Your own file is unchanged; add the rules you want from ${SCRIPT_DIR}/CLAUDE.md to it."
+    else
+      log_skip "Skipped CLAUDE.md. Install later: cp ${SCRIPT_DIR}/CLAUDE.md ${CLAUDE_DIR}/CLAUDE.md"
+    fi
   fi
 }
 

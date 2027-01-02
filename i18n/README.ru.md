@@ -34,9 +34,11 @@
 **Начните с этого.** Установите один файл, и через 60 секунд всё готово:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+У вас уже есть `CLAUDE.md`? Команда его не изменит. Откройте [наш файл](../CLAUDE.md) и скопируйте нужные правила в свой.
 
 Так Claude Code получает четыре поведенческих правила, которые предотвращают самые частые ошибки ИИ-кодинга: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**. Они действуют в каждом проекте на вашей машине. Это весь первый шаг: попробуйте, а затем возвращайтесь за остальным. Если вам нужны ещё и соглашения конкретного проекта, см. [где должна лежать конфигурация](../GETTING-STARTED.md#where-config-belongs-project-vs-personal).
 
@@ -49,7 +51,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 ./setup.sh --preset=standard
 ```
 
-Или поручите это Claude: вставьте в сессию Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+Или поручите это Claude: вставьте в сессию Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 Все варианты установки (fork / clone / cherry-pick / пресеты) и контрольный список проверки смотрите в **[SETUP.md](../SETUP.md)**.
 </details>
