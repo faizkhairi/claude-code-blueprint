@@ -764,6 +764,7 @@ else
   mkdir -p "$H/.claude/hooks"; printf '#!/bin/bash\n# mine\nexit 0\n' > "$H/.claude/hooks/notify-file-changed.sh"
   # Without a terminal setup.sh answers Yes, so run a copy whose confirm answers No to "Overwrite?".
   NO="$(mktemp -d)"; (cd "$REPO_ROOT" && cp -R hooks examples agents skills rules CLAUDE.md "$NO/")
+  # shellcheck disable=SC2016  # the $1 belongs to the patched copy
   sed 's/^confirm() {$/confirm() { case "$1" in Overwrite*) return 1 ;; esac/' "$SETUP" > "$NO/setup.sh"
   HOME="$H" bash "$NO/setup.sh" --preset=minimal < /dev/null > "$OUT" 2> "$ERR"; RUN_CODE=$?
   assert_exit "keep old reminder" 0 "$RUN_CODE" || ok=1

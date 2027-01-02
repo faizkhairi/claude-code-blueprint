@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [1.8.0] - 2027-01-02
 
 ### Added
-- The settings template has an `ask` list: 36 rules for commands that are hard to undo, such as `gh repo delete`, `git reset --hard`, `docker volume rm` and `npm publish`. They used to run without a question, because the template allows `gh`, `git`, `docker` and `npm` broadly. In the template's `dontAsk` mode they are now refused; in the other modes Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
+- The settings template has an `ask` list: 36 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In the template's `dontAsk` mode they are now refused; in the other modes Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
 - `hooks/stop-verify-ran.sh`: when Claude changed a code file and ran no test, build, lint or type check after that, it is sent back once. Set `STOP_VERIFY_EXTRA` for a check command it does not know. Full preset only.
 
 ### Changed

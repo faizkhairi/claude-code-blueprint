@@ -267,7 +267,7 @@ The `allow` list in the template is organized by category. Here's what each allo
 
 ### The ask list
 
-The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with any arguments. The `ask` list holds the commands in there that are hard to undo. Claude Code checks [deny, then ask, then allow](https://code.claude.com/docs/en/permissions), so a narrow `ask` rule wins over a broad `allow` rule.
+The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with any arguments. The `ask` list holds the commands in there that are hard to undo. Claude Code checks [deny, then ask, then allow](https://code.claude.com/docs/en/permissions), so a narrow `ask` rule wins over a broad `allow` rule. `git reset`, `git clean` and `git push` are not in the `allow` list. Their rules are there for `auto` and `bypassPermissions`, and in case you allow git broadly yourself.
 
 | Group | Commands |
 |-------|----------|
