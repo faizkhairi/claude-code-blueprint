@@ -220,6 +220,8 @@ If you change `block-git-push.sh`, `pre-commit-secret-scan.sh`, `protect-config.
 
 `tests/install-matrix.sh` exercises every installer preset. It is slower and also runs in CI, so run it when you have touched `setup.sh` or a preset array.
 
+[tests/trap-evals](tests/trap-evals/README.md) compares plain Claude Code with the `full` preset on small jobs. It calls the real API, costs money and is not part of CI. Run it only on a disposable machine. The published results are in [docs/BENCHMARKS.md](docs/BENCHMARKS.md#tests-against-plain-claude-code).
+
 ### NDA sweep (mandatory for all contributions)
 
 Before submitting:

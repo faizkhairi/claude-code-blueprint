@@ -68,14 +68,14 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 | コンポーネント | トークンコスト | ロードされるタイミング |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~3,300 | 毎セッション開始時 |
+| **CLAUDE.md** | ~3,400 | 毎セッション開始時 |
 | **常時オンのルール**（session-lifecycle） | ~770 | 毎セッション |
 | **パススコープルール**（testing、schema、api） | ~1,070-1,670 | 対象ファイルを編集するときのみ。それ以外は**ゼロ** |
 | **Skill**（review-full、test-check、deploy-check） | ~540-1,490 | そのトリガーフレーズが使われたときのみ |
 | **Hooks**（すべて） | **ほぼゼロ** | Claude のコンテキスト外で実行され、一部の hook が返す短い通知だけがトークンを使う |
 | **agent**（スポーンごと） | フルコンテキストウィンドウ | 呼び出したときのみ |
 
-**経済性：** hooks はトークンをほとんど消費せず、パススコープルールは対象ファイルに触れるまでコストがかかりません。minimal プリセットでは、繰り返し発生するベースラインは CLAUDE.md のみ（~3,300 トークン、典型的なセッションの約 2-7%）です。full プリセットでは ~6,800 トークンが常にコンテキストに残ります（[プリセット別](../docs/BENCHMARKS.md#always-loaded-per-preset)）。やり直しを一度防ぐだけでそれをはるかに上回る節約になります。[コンポーネントごとの詳細な内訳と節約計算](../docs/BENCHMARKS.md#token-cost-per-component)をご覧ください。
+**経済性：** hooks はトークンをほとんど消費せず、パススコープルールは対象ファイルに触れるまでコストがかかりません。minimal プリセットでは、繰り返し発生するベースラインは CLAUDE.md のみ（~3,400 トークン、典型的なセッションの約 2-7%）です。full プリセットでは ~6,800 トークンが常にコンテキストに残ります（[プリセット別](../docs/BENCHMARKS.md#always-loaded-per-preset)）。やり直しを一度防ぐだけでそれをはるかに上回る節約になります。[コンポーネントごとの詳細な内訳と節約計算](../docs/BENCHMARKS.md#token-cost-per-component)をご覧ください。
 
 ---
 
@@ -173,7 +173,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 |-------|------|---------|
 | SessionStart | session-start.sh | ワークスペースコンテキストを注入 |
 | InstructionsLoaded | instructions-loaded.sh | どのルールが、なぜロードされたかを記録 |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | リモートリポジトリを保護 |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | 指定したドメインへの push をブロック（追加するまで実際のサーバーは何もブロックしない） |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | シークレットを含むコミットをブロック |
 | PreToolUse (Write/Edit) | protect-config.sh | linter/ビルド設定をガード |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | 自分の settings.json の安全に関わるキーを編集するときに確認を求め、保護パスに対して効果のない allow ルールを警告 |
@@ -186,7 +186,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | PostToolUse (all tools) | context-budget.sh | コンテキストが予算の 60% と 85% に達したときに、それぞれ一度だけ警告する（transcript から読み取り） |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP ツールが失敗したときのフォールバックガイダンス |
 | PreCompact | precompact-state.sh | 状態をディスクにシリアライズ + 圧縮サマリーに何を残すかを伝える |
-| Stop | セキュリティと主張根拠のチェック + cost-tracker.sh + session-checkpoint.sh | 最終防御 + メトリクス |
+| Stop | cost-tracker.sh + session-checkpoint.sh | メトリクス + 状態保存 |
 | Stop | stop-verify-ran.sh | コードを変更した後に何も検証していない場合、Claude を一度だけ作業に戻す |
 | StopFailure (opt-in) | limit-resume.sh | 5 時間の使用量制限がリセットされた後、セッションを自動で再開する |
 | SessionEnd | session-checkpoint.sh | 保証された最終保存 |
@@ -222,7 +222,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | コンポーネント | 目的 |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | 本番環境で検証された行動ルールテンプレート |
-| [**Settings Template**](../examples/settings-template.json) | hook とパーミッションの完全な設定 |
+| [**Settings Template**](../examples/settings-template.json) | hook とパーミッションの完全な設定。allow リストはインタープリタとネットワークツールを事前に許可するので、内容を確認してください |
 | [**Memory System**](../memory/) | 組み込みのオプトイン式：Claude が実行をまたいで好みの設定とセッションコンテキストを記憶（プライバシー保護のため git の追跡対象外） |
 
 ---
@@ -235,7 +235,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 3. **コンテキストは通貨である**：コンテキストに読み込まれるすべてのトークンは、コードに使えないトークンです。MEMORY.md は 100 行以下に保ちましょう。topic ファイルに抽出します。パススコープルールを使って、無関係なルールがロードされないようにします。
 
-4. **hook は無料、コンテキストは安い**：21個の hook スクリプトのトークンコストはほぼゼロです（Claude のコンテキスト外で実行され、一部の hook が返す短い通知だけがトークンを使います）。CLAUDE.md はセッションあたり約 3,300 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはやり直しサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
+4. **hook は無料、コンテキストは安い**：21個の hook スクリプトのトークンコストはほぼゼロです（Claude のコンテキスト外で実行され、一部の hook が返す短い通知だけがトークンを使います）。CLAUDE.md はセッションあたり約 3,400 トークンを追加します。これは通常セッションの約 2-7% です。ブループリントはやり直しサイクルの防止により、コスト以上のトークンを節約します。[BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) を参照してください。
 
 5. **理論より実戦経験**：このリポジトリのすべてのルールは、それがなければ何か問題が起きたから存在します。「WHY」が「WHAT」より重要です。
 
@@ -243,7 +243,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 ## Getting Started
 
-上の [Quick Start](#quick-start) が最短ルートです。`CLAUDE.md` をコピーすれば60秒で始められます。次のステップは、自分に合ったドキュメントを選んでください：**Claude Code が初めてなら** **[GETTING-STARTED.md](../GETTING-STARTED.md)**（コンセプト + ガイド付きウォークスルー）を。**インストールコマンドとプリセットだけ知りたいなら** **[SETUP.md](../SETUP.md)**（すべてのオプション + 検証チェックリスト）へ直接どうぞ。
+上の [Quick Start](#quick-start) が最短ルートです。`CLAUDE.md` をコピーすれば60秒で始められます。次のステップは、自分に合ったドキュメントを選んでください：**Claude Code が初めてなら** **[GETTING-STARTED.md](../GETTING-STARTED.md)**（コンセプト + ガイド付きウォークスルー）を。**インストールコマンドとプリセットだけ知りたいなら** **[SETUP.md](../SETUP.md)**（すべてのオプション + 検証チェックリスト）へ直接どうぞ。あとで削除する場合は [Uninstall](../SETUP.md#uninstall) に従ってください。
 
 残りは次の順序で段階的に取り入れましょう：
 
@@ -306,7 +306,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-このプラグインに含まれるのは hook だけです（CLAUDE.md、agents、skills、rules は含みません）。ガードの導入方法は 1 つに絞ってください。`setup.sh` で `~/.claude/settings.json` にすでに設定済みの状態でプラグインも有効にすると、各ガードが 2 回実行され、`bash setup.sh --doctor` が警告します。block-git-push のブロック対象ドメインの一覧は、`/plugin configure blueprint-guards@claude-code-blueprint` で独自のドメインを設定するまで、プレースホルダーのドメイン `internal.example.com` だけです。詳細：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
+このプラグインに含まれるのは hook だけです（CLAUDE.md、agents、skills、rules は含みません）。ガードの導入方法は 1 つに絞ってください。`setup.sh` で `~/.claude/settings.json` にすでに設定済みの状態でプラグインも有効にすると、各ガードが 2 回実行され、`bash setup.sh --doctor` が警告します。block-git-push のブロック対象ドメインの一覧は、`/plugin configure blueprint-guards@claude-code-blueprint` で独自のドメインを設定するまで、プレースホルダーのドメイン `internal.example.com` だけです。それまでは、実際のサーバーへの push は一切ブロックされません。詳細：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
 
 **任意: テスト済みの skill 2 つをプラグインで導入。** `diagnose-before-finding` は、Claude がバグと断定する前に指摘を検証します。`elicit-requirements` は、Claude が機能を作る前に、その機能に必要なことを質問します。
 

@@ -68,14 +68,14 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 
 | Компонент | Стоимость в токенах | Когда загружается |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~3300 | При каждом запуске сессии |
+| **CLAUDE.md** | ~3400 | При каждом запуске сессии |
 | **Всегда активное правило** (session-lifecycle) | ~770 | В каждой сессии |
 | **Правило с привязкой к путям** (testing, schema, api) | ~1070-1670 | Только при правке подходящих файлов, иначе **ноль** |
 | **Skill** (review-full, test-check, deploy-check) | ~540-1490 | Только при использовании его фразы-триггера |
 | **Hooks** (все вместе) | **Почти ноль** | Работают вне контекста Claude; токены тратят только короткие заметки, которые возвращают некоторые из них |
 | **Agent** (на один запуск) | Полное контекстное окно | Только когда вы его вызываете |
 
-**Экономика:** hooks почти не тратят токены, а правила с привязкой к путям ничего не стоят, пока вы не тронете подходящий файл. С пресетом minimal постоянная нагрузка сводится к одному CLAUDE.md (~3300 токенов, примерно 2-7% типичной сессии); пресет full держит в контексте ~6800 токенов ([по пресетам](../docs/BENCHMARKS.md#always-loaded-per-preset)). Один предотвращённый цикл переделки экономит гораздо больше. См. [полную раскладку и расчёт экономии](../docs/BENCHMARKS.md#token-cost-per-component).
+**Экономика:** hooks почти не тратят токены, а правила с привязкой к путям ничего не стоят, пока вы не тронете подходящий файл. С пресетом minimal постоянная нагрузка сводится к одному CLAUDE.md (~3400 токенов, примерно 2-7% типичной сессии); пресет full держит в контексте ~6800 токенов ([по пресетам](../docs/BENCHMARKS.md#always-loaded-per-preset)). Один предотвращённый цикл переделки экономит гораздо больше. См. [полную раскладку и расчёт экономии](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -173,7 +173,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 |-------|------|---------|
 | SessionStart | session-start.sh | Внедряет контекст рабочей области |
 | InstructionsLoaded | instructions-loaded.sh | Логирует, какие правила загружены и почему |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | Защищает удалённые репозитории |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | Блокирует push на указанные вами домены (пока вы не добавите свой, ни один настоящий сервер не блокируется) |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | Блокирует коммиты с секретами |
 | PreToolUse (Write/Edit) | protect-config.sh | Защищает конфигурации линтера и сборки |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | Запрашивает подтверждение правок ключей безопасности в вашем settings.json и помечает не имеющие эффекта allow-правила для защищённых путей |
@@ -186,7 +186,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 | PostToolUse (все инструменты) | context-budget.sh | Предупреждает по одному разу при 60% и 85% бюджета контекста, считывая его из транскрипта |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Запасные подсказки при сбое инструмента MCP |
 | PreCompact | precompact-state.sh | Сериализует состояние на диск и сообщает сводке сжатия контекста, что сохранить |
-| Stop | проверка безопасности и подтверждения утверждений + cost-tracker.sh + session-checkpoint.sh | Последний рубеж защиты + метрики |
+| Stop | cost-tracker.sh + session-checkpoint.sh | Метрики + сохранение состояния |
 | Stop | stop-verify-ran.sh | Один раз возвращает Claude к работе, если он изменил код и ничего после этого не проверил |
 | StopFailure (по желанию) | limit-resume.sh | Сам продолжает сессию после сброса 5-часового лимита использования |
 | SessionEnd | session-checkpoint.sh | Гарантированное финальное сохранение |
@@ -222,7 +222,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 | Компонент | Назначение |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Проверенный практикой шаблон поведенческих правил |
-| [**Settings Template**](../examples/settings-template.json) | Полная конфигурация hooks и разрешений |
+| [**Settings Template**](../examples/settings-template.json) | Полная конфигурация hooks и разрешений. Список allow заранее разрешает интерпретаторы и сетевые инструменты, поэтому проверьте его |
 | [**Memory System**](../memory/) | Встроенная, подключаемая по желанию: Claude запоминает предпочтения и контекст сессий между запусками (исключена из git ради приватности) |
 
 ---
@@ -235,7 +235,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 
 3. **Контекст как валюта**: каждый токен, загруженный в контекст, недоступен для вашего кода. Держите MEMORY.md короче 100 строк. Выносите детали в тематические файлы. Используйте правила с привязкой к путям, чтобы лишние правила не загружались.
 
-4. **Hooks бесплатны, контекст дёшев**: 21 скрипт-hook почти не тратит токены (они работают вне контекста Claude, токены уходят только на короткие заметки некоторых из них). CLAUDE.md добавляет ~3300 токенов на сессию, примерно 2-7% типичной сессии. Blueprint экономит больше токенов, чем тратит, предотвращая циклы переделки. См. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks бесплатны, контекст дёшев**: 21 скрипт-hook почти не тратит токены (они работают вне контекста Claude, токены уходят только на короткие заметки некоторых из них). CLAUDE.md добавляет ~3400 токенов на сессию, примерно 2-7% типичной сессии. Blueprint экономит больше токенов, чем тратит, предотвращая циклы переделки. См. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Проверено практикой, а не теорией**: каждое правило в этом репозитории появилось потому, что без него что-то пошло не так. «Почему» важнее, чем «что».
 
@@ -243,7 +243,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 
 ## Getting Started
 
-В разделе [Quick Start](#quick-start) выше описан быстрый путь: скопируйте `CLAUDE.md`, и через 60 секунд вы в деле. Для следующего шага выберите документ под себя: **впервые работаете с Claude Code?** Читайте **[GETTING-STARTED.md](../GETTING-STARTED.md)** (концепции и пошаговое руководство). **Нужны только команды установки и пресеты?** Переходите сразу в **[SETUP.md](../SETUP.md)** (все варианты и контрольный список проверки).
+В разделе [Quick Start](#quick-start) выше описан быстрый путь: скопируйте `CLAUDE.md`, и через 60 секунд вы в деле. Для следующего шага выберите документ под себя: **впервые работаете с Claude Code?** Читайте **[GETTING-STARTED.md](../GETTING-STARTED.md)** (концепции и пошаговое руководство). **Нужны только команды установки и пресеты?** Переходите сразу в **[SETUP.md](../SETUP.md)** (все варианты и контрольный список проверки). Чтобы удалить всё позже, следуйте разделу [Uninstall](../SETUP.md#uninstall).
 
 Затем осваивайте остальное в таком порядке:
 
@@ -306,7 +306,7 @@ if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. 
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-Плагин содержит только hooks: ни CLAUDE.md, ни agents, ни skills, ни rules. Выберите один путь для защитных hooks: если `setup.sh` уже подключил их в `~/.claude/settings.json`, включение плагина запустит каждый hook дважды, и `bash setup.sh --doctor` предупредит об этом. В списке заблокированных доменов block-git-push лежит только заглушка `internal.example.com`, пока вы не зададите свои домены через `/plugin configure blueprint-guards@claude-code-blueprint`. Подробности: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+Плагин содержит только hooks: ни CLAUDE.md, ни agents, ни skills, ни rules. Выберите один путь для защитных hooks: если `setup.sh` уже подключил их в `~/.claude/settings.json`, включение плагина запустит каждый hook дважды, и `bash setup.sh --doctor` предупредит об этом. В списке заблокированных доменов block-git-push лежит только заглушка `internal.example.com`, пока вы не зададите свои домены через `/plugin configure blueprint-guards@claude-code-blueprint`. До тех пор он не блокирует ни один push на настоящий сервер. Подробности: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
 **По желанию: два проверенных skills в виде плагина.** `diagnose-before-finding` проверяет замечание, прежде чем Claude назовёт его багом. `elicit-requirements` спрашивает, что должна делать функция, прежде чем Claude начнёт её писать.
 

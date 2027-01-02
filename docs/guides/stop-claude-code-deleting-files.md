@@ -75,7 +75,7 @@ An `ask` rule [wins over an `allow` rule](https://code.claude.com/docs/en/permis
 | `rm -rf ~/projects/app` | `rm -rf node_modules` |
 | `Remove-Item node_modules -Recurse` | `Remove-Item file.txt` |
 
-**Test it once.** Start a new session and ask Claude to run `find ./no-such-folder -type f -delete`. Claude Code should stop and ask you, or refuse if you are in `dontAsk` mode, where `setup.sh` starts you. If it asks, say no. If it runs, nothing is lost, because the folder does not exist. In that case, open `/permissions` and look for the rule: if it is not listed, the file has a mistake in it or is in another folder.
+**Test it once.** Start a new session and ask Claude to run `find ./no-such-folder -type f -delete`. Claude Code should stop and ask you, or refuse if you are in `dontAsk` mode. If it asks, say no. If it runs, nothing is lost, because the folder does not exist. In that case, open `/permissions` and look for the rule: if it is not listed, the file has a mistake in it or is in another folder.
 
 ## 4. What happens when a rule matches
 

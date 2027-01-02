@@ -66,9 +66,16 @@ These live under the `"env"` key in `settings.json` and control Claude Code's ru
 
 **Default:** Not set (subprocesses inherit all env vars).
 
-**Who needs it:** Everyone running MCP servers or custom hooks. Minimal risk to enable, since your hooks and MCP servers almost never need your Anthropic API key.
+**Opt-in since v1.10.0.** The template no longer sets it, because of these side effects:
 
-**Side effect in headless runs:** with this variable set, `claude -p` starts in `default` mode and ignores `defaultMode` and `--permission-mode`. We measured this on Claude Code 2.1.358, and the environment variable docs did not mention it. Your `allow` list still works. A command that would need an answer is refused, because nobody is there to give one. We did not test interactive sessions. If a pipeline needs its own permission mode, leave this variable out of the settings it uses. That also leaves your API keys visible to hooks, MCP servers and Bash commands.
+- On Linux it runs Bash in a sandbox. There, `git add -A` can fail, and empty `package.json`, lockfiles and `.env` files can be left in your project.
+- `claude -p` ignores your permission mode. It starts in `default` mode and ignores `defaultMode` and `--permission-mode`. We measured this on Claude Code 2.1.358. Your `allow` list still works, and a command that would need an answer is refused. We did not test interactive sessions.
+
+Users have reported related problems upstream: [#116898](https://github.com/anthropics/claude-code/issues/116898) and [#101546](https://github.com/anthropics/claude-code/issues/101546). These are user reports.
+
+**Who may want it:** it does hide API keys from hooks and commands. Turn it on if that matters more to you than the side effects, and try `git add -A` in your project afterwards.
+
+**If you installed before v1.10.0,** your `settings.json` still has it, because a merge does not remove `env` values. Delete the line to turn it off. On Linux and WSL, `bash setup.sh --doctor` warns about it.
 
 ### CLAUDE_CODE_NO_FLICKER
 
@@ -104,7 +111,7 @@ Auto-deletes Claude Code session data older than 60 days. This includes conversa
 
 **What it does:** When `true`, Claude Code injects default git usage instructions into every session's context. When `false`, those instructions are suppressed.
 
-**Why false:** This blueprint provides its own git rules via [CLAUDE.md](../CLAUDE.md) (Diagnose-First Rule checks `git status` first) and hooks (`block-git-push.sh` prevents accidental pushes). The default instructions conflict with these custom rules and waste context tokens.
+**Why false:** This blueprint provides its own git rules via [CLAUDE.md](../CLAUDE.md) (Diagnose-First Rule checks `git status` first) and hooks (`block-git-push.sh` blocks pushes to the domains you list). The default instructions conflict with these custom rules and waste context tokens.
 
 **When to set true:** If you're not using custom git rules and want Claude's default git behavior.
 
@@ -198,7 +205,7 @@ The auto mode classifier (Sonnet 5 by default, configurable with `CLAUDE_CODE_AU
 - If the classifier blocks actions 3 times in a row or 20 times in a session, auto mode pauses and Claude Code prompts you again
 - The `PermissionDenied` hook (v2.1.89+) fires after each classifier denial: return `{retry: true}` to retry, or use it for logging/alerting
 
-**Recommendation:**
+**Recommendation:** the template does not set `defaultMode`.
 - **New users:** Don't set this. Use the default mode until you trust your setup.
 - **Power users with hooks:** `"auto"` is the sweet spot: intelligent safety without prompt fatigue. The allow list becomes a performance optimization, not a security boundary.
 - **CI/CD pipelines:** `"dontAsk"` is still better here: predictable behavior, no classifier overhead. It has no effect in `claude -p` while [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](#claude_code_subprocess_env_scrub) is set.
@@ -206,7 +213,7 @@ The auto mode classifier (Sonnet 5 by default, configurable with `CLAUDE_CODE_AU
 
 ### autoMode.environment
 
-When using `"auto"` mode, you can tell the classifier about your trusted infrastructure:
+The template does not set this. When using `"auto"` mode, you can add it to tell the classifier about your trusted infrastructure:
 
 ```json
 "autoMode": {
@@ -257,7 +264,7 @@ The `allow` list in the template is organized by category. Here's what each allo
 
 | Category | What It Allows | Why |
 |----------|---------------|-----|
-| **Git Operations** | `git status`, `git diff`, `git log`, `git add`, `git commit`, etc. | Core development workflow. Note: `git push` is intentionally absent from the allow list. The `block-git-push.sh` hook provides additional domain-level protection. |
+| **Git Operations** | `git status`, `git diff`, `git log`, `git add`, `git commit`, etc. | Core development workflow. Note: `git push` is intentionally absent from the allow list. The `block-git-push.sh` hook can also block pushes by domain, but it blocks no push to a real server until you add your own address to `BLOCKED_DOMAINS`. |
 | **Package Managers** | `npm`, `npx`, `yarn`, `pnpm`, `pip`, `pip3`, `uv`, `composer` | Installing dependencies, running scripts, executing tools. |
 | **Runtimes** | `node`, `python`, `python3`, `java` | Running scripts and REPL commands for debugging. |
 | **Testing + Linting** | `pytest`, `mypy`, `ruff`, `./node_modules/.bin/*` | Running test suites and linters without permission prompts. |
@@ -266,6 +273,8 @@ The `allow` list in the template is organized by category. Here's what each allo
 | **Web Access** | `raw.githubusercontent.com`, `api.github.com`, `registry.npmjs.org`, `WebSearch` | Fetching files from GitHub, checking npm registry, web searches. |
 | **MCP Tools** | Playwright browser tools, Context7 docs | Browser automation and documentation lookup. See [GETTING-STARTED.md](../GETTING-STARTED.md#mcp-servers-giving-claude-superpowers) for setup. |
 | **Skills** | `update-config` | Allows Claude to modify settings via the update-config skill. |
+
+The list pre-approves interpreters and network tools, including `python3`, `node`, `curl`, `docker`, `gh` and `npx`. These can run any code or reach any server without a prompt. The `ask` rules below are a guard against mistakes, not a sandbox. Remove the entries you do not want.
 
 ### The ask list
 
@@ -280,7 +289,7 @@ The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with a
 | **Permissions** | `chmod` with `777` |
 | **Delete** | `find` with `-delete` or `-exec rm`, a recursive `rm` in your home folder, `Remove-Item -Recurse`, `rmdir`, `rd` and `del /s` through `cmd`, `robocopy`. [What these catch and what they miss](guides/stop-claude-code-deleting-files.md) |
 
-What happens depends on the mode. In `dontAsk`, which the template sets, a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included. In a headless run (`claude -p`) nobody can answer, so the command is refused there too. The template's `dontAsk` does not apply in headless runs, [because of another setting](#claude_code_subprocess_env_scrub).
+What happens depends on the mode. In `dontAsk` a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included. In a headless run (`claude -p`) nobody can answer, so the command is refused there too.
 
 **To allow one for good,** move its exact rule from `ask` to `allow`. `setup.sh` adds a rule only when it is in none of your three lists, so a rule you only delete comes back on the next run.
 
@@ -290,7 +299,7 @@ What happens depends on the mode. In `dontAsk`, which the template sets, a match
 
 ### additionalDirectories
 
-Claude Code can only read/write files in the current working directory by default. This setting grants access to additional paths, typically your `~/.claude/` directory so Claude can read/edit hooks, agents, skills, and plan files.
+Claude Code can only read/write files in the current working directory by default. This setting grants access to additional paths, for example your `~/.claude/` directory so Claude can read and edit hooks, agents, skills and plan files. The template does not set it. Add it under `permissions` if you want this.
 
 **Windows:**
 ```json
@@ -335,7 +344,7 @@ The template configures hooks across 8 lifecycle events. For the full lifecycle 
 | Event | Hook | Purpose |
 |-------|------|---------|
 | **SessionStart** | `session-start.sh` | Injects workspace context at the beginning of each session |
-| **PreToolUse** (Bash, PowerShell) | `block-git-push.sh` | Blocks `git push` to protected remotes |
+| **PreToolUse** (Bash, PowerShell) | `block-git-push.sh` | Blocks `git push` to domains you list. Until you add one, it blocks no push to a real server |
 | **PreToolUse** (Write/Edit) | `protect-config.sh` | Prevents modifying linter/build configs |
 | **PostToolUse** (Write/Edit) | `notify-file-changed.sh` | Reminds Claude to verify after file changes |
 | **PostToolUse** (Bash) | `post-commit-review.sh` | Auto-reviews commits for risk flags |
@@ -343,7 +352,7 @@ The template configures hooks across 8 lifecycle events. For the full lifecycle 
 | **PostToolUseFailure** (MCP) | `mcp-failure-hint.sh` | Guides fallback when MCP tools fail |
 | **PreCompact** | `precompact-state.sh` | Saves a working-state snapshot for this session and prints instructions for the compaction summary |
 | **SessionStart** (`compact` matcher) | Inline command | Recovery steps after compaction |
-| **Stop** | Security and claim-evidence prompt (Sonnet) + `session-checkpoint.sh` + `cost-tracker.sh` | Security and evidence review, state checkpoint, cost logging |
+| **Stop** | `session-checkpoint.sh` + `cost-tracker.sh` | State checkpoint, cost logging |
 | **Stop** | `stop-verify-ran.sh` (full preset) | Sends Claude back once when it changed code and ran no check after that |
 | **SessionEnd** | `session-checkpoint.sh` | Final state save before process exit |
 
@@ -351,7 +360,11 @@ The template configures hooks across 8 lifecycle events. For the full lifecycle 
 
 ### The Stop Hook's Sonnet Model
 
-The Stop hook uses `"model": "sonnet"` for its security verification prompt. This means every Claude response triggers a Sonnet evaluation of the final message: SQL, XSS or command injection in code it contains, a credential written out literally, a reported push that breaks a stated push policy, and a claim of done, fixed or passing that the message does not back with its own evidence (a command and its result, a test count, a file and line). It judges only that final message, so earlier evidence in the turn does not count. Replay `tests/judge-fixtures/` with `tests/judge-eval.sh` after editing the prompt. Live runs are manual and need an API key; CI runs only its dry run and offline tests. This is the single biggest recurring cost in the blueprint, but it caught a SQL injection that Haiku missed (see [WHY.md](WHY.md#stop-hook-why-sonnet-not-haiku)).
+The Stop judge is an optional prompt hook. It is opt-in since v1.10.0, and `setup.sh` does not install it. To turn it on, open [examples/stop-judge-settings.json](../examples/stop-judge-settings.json) and add the object under `hooks.Stop` to the `hooks.Stop` array of `~/.claude/settings.json`.
+
+**What it costs:** one Sonnet call per reply, so about 50 extra calls in a 50-response session. In our test, one run of a small job cost 0.176 USD with the full setup that included it and 0.104 USD without it. That is one run each, so treat it as a rough figure ([results](BENCHMARKS.md#tests-against-plain-claude-code)).
+
+The hook uses `"model": "sonnet"`. It judges the final message of every response: SQL, XSS or command injection in code it contains, a credential written out literally, a reported push that breaks a stated push policy, and a claim of done, fixed or passing that the message does not back with its own evidence (a command and its result, a test count, a file and line). It judges only that final message, so earlier evidence in the turn does not count. Replay `tests/judge-fixtures/` with `tests/judge-eval.sh` after editing the prompt. Live runs are manual and need an API key; CI runs only its dry run and offline tests. We chose Sonnet because it caught a SQL injection that Haiku missed (see [WHY.md](WHY.md#stop-hook-why-sonnet-not-haiku)).
 
 ---
 
@@ -364,14 +377,14 @@ This guide does not reproduce prices, because they change with each model genera
 | Tier | Alias | Relative cost per token | Used By |
 |------|----------------------|-------------------------|---------|
 | Opus | `opus` | Highest of the three | project-architect agent |
-| Sonnet | `sonnet` | Middle | 10 implementation/review agents + Stop hook |
+| Sonnet | `sonnet` | Middle | 10 implementation/review agents + the optional Stop judge |
 | Haiku | `haiku` | Lowest | docs-writer agent |
 
 On the published API rates (checked 2027-01-02), Opus costs about twice Sonnet per token and Haiku about a twentieth of Sonnet for prompts under 100,000 tokens. `fable` sits above Opus at about twice its rate; no agent here uses it. Aliases resolve to the newest model in each family on the Anthropic API and may resolve to older versions on cloud providers ([model configuration](https://code.claude.com/docs/en/model-config)).
 
 ### What Drives Cost Up
 
-1. **Stop hook (Sonnet on every response):** Each response triggers a Sonnet security review. In a 50-response session, that's 50 additional Sonnet invocations.
+1. **The optional Stop judge (Sonnet on every response):** if you turned it on, each response triggers a Sonnet review. In a 50-response session, that's 50 additional Sonnet invocations.
 2. **Parallel agent spawns:** The review-full skill spawns up to 4 agents simultaneously. Each agent has its own context window and token budget.
 3. **Always-thinking + high effort:** Extended thinking generates additional tokens that are billed. A higher effort level (set with `/effort`) increases this further.
 4. **Agent teams:** Agent teams use approximately 7x more tokens than standard sessions when teammates run in plan mode (per the [costs page](https://code.claude.com/docs/en/costs)), because each teammate keeps its own context window.
@@ -390,5 +403,5 @@ The blueprint includes [cost-tracker.sh](../hooks/cost-tracker.sh) as a Stop hoo
 - **Disable always-thinking** for simple tasks: set `"alwaysThinkingEnabled": false` or use `/fast` mode
 - **Lower effort level** to `"medium"` for routine work
 - **Use Haiku for the documentation agent** (already configured in this blueprint)
-- **Remove the Stop hook** if you trust your code review process (not recommended, but it's the biggest cost lever)
+- **Leave the Stop judge off** (the default), or delete its entry if you turned it on
 - **Limit parallel agents** by modifying skills to spawn fewer reviewers

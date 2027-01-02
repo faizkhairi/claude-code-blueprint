@@ -246,7 +246,7 @@ This rule only loads when Claude is working with files under `server/` or `prism
 - `"defaultMode": "dontAsk"` + tool in `allow` list = executes silently
 - `"defaultMode": "dontAsk"` + tool NOT in `allow` list = still blocked
 - Default mode (no `defaultMode` set) = asks for everything not in `allow` list
-- `claude -p` with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set = default mode, whatever `defaultMode` says ([details](docs/SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub))
+- `claude -p` with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set = default mode, whatever `defaultMode` says. The template no longer sets it, but installs from before v1.10.0 still have it ([details](docs/SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub))
 
 See [SETTINGS-GUIDE.md](docs/SETTINGS-GUIDE.md#defaultmode) for the full explanation.
 
@@ -270,7 +270,7 @@ See [SETTINGS-GUIDE.md](docs/SETTINGS-GUIDE.md#defaultmode) for the full explana
 
 **Causes and how to reduce:**
 
-1. **Stop hook runs Sonnet on every response.** This is the single biggest cost driver in the blueprint. Each response triggers a Sonnet security evaluation. In a 50-response session, that's 50 extra Sonnet calls. To reduce: remove the Stop hook's security prompt (not recommended) or run it only on code-producing responses.
+1. **The Stop judge runs Sonnet on every response.** This applies only if you turned it on, or installed before v1.10.0. In a 50-response session, that's 50 extra Sonnet calls. To stop it, delete the entry with `"type": "prompt"` under `"Stop"` in `settings.json`.
 
 2. **Parallel agent spawns.** Skills like `review-full` spawn up to 4 agents simultaneously, each with its own context window and token budget. Modify the skill to spawn fewer agents for lower-risk changes.
 

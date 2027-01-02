@@ -98,8 +98,7 @@
   <span class="dim">|--</span> <span class="hl3">PostToolUse</span> (Bash) --> <span class="hl2">post-commit-review.sh</span>
   <span class="dim">|--</span> <span class="hl3">PreCompact</span>  --> <span class="hl2">precompact-state.sh</span>
   <span class="dim">|--</span> <span class="hl3">SessionStart</span> (compact) --> recovery steps
-  <span class="dim">|--</span> <span class="hl3">Stop</span>        --> security check <span class="dim">(sonnet)</span>
-  <span class="dim">|               </span> + stop-verify-ran + session-checkpoint + cost-tracker
+  <span class="dim">|--</span> <span class="hl3">Stop</span>        --> stop-verify-ran + session-checkpoint + cost-tracker
   <span class="dim">|</span>
 <span class="hl">Session End</span>
   <span class="dim">|--</span> <span class="hl2">session-checkpoint.sh</span> <span class="dim">(sync, guaranteed)</span></pre>

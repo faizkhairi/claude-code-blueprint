@@ -68,14 +68,14 @@ Setiap file yang Anda salin menjadi biaya konteks berulang di setiap sesi. Berik
 
 | Komponen | Biaya token | Kapan dimuat |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~3300 | Setiap sesi dimulai |
+| **CLAUDE.md** | ~3400 | Setiap sesi dimulai |
 | **Rule yang selalu aktif** (session-lifecycle) | ~770 | Setiap sesi |
 | **Rule dengan cakupan path** (testing, schema, api) | ~1070-1670 | Hanya saat mengedit file yang cocok, selain itu **nol** |
 | **Sebuah skill** (review-full, test-check, deploy-check) | ~540-1490 | Hanya saat frasa pemicunya dipakai |
 | **Hooks** (semuanya) | **Hampir nol** | Berjalan di luar konteks Claude; hanya catatan singkat yang dikirim balik oleh sebagian hook yang memakai token |
 | **Sebuah agent** (per pemanggilan) | Seluruh context window | Hanya saat Anda memanggilnya |
 
-**Ekonominya:** hooks hampir tidak memakai token, dan rule dengan cakupan path tidak memakan biaya sampai Anda menyentuh file yang cocok. Dengan preset minimal, beban dasar yang berulang hanyalah CLAUDE.md (~3300 token, kira-kira 2-7% dari sesi biasa); preset full menyimpan ~6800 token di konteks ([per preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Satu siklus pengerjaan ulang yang berhasil dicegah menghemat jauh lebih banyak dari itu. Lihat [rincian lengkap dan perhitungan penghematan](../docs/BENCHMARKS.md#token-cost-per-component).
+**Ekonominya:** hooks hampir tidak memakai token, dan rule dengan cakupan path tidak memakan biaya sampai Anda menyentuh file yang cocok. Dengan preset minimal, beban dasar yang berulang hanyalah CLAUDE.md (~3400 token, kira-kira 2-7% dari sesi biasa); preset full menyimpan ~6800 token di konteks ([per preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Satu siklus pengerjaan ulang yang berhasil dicegah menghemat jauh lebih banyak dari itu. Lihat [rincian lengkap dan perhitungan penghematan](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -173,7 +173,7 @@ Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan v
 |-------|------|---------|
 | SessionStart | session-start.sh | Menyuntikkan konteks workspace |
 | InstructionsLoaded | instructions-loaded.sh | Mencatat rule mana yang dimuat dan alasannya |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | Melindungi repo remote |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | Memblokir push ke domain yang Anda daftarkan (tidak ada server nyata yang diblokir sebelum Anda menambahkannya) |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | Memblokir commit yang berisi secret |
 | PreToolUse (Write/Edit) | protect-config.sh | Menjaga konfigurasi linter/build |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | Meminta konfirmasi untuk perubahan pada key keamanan di settings.json Anda sendiri, dan menandai rule allow yang tidak berfungsi untuk path yang dilindungi |
@@ -186,7 +186,7 @@ Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan v
 | PostToolUse (semua tool) | context-budget.sh | Memperingatkan sekali pada 60% dan 85% anggaran konteks, dibaca dari transkrip |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Panduan cadangan saat tool MCP gagal |
 | PreCompact | precompact-state.sh | Menyerialisasi state ke disk + memberi tahu ringkasan kompaksi apa yang harus dipertahankan |
-| Stop | pemeriksaan keamanan dan bukti klaim + cost-tracker.sh + session-checkpoint.sh | Pertahanan terakhir + metrik |
+| Stop | cost-tracker.sh + session-checkpoint.sh | Metrik + simpan state |
 | Stop | stop-verify-ran.sh | Mengembalikan Claude satu kali jika ia mengubah kode tanpa menjalankan pemeriksaan sesudahnya |
 | StopFailure (opsional) | limit-resume.sh | Melanjutkan sesi secara otomatis setelah batas pemakaian 5 jam direset |
 | SessionEnd | session-checkpoint.sh | Penyimpanan akhir yang terjamin |
@@ -222,7 +222,7 @@ Lihat [rules/README.md](../rules/README.md) untuk membuat rule kustom.
 | Komponen | Tujuan |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Template aturan perilaku yang teruji di lapangan |
-| [**Settings Template**](../examples/settings-template.json) | Konfigurasi lengkap hook + permission |
+| [**Settings Template**](../examples/settings-template.json) | Konfigurasi lengkap hook + permission. Daftar allow menyetujui lebih dulu interpreter dan alat jaringan, jadi tinjau isinya |
 | [**Memory System**](../memory/) | Fitur bawaan yang bersifat opt-in: Claude mengingat preferensi dan konteks sesi lintas eksekusi (diabaikan git demi privasi) |
 
 ---
@@ -235,7 +235,7 @@ Lihat [rules/README.md](../rules/README.md) untuk membuat rule kustom.
 
 3. **Konteks adalah mata uang**: Setiap token yang dimuat ke konteks adalah token yang tidak tersedia untuk kode Anda. Jaga MEMORY.md di bawah 100 baris. Pindahkan sisanya ke file topik. Gunakan rule dengan cakupan path agar rule yang tidak relevan tidak dimuat.
 
-4. **Hooks gratis, konteks murah**: 21 skrip hook hampir tidak memakai token (berjalan di luar konteks Claude, hanya catatan singkat dari sebagian hook yang memakainya). CLAUDE.md menambah ~3300 token per sesi, kira-kira 2-7% dari sesi biasa. Blueprint ini menghemat lebih banyak token daripada yang dikeluarkannya dengan mencegah siklus pengerjaan ulang. Lihat [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks gratis, konteks murah**: 21 skrip hook hampir tidak memakai token (berjalan di luar konteks Claude, hanya catatan singkat dari sebagian hook yang memakainya). CLAUDE.md menambah ~3400 token per sesi, kira-kira 2-7% dari sesi biasa. Blueprint ini menghemat lebih banyak token daripada yang dikeluarkannya dengan mencegah siklus pengerjaan ulang. Lihat [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Teruji di lapangan, bukan teoretis**: Setiap rule di repo ini ada karena sesuatu berjalan salah tanpanya. "MENGAPA" lebih penting daripada "APA".
 
@@ -243,7 +243,7 @@ Lihat [rules/README.md](../rules/README.md) untuk membuat rule kustom.
 
 ## Getting Started
 
-[Quick Start](#quick-start) di atas adalah jalur cepat: salin `CLAUDE.md` dan Anda langsung jalan dalam 60 detik. Untuk langkah berikutnya, pilih dokumen yang cocok untuk Anda: **baru mengenal Claude Code?** Baca **[GETTING-STARTED.md](../GETTING-STARTED.md)** (konsep + panduan langkah demi langkah). **Hanya butuh perintah instalasi dan preset?** Langsung ke **[SETUP.md](../SETUP.md)** (semua opsi + daftar periksa verifikasi).
+[Quick Start](#quick-start) di atas adalah jalur cepat: salin `CLAUDE.md` dan Anda langsung jalan dalam 60 detik. Untuk langkah berikutnya, pilih dokumen yang cocok untuk Anda: **baru mengenal Claude Code?** Baca **[GETTING-STARTED.md](../GETTING-STARTED.md)** (konsep + panduan langkah demi langkah). **Hanya butuh perintah instalasi dan preset?** Langsung ke **[SETUP.md](../SETUP.md)** (semua opsi + daftar periksa verifikasi). Untuk menghapusnya nanti, ikuti [Uninstall](../SETUP.md#uninstall).
 
 Lalu kembangkan sisanya dengan urutan ini:
 
@@ -306,7 +306,7 @@ Blueprint ini dirancang sebagai **konfigurasi mandiri**; tidak memerlukan plugin
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-Plugin ini hanya membawa hooks: tanpa CLAUDE.md, agents, skills, atau rules. Pilih satu jalur untuk guard: jika `setup.sh` sudah memasangnya ke `~/.claude/settings.json`, mengaktifkan plugin juga akan menjalankan setiap guard dua kali, dan `bash setup.sh --doctor` akan memperingatkan hal itu. Daftar domain yang diblokir oleh block-git-push hanya berisi placeholder `internal.example.com` sampai Anda mengaturnya sendiri dengan `/plugin configure blueprint-guards@claude-code-blueprint`. Detail: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+Plugin ini hanya membawa hooks: tanpa CLAUDE.md, agents, skills, atau rules. Pilih satu jalur untuk guard: jika `setup.sh` sudah memasangnya ke `~/.claude/settings.json`, mengaktifkan plugin juga akan menjalankan setiap guard dua kali, dan `bash setup.sh --doctor` akan memperingatkan hal itu. Daftar domain yang diblokir oleh block-git-push hanya berisi placeholder `internal.example.com` sampai Anda mengaturnya sendiri dengan `/plugin configure blueprint-guards@claude-code-blueprint`. Sebelum itu, tidak ada push ke server nyata yang diblokir. Detail: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
 **Opsional: dua skill teruji sebagai plugin.** `diagnose-before-finding` memeriksa temuan sebelum Claude menyebutnya bug. `elicit-requirements` menanyakan apa yang harus dilakukan sebuah fitur sebelum Claude membuatnya.
 

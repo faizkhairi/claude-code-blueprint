@@ -7,7 +7,7 @@ set -euo pipefail
 # https://github.com/faizkhairi/claude-code-blueprint
 # ============================================================
 
-VERSION="1.9.2"
+VERSION="1.10.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
@@ -701,10 +701,10 @@ prune_settings_to_installed_hooks() {
   [ $# -ge 2 ] && mode="preview"
   find_python
   [ -n "$PY_BIN" ] || return 0
-  "$PY_BIN" -I - "$settings" "${CLAUDE_DIR}/hooks" "$mode" "$present" << 'PYPRUNE'
+  "$PY_BIN" -I - "$settings" "${CLAUDE_DIR}/hooks" "$mode" "$present" "${SCRIPT_DIR}/hooks" << 'PYPRUNE'
 import json, os, re, sys
 
-settings_path, hooks_dir, mode, present = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+settings_path, hooks_dir, mode, present, shipped_dir = sys.argv[1:6]
 also_present = {n for n in present.split(",") if n}
 try:
     with open(settings_path, encoding="utf-8-sig") as f:
@@ -716,18 +716,25 @@ hooks = data.get("hooks")
 if not isinstance(hooks, dict):
     sys.exit(0)
 
-# Match a hook script path that lives under <claude>/hooks/ and grab its basename.
-HOOKS_REF = re.compile(r'/hooks/([^"\'\s]+\.sh)')
+# Match a script under the user's own <claude>/hooks/ and grab its basename. A project's
+# .claude/hooks/ or any other hooks/ folder is not ours and never matches.
+ROOTS = ["$HOME/.claude", "${HOME}/.claude", "~/.claude", os.path.dirname(hooks_dir.replace("\\", "/"))]
+# The whole command must be that one script, as the template writes it. A longer command
+# is something the user put together, even when it names a blueprint script.
+HOOKS_REF = re.compile(r'\s*(?:(?:bash|sh)\s+)?(?:%s)/hooks/([^\s/;&|()<>]+\.sh)\s*' % "|".join(map(re.escape, ROOTS)))
 
 def keep(inner):
     # Keep anything without a command (prompt-type hooks have no file dependency).
     cmd = inner.get("command") if isinstance(inner, dict) else None
     if not cmd or not isinstance(cmd, str):
         return True  # also a non-string command: not a blueprint hook path, leave it
-    m = HOOKS_REF.search(cmd)
-    if not m:
-        return True  # command points somewhere else (user's own hook), leave it
-    return m.group(1) in also_present or os.path.isfile(os.path.join(hooks_dir, m.group(1)))
+    plain = cmd.replace("\\", "/").replace('"', "").replace("'", "")
+    m = HOOKS_REF.fullmatch(plain)
+    # Only a script the blueprint ships can be "not installed". Anything else is the user's.
+    if not m or not os.path.isfile(os.path.join(shipped_dir, m.group(1))):
+        return True
+    name = m.group(1)
+    return name in also_present or os.path.isfile(os.path.join(hooks_dir, name))
 
 # notify-file-changed.sh ran with "async": true before v1.8.0, and the merge leaves a hook that is
 # already wired as it is. The new script must run in the foreground to reach Claude in time; the old
@@ -793,8 +800,25 @@ offer_claude_md() {
   # CLAUDE.md installs globally to ~/.claude/CLAUDE.md so its behavioral rules
   # apply to every project on this machine. If one already exists (e.g. your own
   # customized rules), safe_copy shows the diff, prompts, and backs it up first.
+  # confirm() answers Yes when there is no terminal, for example when an AI agent
+  # runs the installer. A CLAUDE.md the user wrote is not replaced on that Yes.
+  local own="${CLAUDE_DIR}/CLAUDE.md" keep_own=false
+  if [ -e "$own" ] && [ "$AUTO_YES" != true ] && ! [ -t 0 ] && ! diff -q "${SCRIPT_DIR}/CLAUDE.md" "$own" >/dev/null 2>&1; then
+    keep_own=true
+  fi
+
   if [ "$DRY_RUN" = true ]; then
-    log_dry "Would copy CLAUDE.md to ${CLAUDE_DIR}/CLAUDE.md (applies to every project)"
+    if [ "$keep_own" = true ]; then
+      log_dry "Would keep your CLAUDE.md (no terminal to ask). --yes replaces it after a backup."
+    else
+      log_dry "Would copy CLAUDE.md to ${CLAUDE_DIR}/CLAUDE.md (applies to every project)"
+    fi
+    return
+  fi
+
+  if [ "$keep_own" = true ]; then
+    log_skip "Kept your CLAUDE.md (no terminal to ask). Add --yes to replace it; a backup is made."
+    SKIPPED=$((SKIPPED + 1))
     return
   fi
 
@@ -825,7 +849,7 @@ replace_placeholders() {
   echo ""
   log_info "Memory persistence is an opt-in feature."
   log_info "When enabled, Claude remembers preferences, decisions, and session"
-  log_info "context across sessions on this machine. Memory lives in ./memory/"
+  log_info "context across sessions on this machine. Memory lives in ${SCRIPT_DIR}/memory/"
   log_info "Session, reminders, and diary are git-ignored (won't leak if you push"
   log_info "your fork); preferences/identity/decisions stay tracked by default."
   echo ""
@@ -903,12 +927,6 @@ replace_placeholders() {
       sed_inplace "s|{MEMORY_MD_PATH}|${memory_md_path}|g" "$file" 2>/dev/null || true
     done
   done
-
-  # Fix settings.json paths
-  if [ -f "${CLAUDE_DIR}/settings.json" ]; then
-    sed_inplace "s|C:/Users/YourUser|${claude_config_path%/.claude}|g" "${CLAUDE_DIR}/settings.json" 2>/dev/null || true
-    sed_inplace "s|/Users/youruser|${HOME}|g" "${CLAUDE_DIR}/settings.json" 2>/dev/null || true
-  fi
 
   log_ok "Placeholder variables replaced"
 }
@@ -1117,11 +1135,29 @@ except (SyntaxError, ValueError, OSError) as e:
     fi
   fi
 
+  doctor_old_settings "${CLAUDE_DIR}/settings.json"
+
   echo ""
   echo "  Result: ${DOCTOR_FAILS} FAIL, ${DOCTOR_WARNS} WARN"
   if [ "$DOCTOR_FAILS" -gt 0 ]; then
     echo "  See TROUBLESHOOTING.md, \"Run the doctor first\", for what each FAIL means."
   fi
+}
+
+# doctor_old_settings <settings>: what an install before v1.10.0 left in settings.json.
+# A merge only adds entries, so re-running the installer does not remove these.
+doctor_old_settings() {
+  local f="$1" os
+  [ -f "$f" ] || return 0
+  os="$(detect_os)"
+  if { [ "$os" = linux ] || [ "$os" = windows-wsl ]; } &&
+    grep -qE '"CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"[[:space:]]*:[[:space:]]*"?(1|true)' "$f"; then
+    doc_warn "settings.json sets CLAUDE_CODE_SUBPROCESS_ENV_SCRUB. On Linux this can make git add -A fail, leave empty files in your project and ignore your permission mode. Remove that line unless you need it (docs/SETTINGS-GUIDE.md)."
+  fi
+  if grep -qE '^[[:space:]]*"__ [A-Z][^"]*__",?[[:space:]]*$' "$f"; then
+    doc_warn "settings.json has heading lines such as \"__ RUNTIMES __\" inside a permission list. Claude Code reads them as rules; delete those lines."
+  fi
+  return 0
 }
 
 # doctor_settings_report <settings>: one tab-separated line per finding about the

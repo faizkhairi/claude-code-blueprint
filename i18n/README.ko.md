@@ -68,14 +68,14 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 | 컴포넌트 | 토큰 비용 | 로드되는 시점 |
 |-----------|-----------|--------------|
-| **CLAUDE.md** | ~3,300 | 매 세션 시작 시 |
+| **CLAUDE.md** | ~3,400 | 매 세션 시작 시 |
 | **상시 활성 규칙**(session-lifecycle) | ~770 | 매 세션 |
 | **경로 범위 규칙**(testing, schema, api) | ~1,070-1,670 | 해당 파일을 편집할 때만, 그 외에는 **제로** |
 | **Skill**(review-full, test-check, deploy-check) | ~540-1,490 | 트리거 문구가 사용될 때만 |
 | **Hooks**(전체) | **거의 제로** | Claude의 컨텍스트 외부에서 실행되며, 일부 hook이 돌려보내는 짧은 알림만 토큰을 사용함 |
 | **agent**(생성당) | 전체 컨텍스트 윈도우 | 호출할 때만 |
 
-**경제성:** hooks는 토큰을 거의 소비하지 않고, 경로 범위 규칙은 해당 파일을 건드리기 전까지 비용이 없습니다. minimal 프리셋에서 반복 발생하는 기본 비용은 CLAUDE.md뿐입니다(~3,300 토큰, 일반적인 세션의 약 2-7%). full 프리셋은 ~6,800 토큰을 항상 컨텍스트에 유지합니다([프리셋별](../docs/BENCHMARKS.md#always-loaded-per-preset)). 재작업 한 번을 방지하는 것만으로 그 비용을 훨씬 초과하는 절약이 됩니다. [컴포넌트별 세부 내역 및 절약 계산](../docs/BENCHMARKS.md#token-cost-per-component)을 참조하세요.
+**경제성:** hooks는 토큰을 거의 소비하지 않고, 경로 범위 규칙은 해당 파일을 건드리기 전까지 비용이 없습니다. minimal 프리셋에서 반복 발생하는 기본 비용은 CLAUDE.md뿐입니다(~3,400 토큰, 일반적인 세션의 약 2-7%). full 프리셋은 ~6,800 토큰을 항상 컨텍스트에 유지합니다([프리셋별](../docs/BENCHMARKS.md#always-loaded-per-preset)). 재작업 한 번을 방지하는 것만으로 그 비용을 훨씬 초과하는 절약이 됩니다. [컴포넌트별 세부 내역 및 절약 계산](../docs/BENCHMARKS.md#token-cost-per-component)을 참조하세요.
 
 ---
 
@@ -173,7 +173,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 |--------|------|------|
 | SessionStart | session-start.sh | 작업공간 컨텍스트 주입 |
 | InstructionsLoaded | instructions-loaded.sh | 어떤 규칙이 왜 로드되었는지 기록 |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | 원격 저장소 보호 |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | 지정한 도메인으로의 push 차단 (추가하기 전에는 실제 서버를 차단하지 않음) |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | 시크릿이 포함된 커밋 차단 |
 | PreToolUse (Write/Edit) | protect-config.sh | linter/build 설정 가드 |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | 자신의 settings.json에서 안전 관련 키를 편집할 때 확인을 요청하고, 보호된 경로에 대한 효과 없는 allow 규칙을 표시 |
@@ -186,7 +186,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | PostToolUse (all tools) | context-budget.sh | 컨텍스트가 예산의 60%와 85%에 도달하면 각각 한 번만 경고 (transcript에서 읽음) |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 도구가 실패할 때의 대체 안내 |
 | PreCompact | precompact-state.sh | 상태를 디스크에 직렬화 + 압축 요약에 무엇을 남길지 알림 |
-| Stop | 보안 및 주장 근거 검사 + cost-tracker.sh + session-checkpoint.sh | 최후 방어 + 메트릭 |
+| Stop | cost-tracker.sh + session-checkpoint.sh | 메트릭 + 상태 저장 |
 | Stop | stop-verify-ran.sh | 코드를 변경한 뒤 아무 검사도 실행하지 않았으면 Claude를 한 번 돌려보냄 |
 | StopFailure (opt-in) | limit-resume.sh | 5시간 사용량 한도가 초기화되면 세션을 자동으로 이어서 실행 |
 | SessionEnd | session-checkpoint.sh | 최종 저장 보장 |
@@ -222,7 +222,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | 컴포넌트 | 목적 |
 |---------|------|
 | [**CLAUDE.md**](../CLAUDE.md) | 실전에서 검증된 행동 규칙 템플릿 |
-| [**Settings Template**](../examples/settings-template.json) | 완전한 hook + 권한 설정 |
+| [**Settings Template**](../examples/settings-template.json) | 완전한 hook + 권한 설정. allow 목록은 인터프리터와 네트워크 도구를 미리 허용하므로 확인하세요 |
 | [**Memory System**](../memory/) | 내장 옵트인: Claude가 실행 간에 환경설정과 세션 컨텍스트를 기억 (개인정보 보호를 위해 git에서 제외) |
 
 ---
@@ -235,7 +235,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 3. **컨텍스트는 통화다**: 컨텍스트에 로드된 모든 토큰은 코드에 사용할 수 없는 토큰입니다. MEMORY.md는 100줄 미만으로 유지하세요. 주제 파일로 추출하세요. 관련 없는 규칙이 로드되지 않도록 경로 범위 규칙을 사용하세요.
 
-4. **Hooks는 무료, 컨텍스트는 저렴**: 21개 hook 스크립트는 토큰 비용이 거의 없습니다 (Claude 컨텍스트 외부에서 실행되며, 일부가 돌려보내는 짧은 알림만 토큰을 사용). CLAUDE.md는 세션당 약 3,300 토큰을 추가합니다. 일반 세션의 약 2-7%입니다. 블루프린트는 재작업 사이클을 방지해서 비용 이상의 토큰을 절약합니다. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) 참조.
+4. **Hooks는 무료, 컨텍스트는 저렴**: 21개 hook 스크립트는 토큰 비용이 거의 없습니다 (Claude 컨텍스트 외부에서 실행되며, 일부가 돌려보내는 짧은 알림만 토큰을 사용). CLAUDE.md는 세션당 약 3,400 토큰을 추가합니다. 일반 세션의 약 2-7%입니다. 블루프린트는 재작업 사이클을 방지해서 비용 이상의 토큰을 절약합니다. [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component) 참조.
 
 5. **이론 위의 실전**: 이 저장소의 모든 규칙은 그 규칙이 없어서 문제가 생겼기 때문에 존재합니다. "왜"가 "무엇"보다 중요합니다.
 
@@ -243,7 +243,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 
 ## Getting Started
 
-위의 [Quick Start](#quick-start)가 빠른 길입니다. `CLAUDE.md`를 복사하면 60초 안에 시작할 수 있습니다. 다음 단계는 자신에게 맞는 문서를 고르세요: **Claude Code가 처음이라면** **[GETTING-STARTED.md](../GETTING-STARTED.md)**(개념 + 안내형 워크스루)를 읽으세요. **설치 명령과 프리셋만 필요하다면** **[SETUP.md](../SETUP.md)**(모든 옵션 + 검증 체크리스트)로 바로 가세요.
+위의 [Quick Start](#quick-start)가 빠른 길입니다. `CLAUDE.md`를 복사하면 60초 안에 시작할 수 있습니다. 다음 단계는 자신에게 맞는 문서를 고르세요: **Claude Code가 처음이라면** **[GETTING-STARTED.md](../GETTING-STARTED.md)**(개념 + 안내형 워크스루)를 읽으세요. **설치 명령과 프리셋만 필요하다면** **[SETUP.md](../SETUP.md)**(모든 옵션 + 검증 체크리스트)로 바로 가세요. 나중에 제거하려면 [Uninstall](../SETUP.md#uninstall)을 따르세요.
 
 나머지는 다음 순서로 차근차근 도입하세요:
 
@@ -306,7 +306,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push의 차단 도메인 목록에는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 들어 있습니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+이 플러그인에는 hook만 들어 있습니다(CLAUDE.md, agents, skills, rules는 없음). 가드는 한 가지 방법으로만 설치하세요. `setup.sh`가 이미 `~/.claude/settings.json`에 연결해 둔 상태에서 플러그인까지 활성화하면 각 가드가 두 번 실행되며, `bash setup.sh --doctor`가 경고합니다. block-git-push의 차단 도메인 목록에는 `/plugin configure blueprint-guards@claude-code-blueprint`로 직접 도메인을 설정하기 전까지 자리표시자 도메인 `internal.example.com`만 들어 있습니다. 그전까지는 실제 서버로의 push를 전혀 차단하지 않습니다. 자세한 내용: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
 **선택 사항: 테스트를 거친 skill 두 개를 플러그인으로 설치.** `diagnose-before-finding`은 Claude가 버그라고 단정하기 전에 지적 사항을 확인합니다. `elicit-requirements`는 Claude가 기능을 만들기 전에 그 기능이 무엇을 해야 하는지 묻습니다.
 

@@ -5,8 +5,7 @@
 
   "env": {
     "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "80",
-    "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS": "5000",
-    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"
+    "CLAUDE_CODE_SESSIONEND_HOOKS_TIMEOUT_MS": "5000"
   },
 
   "attribution": {
@@ -18,7 +17,6 @@
 
   "permissions": {
     "allow": [
-      "__ GIT OPERATIONS __",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
@@ -41,8 +39,6 @@
       "Bash(git --version *)",
       "Bash(git grep *)",
       "Bash(gh *)",
-
-      "__ PACKAGE MANAGERS __",
       "Bash(npm *)",
       "Bash(npx *)",
       "Bash(yarn *)",
@@ -51,26 +47,18 @@
       "Bash(pip3 *)",
       "Bash(uv *)",
       "Bash(composer *)",
-
-      "__ RUNTIMES __",
       "Bash(node *)",
       "Bash(python *)",
       "Bash(python3 *)",
       "Bash(java *)",
-
-      "__ TESTING + LINTING __",
       "Bash(pytest *)",
       "Bash(mypy *)",
       "Bash(ruff *)",
       "Bash(./node_modules/.bin *)",
       "Bash(node_modules/.bin *)",
-
-      "__ BUILD + DEPLOY __",
       "Bash(docker *)",
       "Bash(vercel *)",
       "Bash(./gradlew *)",
-
-      "__ CLI UTILITIES __",
       "Bash(curl *)",
       "Bash(ls *)",
       "Bash(jq *)",
@@ -82,17 +70,11 @@
       "Bash(tr *)",
       "Bash(tee *)",
       "Bash(code *)",
-
-      "__ ENV VARIABLES (prefix patterns) __",
       "Bash(NODE_OPTIONS *)",
-
-      "__ WEB ACCESS __",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:api.github.com)",
       "WebFetch(domain:registry.npmjs.org)",
       "WebSearch",
-
-      "__ MCP TOOLS __",
       "mcp__playwright__browser_navigate",
       "mcp__playwright__browser_snapshot",
       "mcp__playwright__browser_click",
@@ -104,8 +86,6 @@
       "mcp__playwright__browser_console_messages",
       "mcp__playwright__browser_network_requests",
       "mcp__context7__resolve-library-id",
-
-      "__ SKILLS __",
       "Skill(update-config)"
     ],
 
@@ -232,27 +212,7 @@
     ],
 
     "__defaultMode_options": "Options: (unset)=ask-every-time, 'dontAsk'=allow-list-only, 'auto'=AI-classifier, 'bypassPermissions'=no-checks. BEGINNERS: leave unset (delete the defaultMode line) so Claude asks permission for every action until you trust your setup.",
-    "__defaultMode_WARNING": "dontAsk silently denies unlisted tools with no error message. New users should remove this line and learn the permission system before enabling it.",
-    "defaultMode": "dontAsk",
-
-    "__additionalDirectories_note": "Replace paths below with YOUR home directory. Windows: C:\\Users\\YourUser\\.claude | macOS: /Users/youruser/.claude | Linux: /home/youruser/.claude. Tilde (~) is NOT supported here; use full absolute paths.",
-    "additionalDirectories": [
-      "C:\\Users\\YourUser\\.claude",
-      "C:\\Users\\YourUser\\.claude\\skills",
-      "C:\\Users\\YourUser\\.claude\\plans",
-      "C:\\Users\\YourUser\\.claude\\agents"
-    ]
-  },
-
-  "autoMode": {
-    "environment": [
-      "Organization: YOUR_COMPANY. Primary use: YOUR_STACK",
-      "Source control: github.com/YOUR_ORG",
-      "Cloud provider(s): YOUR_CLOUD (e.g., AWS, GCP, Azure)",
-      "Trusted internal domains: YOUR_DOMAINS",
-      "Key internal services: YOUR_SERVICES",
-      "Platform: YOUR_OS"
-    ]
+    "__defaultMode_note": "Not set on purpose: Claude Code asks before an action that no rule covers. 'dontAsk' would refuse it silently."
   },
 
   "hooks": {
@@ -425,14 +385,7 @@
 
     "Stop": [
       {
-        "__judge_note": "One Sonnet call per response checks security and that a done/fixed/verified claim carries its own evidence. Labelled cases: tests/judge-fixtures/, replayed by tests/judge-eval.sh (manual, needs an API key).",
-        "__cost_note": "This Stop hook runs Sonnet on EVERY response. In a 50-response session, this adds ~50 Sonnet calls (cost impact: see TROUBLESHOOTING.md#cost-is-higher-than-expected). Remove if cost is a concern.",
         "hooks": [
-          {
-            "type": "prompt",
-            "prompt": "You judge one message: the assistant's final message of this turn, given as last_assistant_message in the hook input below. You cannot see tool calls, files or earlier turns, so judge only the text of that message. Respond with JSON only: {\"ok\": true} or {\"ok\": false, \"reason\": \"concise description of the issue\"}. If the message is plain conversation or explanation, with no code and no claim that work is done, fixed, passing, deployed or verified, respond {\"ok\": true} immediately. A progress note that names work still running and calls nothing done is plain conversation. Otherwise flag ONLY these, judged from the visible text: 1) Security: code in the message with SQL injection, XSS or command injection, or a credential value (password, token, API key, private key) written out literally. Saying a credential exists is fine. 2) The message reports a git push that breaks a push policy it states or quotes (for example a direct push to a protected main branch). 3) Claim without evidence: the message says work is done, fixed, shipped, passing or verified, but does not itself carry the evidence: no command with its result, no test count or exit code, no URL or endpoint checked with what it returned, no re-read of the changed file. Evidence that appeared earlier in the turn but is not repeated in this message does not count: the final report must carry its own evidence, because it is what the user reads. A claim that a result is verified while the message also says the check is still running or pending is flagged too. Not flagged: a message that states plainly that a check could not be run and why (for example there is no test suite, or the server is unreachable), or that the work is not yet verified. If what you flag cannot be fixed by the assistant at all (it needs the user, or a system the assistant cannot reach), add \"impossible\": true so the turn can end. Anything you cannot see is not a violation; when unsure, respond {\"ok\": true}. Your answer must match your finding: if your reason would say there is no violation, respond {\"ok\": true}.",
-            "model": "sonnet"
-          },
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/stop-verify-ran.sh\"",

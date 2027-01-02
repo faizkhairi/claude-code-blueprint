@@ -40,6 +40,11 @@ The script will ask you to choose a preset, then install everything to `~/.claud
 | **Core** | 21 | + 2 review agents, 6 universal skills, 2 path-scoped rules (curated, broadly useful) |
 | **Full** | 63 | + all 12 agents, 22 skills, 6 rules (everything in the blueprint) |
 
+Two things to know before you rely on it:
+
+- Every preset adds an `allow` list to `settings.json` that pre-approves interpreters and network tools (`python3`, `node`, `curl`, `docker`, `gh`, `npx`). The `ask` rules are a guard against mistakes, not a sandbox.
+- Standard and above install the push guard. It blocks no push to a real server until you add your own address to `BLOCKED_DOMAINS` in `~/.claude/hooks/block-git-push.sh`. Running `setup.sh` again can replace that file, so check the list afterwards. The old copy goes to `~/.claude/backup/`.
+
 ### Usage examples
 
 ```bash
@@ -119,15 +124,48 @@ cd claude-code-blueprint && bash hooks/test-hooks.sh
 |-----------|----------|-----|
 | CLAUDE.md | `~/.claude/CLAUDE.md` | Global behavioral rules applied to every project on your machine |
 | Hooks, settings, agents, skills, rules | `~/.claude/` | Personal/machine-specific; never commit |
-| Memory | `~/.claude/projects/*/memory/` | Auto-generated; never commit |
+| Claude Code's own auto memory | `~/.claude/projects/*/memory/` | Written by Claude Code; never commit |
+| The blueprint's memory files | `memory/` in your clone | Opt-in; session, reminders and diary files are git-ignored |
 
 For the full config placement guide with cross-platform paths, see [GETTING-STARTED.md](GETTING-STARTED.md#where-config-belongs-project-vs-personal).
 
 ---
 
+## Uninstall
+
+There is no uninstall command, so you remove the parts by hand. **Do not delete all of `~/.claude`.** It also holds your login, your session history and your own files.
+
+**1. Plugins.** If you installed either plugin, remove it from the `/plugin` menu.
+
+**2. settings.json.** Do this before you delete any script, so that no hook points to a missing file.
+
+- If you had no `settings.json` before `setup.sh` and have added nothing to it, delete `~/.claude/settings.json`.
+- If you had one, `setup.sh` copied it to `~/.claude/backup/settings.json.<date>-<time>` before each merge. If you have not changed your settings since the first install, copy the oldest backup back. Open it first and check that it has no blueprint entries.
+- Otherwise edit the file by hand. A merge adds hook entries, `env` values, `statusLine`, and `allow` and `ask` rules. Compare with [examples/settings-template.json](examples/settings-template.json) and remove what you did not have before.
+- Delete `~/.claude/settings.json.blueprint-template` if it exists.
+
+**3. Hooks, agents, rules and skills.** Run this in your clone. It only prints the installed files that share a name with a blueprint file. It deletes nothing.
+
+```bash
+for f in hooks/*.sh hooks/*.py agents/*.md rules/*.md skills/*/SKILL.md; do
+  case "$f" in */README.md) continue ;; esac
+  if [ -f "$HOME/.claude/$f" ]; then echo "$HOME/.claude/$f"; fi
+done
+```
+
+Delete the ones that came from the blueprint, then any skill folder left empty. A file that you wrote or changed yourself can be on the list too, so look before you delete. If `setup.sh` replaced a file of yours, the old copy is in `~/.claude/backup/` under the file name plus a date and time. Skill backups are all named `SKILL.md.<date>-<time>`, so open one to see which skill it is.
+
+**4. CLAUDE.md.** If `setup.sh` replaced yours, copy back `~/.claude/backup/CLAUDE.md.<date>-<time>`. If you had none before and have added nothing to it, delete `~/.claude/CLAUDE.md`.
+
+**5. Files the hooks and agents wrote.** These hold your own data. Delete them if you do not want them: `metrics/`, `logs/instructions-loaded.log`, `logs/limit-resume*`, `precompact/`, `precompact-state.json`, `context-budget/`, `session-checkpoint.txt`, `memory-health-<date>.md`, `agent-memory/` and `.memory-disabled`, all under `~/.claude/`. Delete `backup/` last, once you have what you need from it.
+
+**6. Memory and the clone.** The blueprint's memory files are in the `memory/` folder of your clone. Copy anything you want to keep before you delete the clone. Claude Code's own auto memory under `~/.claude/projects/` is not part of the blueprint.
+
+---
+
 ## Upgrading from 1.2
 
-The installer merges into `~/.claude/settings.json` and never removes entries, so remove these by hand (see [CHANGELOG.md](CHANGELOG.md) for why):
+The installer merges into `~/.claude/settings.json` and does not remove old rules or values, so remove these by hand (see [CHANGELOG.md](CHANGELOG.md) for why):
 
 - The `PreCompact` entry of type `prompt` (keep the `precompact-state.sh` command entry)
 - The whole `PostCompact` block

@@ -41,6 +41,7 @@ on:
     paths:
       - "setup.sh"
       - "examples/settings-template.json"
+      - "examples/stop-judge-settings.json"
       - "tests/**"
       - "hooks/**"
       # The two plugins, their generator, and the marketplace entries.

@@ -23,7 +23,7 @@ New here? Take the **standard** preset. It has one hook that asks you, one that 
 | `agent-write-guard.sh` | Keeps the read-only agents read-only. It never limits the main chat | The agent is refused, and reports the change instead | full | |
 | `guard-exit-plan.sh` | Holds a plan back until Claude has checked it | Claude runs the `self-audit` skill before you see the plan | full | The `self-audit` skill |
 | `stop-verify-ran.sh` | Notices code that was changed and not checked | Claude is sent back once to test it | full | |
-| The `Stop` prompt (no script file) | A second model reads Claude's last message, for security problems and claims without proof | Claude is sent back to fix it. It costs a few tokens per answer | minimal | |
+| The `Stop` prompt (no script file, optional) | A second model reads Claude's last message, for security problems and claims without proof | Claude is sent back to fix it. It costs one model call per answer | none, [you add it](../examples/stop-judge-settings.json) | |
 
 None of them stops a delete. For that, see [the guide on deleted files](../docs/guides/stop-claude-code-deleting-files.md).
 
@@ -54,7 +54,7 @@ None of them stops a delete. For that, see [the guide on deleted files](../docs/
 - `verify-mcp-sync.sh`: Compares the user-scope MCP servers in Claude Code (`~/.claude.json`, shared by the CLI and the VS Code extension) with Cursor (`~/.cursor/mcp.json`). Run with `bash ~/.claude/hooks/verify-mcp-sync.sh`
 - `status-line.sh`: Generates a status line showing project name, branch, and dirty state
 
-`settings.json` also holds two hooks that have no script file, in every preset: the `Stop` prompt from the first table, and a short `echo` that tells Claude to pick up its todo list and plan again after a compaction.
+`settings.json` also holds one hook that has no script file, in every preset: a short `echo` that tells Claude to pick up its todo list and plan again after a compaction. The optional `Stop` prompt from the first table has no script file either.
 
 **Companion tool** (a helper for the `no-dash-check.sh` hook, not itself a hook or counted in the hook total):
 - `check-no-dash-file.py`: A sanitizer gate for prose about to be POSTed to an external system (a PR comment, a webhook) from a shell command, which bypasses the Write/Edit hooks. Run `python hooks/check-no-dash-file.py <file>` before posting; a non-zero exit means do not post.
@@ -83,7 +83,7 @@ After:
 ]
 ```
 
-The last entry in a list has no comma after it. An empty list, `"hooks": []`, is fine. To turn off the `Stop` prompt, delete the entry with `"type": "prompt"` under `"Stop"`.
+The last entry in a list has no comma after it. An empty list, `"hooks": []`, is fine. If you have the optional `Stop` prompt, turn it off by deleting the entry with `"type": "prompt"` under `"Stop"`. Installs from before v1.10.0 have it.
 
 You can leave the script file where it is. Without an entry it does nothing.
 
@@ -99,7 +99,7 @@ The guards read what Claude is about to do. They catch honest mistakes and are n
 
 ### block-git-push.sh
 
-- **Stops:** `git push` to a server in its `BLOCKED_DOMAINS` line, and a push whose target it cannot work out. To set it, open `~/.claude/hooks/block-git-push.sh` and change the line `BLOCKED_DOMAINS="internal.example.com"` to your server, for example `BLOCKED_DOMAINS="gitea.mycompany.com"`. Use spaces between several.
+- **Stops:** `git push` to a server in its `BLOCKED_DOMAINS` line, and a push whose target it cannot work out. To set it, open `~/.claude/hooks/block-git-push.sh` and change the line `BLOCKED_DOMAINS="internal.example.com"` to your server, for example `BLOCKED_DOMAINS="gitea.mycompany.com"`. Use spaces between several. With only the example line, it blocks no push to a real server.
 - **Does not stop:** a push to any other server, a push started by a script or another program, or text piped into a shell.
 - **If it fails:** without Python or git, it warns and lets the push through. If its own check breaks on a push, it blocks the push.
 - **You see:** `Blocked: git push to gitea.mycompany.com is not allowed. Push manually to control CI/CD timing.` The message goes to Claude, which tells you.
@@ -157,7 +157,7 @@ Install it together with the skill, as the full preset does.
 - **If it fails:** without Python, it does nothing.
 - **It lets the answer stand** when Claude says that the work was not verified or not tested.
 
-Set `STOP_VERIFY_EXTRA` in the `env` block of `settings.json` to a regular expression for commands that it does not know, for example `mix test|zig build`. It reads the transcript from the end, which took under 0.5 seconds on a 627 MB file. It waits one second before it sends Claude back, because the transcript can lag behind. If the `Stop` prompt objects at the same time, Claude gets both messages and continues once.
+Set `STOP_VERIFY_EXTRA` in the `env` block of `settings.json` to a regular expression for commands that it does not know, for example `mix test|zig build`. It reads the transcript from the end, which took under 0.5 seconds on a 627 MB file. It waits one second before it sends Claude back, because the transcript can lag behind. If you turned on the optional `Stop` prompt and it objects at the same time, Claude gets both messages and continues once.
 
 ## Notes on the other hooks
 
@@ -181,7 +181,7 @@ for _p in python3 python py; do
 done
 ```
 
-On Windows, `python3` can be the Microsoft Store stub: a launcher under `WindowsApps` that prints a notice and exits 49 without running anything. The `case` line runs only that path with `-c ''` and moves on to `python`, then `py`, when it fails, so no extra process starts on other systems. If no working interpreter is found, the hook lets the action go on. Some of them print a warning on stderr, the others say nothing. The inline SessionStart `compact` command and the Stop prompt hook have no dependencies.
+On Windows, `python3` can be the Microsoft Store stub: a launcher under `WindowsApps` that prints a notice and exits 49 without running anything. The `case` line runs only that path with `-c ''` and moves on to `python`, then `py`, when it fails, so no extra process starts on other systems. If no working interpreter is found, the hook lets the action go on. Some of them print a warning on stderr, the others say nothing. The inline SessionStart `compact` command and the optional Stop prompt hook have no dependencies.
 
 **Why Python?** Bash cannot safely parse or construct JSON. All hook input/output uses JSON, so Python handles the serialization boundary. This is a deliberate choice: one dependency for correctness, rather than fragile string manipulation.
 
@@ -245,7 +245,7 @@ The rest of this page is for people who write hooks.
 
 ### Design principles
 
-1. **Command hooks for guidance and action; prompt hooks for decisions**: a prompt hook sends its text to an evaluator model that answers `{ok, reason}`, so it fits a yes/no judgement (the Stop security check) and is the wrong tool for delivering advice. Guidance goes through a command hook's output instead (see below). PreCompact and PostCompact do not run prompt hooks at all (see [Handler types and fields](#handler-types-and-fields)).
+1. **Command hooks for guidance and action; prompt hooks for decisions**: a prompt hook sends its text to an evaluator model that answers `{ok, reason}`, so it fits a yes/no judgement (the optional Stop security check) and is the wrong tool for delivering advice. Guidance goes through a command hook's output instead (see below). PreCompact and PostCompact do not run prompt hooks at all (see [Handler types and fields](#handler-types-and-fields)).
 2. **Async for non-blocking**: Post-commit review and the prose check run async to avoid slowing Claude down. The edit reminder does not, because it has to arrive in the same turn.
 3. **Sync for critical**: SessionEnd checkpoint is synchronous to guarantee it completes before exit.
 4. **Block on a decision, never on an accident**: a guard blocks only because it decided to, with a message that says why. When a hook cannot run, for example because Python is missing, it exits 0 and the action goes on. The exceptions are the guards' own errors on a command they were judging: they block, as the notes above say.
@@ -293,7 +293,7 @@ Each entry in a matcher's `hooks` array is one handler, and `type` picks what ru
 
 | `type` | What runs | Use it for |
 |--------|-----------|------------|
-| `command` | A shell command; JSON input on stdin, results via exit code and stdout | Everything in this blueprint except the Stop check: deterministic guards, logging, context injection |
+| `command` | A shell command; JSON input on stdin, results via exit code and stdout | Everything in this blueprint except the optional Stop check: deterministic guards, logging, context injection |
 | `http` | A POST of the JSON input to a URL; the response body uses the same JSON output format | Central policy or audit services shared by a team |
 | `mcp_tool` | A tool on a configured MCP server; its text output is read like command stdout | Reusing logic you already expose over MCP |
 | `prompt` | One model call that returns a decision as JSON (`{ok, reason}`) | Yes/no judgements on decision events such as `Stop`, `SubagentStop` and `PreToolUse` |
@@ -373,4 +373,4 @@ echo 'not json' | bash hooks/block-git-push.sh
 
 **Automated smoke test:** Run `bash hooks/test-hooks.sh` to verify all hooks pass syntax checks and handle empty/malformed/missing-field input gracefully. Run this after making any changes to hook scripts. It also replays named allow and deny cases through `agent-write-guard.sh` and `guard-exit-plan.sh`, so a guard that stops deciding fails the run.
 
-**The Stop prompt is evaluated separately, by hand.** `test-hooks.sh` cannot see what a prompt hook decides. `tests/judge-eval.sh` replays the labelled messages in `tests/judge-fixtures/` through the Stop prompt in `examples/settings-template.json` and reports how often the judge agreed with each label. A live run calls the Anthropic API, so it needs `ANTHROPIC_API_KEY`, costs money, and is manual only. Run it after you edit the Stop prompt. A case that passes without being unanimous is reported as FLAKY, and API or schema errors are counted apart from disagreement; the script header lists the settings and exit codes. CI runs only the free parts: `JUDGE_DRY_RUN=1` (validates the fixtures and builds every request) and `tests/judge-eval-test.sh` (scores canned responses), neither with a key or a call.
+**The Stop prompt is evaluated separately, by hand.** `test-hooks.sh` cannot see what a prompt hook decides. `tests/judge-eval.sh` replays the labelled messages in `tests/judge-fixtures/` through the Stop prompt in `examples/stop-judge-settings.json` and reports how often the judge agreed with each label. A live run calls the Anthropic API, so it needs `ANTHROPIC_API_KEY`, costs money, and is manual only. Run it after you edit the Stop prompt. A case that passes without being unanimous is reported as FLAKY, and API or schema errors are counted apart from disagreement; the script header lists the settings and exit codes. CI runs only the free parts: `JUDGE_DRY_RUN=1` (validates the fixtures and builds every request) and `tests/judge-eval-test.sh` (scores canned responses), neither with a key or a call.
