@@ -34,9 +34,11 @@
 **Lakukan ini dulu.** Pasang satu file dan selesai dalam 60 detik:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+Sudah punya `CLAUDE.md`? Perintah ini tidak mengubahnya. Buka [milik kami](../CLAUDE.md) dan salin aturan yang Anda inginkan ke file Anda.
 
 Dengan itu Claude Code mendapat empat aturan perilaku yang mencegah kesalahan coding AI yang paling umum: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, berlaku di setiap proyek di mesin Anda. Itulah seluruh langkah pertamanya; coba dulu, lalu kembali untuk menambah. Lihat [di mana konfigurasi sebaiknya ditempatkan](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) jika Anda juga menginginkan konvensi khusus proyek.
 
@@ -49,7 +51,7 @@ Setelah CLAUDE.md berjalan, tambahkan sisanya. Cara termudah: jalankan installer
 ./setup.sh --preset=standard
 ```
 
-Atau minta Claude yang mengerjakannya: tempel ke sesi Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+Atau minta Claude yang mengerjakannya: tempel ke sesi Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 Untuk semua opsi instalasi (fork / clone / cherry-pick / preset) beserta daftar periksa verifikasi, lihat **[SETUP.md](../SETUP.md)**.
 </details>

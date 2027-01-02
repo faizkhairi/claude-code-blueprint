@@ -34,9 +34,11 @@
 **Do this first.** Install one file and you're done in 60 seconds:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+Already have a `CLAUDE.md`? The command leaves it as it is. Open [ours](CLAUDE.md) and copy the rules you want into yours.
 
 That gives Claude Code four behavioral rules that prevent the most common AI coding mistakes: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, applied to every project on your machine. That's the whole first step; try it, then come back for more. See [where config belongs](GETTING-STARTED.md#where-config-belongs-project-vs-personal) if you also want project-specific conventions.
 
@@ -49,7 +51,7 @@ Once CLAUDE.md is working, add the rest. Easiest path: run the installer from a 
 ./setup.sh --preset=standard
 ```
 
-Or let Claude do it: paste into a Claude Code session: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+Or let Claude do it: paste into a Claude Code session: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 For every install option (fork / clone / cherry-pick / presets) plus a verification checklist, see **[SETUP.md](SETUP.md)**.
 </details>

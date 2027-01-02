@@ -34,9 +34,11 @@ In 60 Sekunden startklar. Eine Datei kopieren. Mehr hinzufügen, wenn dein Proje
 **Fang hiermit an.** Installiere eine einzige Datei, und in 60 Sekunden bist du fertig:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+Du hast schon eine `CLAUDE.md`? Der Befehl lässt sie unverändert. Öffne [unsere](../CLAUDE.md) und kopiere die gewünschten Regeln in deine.
 
 Damit erhält Claude Code vier Verhaltensregeln, die die häufigsten KI-Coding-Fehler verhindern: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, angewendet auf jedes Projekt auf deinem Rechner. Das ist der gesamte erste Schritt; probier es aus und komm dann für mehr zurück. Wenn du zusätzlich projektspezifische Konventionen möchtest, lies [wohin welche Konfiguration gehört](../GETTING-STARTED.md#where-config-belongs-project-vs-personal).
 
@@ -49,7 +51,7 @@ Sobald CLAUDE.md läuft, füge den Rest hinzu. Am einfachsten startest du den In
 ./setup.sh --preset=standard
 ```
 
-Oder lass Claude die Arbeit machen: Füge Folgendes in eine Claude-Code-Sitzung ein: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+Oder lass Claude die Arbeit machen: Füge Folgendes in eine Claude-Code-Sitzung ein: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 Alle Installationsoptionen (Fork / Clone / Cherry-Pick / Presets) samt Prüfliste zur Verifizierung findest du in **[SETUP.md](../SETUP.md)**.
 </details>

@@ -823,6 +823,77 @@ PYASK
   rm -rf "$H" "$ERR" "$OUT" "$OUT.first"
 fi
 
+# The Quick Start one-liner on the start pages: it installs CLAUDE.md when there is none,
+# keeps a file the reader already has, and leaves nothing behind when the download fails.
+# The command is taken from each page and run against a local web server.
+echo ""
+echo "== quick start command =="
+if [ -z "$PY" ]; then
+  echo "  [SKIP] no Python 3 for the local web server"
+else
+  QS_URL='https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md'
+  WWW="$(new_home)"; PORT_FILE="$(mktemp)"; : > "$PORT_FILE"
+  printf 'served rules\n' > "$WWW/CLAUDE.md"
+  ( cd "$WWW" && exec "$PY" -I -u -c '
+import http.server, socketserver
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        if self.path != "/cut.md":
+            return super().do_GET()
+        self.send_response(200)
+        self.send_header("Content-Length", "100")
+        self.end_headers()
+        self.wfile.write(b"half a fi")
+        self.close_connection = True
+with socketserver.TCPServer(("127.0.0.1", 0), H) as s:
+    print(s.server_address[1], flush=True)
+    s.serve_forever()
+' > "$PORT_FILE" 2>/dev/null ) &
+  QS_PID=$!
+  trap 'kill "$QS_PID" 2>/dev/null' EXIT
+  for _i in $(seq 1 50); do [ -s "$PORT_FILE" ] && break; sleep 0.2; done
+  PORT="$(tr -d '\r\n' < "$PORT_FILE")"
+  qs_run() {  # qs_run <home> <command> <url>
+    HOME="$1" no_proxy=127.0.0.1 bash -c "${2//$QS_URL/$3}" 2>&1
+  }
+  installed=0; kept=0; failed=0; cut=0
+  for page in "$REPO_ROOT/README.md" "$REPO_ROOT/SETUP.md" "$REPO_ROOT"/i18n/README.*.md; do
+    name="${page#"$REPO_ROOT/"}"
+    cmd="$(grep -F "$QS_URL" "$page" | grep -F 'curl' | tr -d '\r')"
+    if [ "$(printf '%s\n' "$cmd" | grep -c .)" -ne 1 ]; then
+      echo "  [FAIL] $name: expected exactly one Quick Start command line"
+      installed=1; kept=1; failed=1; cut=1; continue
+    fi
+    H="$(new_home)"
+    qs_run "$H" "$cmd" "http://127.0.0.1:$PORT/CLAUDE.md" >/dev/null
+    [ "$(cat "$H/.claude/CLAUDE.md" 2>/dev/null)" = "served rules" ] \
+      || { echo "  [FAIL] $name: CLAUDE.md was not installed"; installed=1; }
+    printf 'my own rules\n' > "$H/.claude/CLAUDE.md"
+    out="$(qs_run "$H" "$cmd" "http://127.0.0.1:$PORT/CLAUDE.md")"
+    [ "$(cat "$H/.claude/CLAUDE.md")" = "my own rules" ] \
+      || { echo "  [FAIL] $name: the reader's own CLAUDE.md was replaced"; kept=1; }
+    case "$out" in
+      *"Nothing changed"*) ;;
+      *) echo "  [FAIL] $name: no message that the file was kept"; kept=1 ;;
+    esac
+    rm -f "$H/.claude/CLAUDE.md"
+    qs_run "$H" "$cmd" "http://127.0.0.1:$PORT/missing.md" >/dev/null
+    [ ! -e "$H/.claude/CLAUDE.md" ] \
+      || { echo "  [FAIL] $name: a failed download left a file behind"; failed=1; }
+    qs_run "$H" "$cmd" "http://127.0.0.1:$PORT/cut.md" >/dev/null
+    [ ! -e "$H/.claude/CLAUDE.md" ] \
+      || { echo "  [FAIL] $name: a cut-off download left a partial CLAUDE.md"; cut=1; }
+    rm -rf "$H"
+  done
+  record "quick start: installs when there is no CLAUDE.md (12 pages)" "$installed"
+  record "quick start: keeps the reader's own CLAUDE.md and says so" "$kept"
+  record "quick start: a failed download leaves no file" "$failed"
+  record "quick start: a cut-off download leaves no CLAUDE.md" "$cut"
+  kill "$QS_PID" 2>/dev/null; wait "$QS_PID" 2>/dev/null; trap - EXIT
+  rm -rf "$WWW" "$PORT_FILE"
+fi
+
 echo ""
 echo "== results: ${PASS} passed, ${FAIL} failed =="
 if [ "$FAIL" -gt 0 ]; then

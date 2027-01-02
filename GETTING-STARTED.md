@@ -18,7 +18,7 @@ This is a collection of configuration files that make Claude Code smarter, safer
 
 Welcome. Here's your fastest path:
 
-1. **Right now (60 seconds):** Open [CLAUDE.md](CLAUDE.md) in this repo. Click "Raw" (top-right), copy everything, and paste it into a new file at `~/.claude/CLAUDE.md` (global, applies to every project).
+1. **Right now (60 seconds):** Open [CLAUDE.md](CLAUDE.md) in this repo. Click "Raw" (top-right), copy everything, and paste it into a new file at `~/.claude/CLAUDE.md` (global, applies to every project). Already have that file? Do not replace it: add the rules you want below yours.
 2. **Start using Claude Code normally.** No special prompts needed. Claude automatically reads CLAUDE.md and follows the four rules inside it (Verify-After-Complete, Diagnose-First, Plan-First, Verify-Before-Exit-Plan).
 3. **When curious:** Read the rest of this section to understand what Claude Code is and how to access it.
 4. **When ready for more:** Follow the [recommended adoption path](README.md#recommended-adoption-path) to add hooks, agents, and skills incrementally.
@@ -59,7 +59,7 @@ You can improve Claude Code in under a minute by adding just one file:
 
 **Step 1.** Open the [CLAUDE.md](CLAUDE.md) file in this repository. Click **"Raw"** (top-right of the file view), then **select all** and **copy** the entire contents.
 
-**Step 2.** Create a new file at `~/.claude/CLAUDE.md` (your Claude Code user config folder, global, applies to every project). Paste the contents you copied and save.
+**Step 2.** Create a new file at `~/.claude/CLAUDE.md` (your Claude Code user config folder, global, applies to every project). Paste the contents you copied and save. Already have that file? Do not replace it: add the rules you want below yours.
 
 **Step 3.** Start Claude Code in any project folder. It automatically reads CLAUDE.md and follows the rules inside it.
 
@@ -80,7 +80,7 @@ For a more complete setup, **fork** this repository so you have your own copy to
    ```bash
    git clone https://github.com/YOUR-USERNAME/claude-code-blueprint.git
    ```
-4. Copy `CLAUDE.md` to `~/.claude/CLAUDE.md` (once, applies to all projects)
+4. Copy `CLAUDE.md` to `~/.claude/CLAUDE.md` (once, applies to all projects; if you have one, add the rules you want to it)
 5. *(Optional)* Run `./setup.sh` to install hooks, agents, and settings to `~/.claude/` automatically, or copy them manually (see below for what this means)
 
 ### Where Is `~/.claude/`?
@@ -209,7 +209,7 @@ Here's what to do right now to get the most out of Claude Code:
 claude  # start Claude Code
 ```
 
-Copy the [CLAUDE.md](CLAUDE.md) from this blueprint to `~/.claude/CLAUDE.md`. This alone gives you:
+Copy the [CLAUDE.md](CLAUDE.md) from this blueprint to `~/.claude/CLAUDE.md` (if you have one, add the rules you want to it). This alone gives you:
 - Verify-After-Complete rule (prevents "done" without proof)
 - Diagnose-First rule (prevents wasted investigation)
 - Plan-First rule (prevents implementing the wrong approach)

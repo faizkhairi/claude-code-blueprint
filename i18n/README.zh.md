@@ -34,9 +34,11 @@
 **请先做这一步。** 只需安装一个文件，60 秒即可完成：
 
 ```bash
-# 为所有项目全局安装
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# 为所有项目全局安装 (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+已经有 `CLAUDE.md`？这条命令不会改动它。打开[我们的 CLAUDE.md](../CLAUDE.md)，把需要的规则复制到你的文件里。
 
 这会给 Claude Code 添加四条行为规则，防止最常见的 AI 编码错误：**Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**，适用于你机器上的每个项目。这就是完整的第一步：先试用，需要更多时再回来。如果你还想要项目专属的约定，请参见[配置应该放在哪里](../GETTING-STARTED.md#where-config-belongs-project-vs-personal)。
 
@@ -49,7 +51,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 ./setup.sh --preset=standard
 ```
 
-或者让 Claude 来设置，粘贴到 Claude Code 会话中：*“设置 Claude Code Blueprint。将 CLAUDE.md 安装到 ~/.claude/CLAUDE.md，在 ~/.claude/ 中配置 hooks 和设置。每一步都展示给我看。”*
+或者让 Claude 来设置，粘贴到 Claude Code 会话中：*“设置 Claude Code Blueprint。将 CLAUDE.md 安装到 ~/.claude/CLAUDE.md，在 ~/.claude/ 中配置 hooks 和设置。每一步都展示给我看。如果我已经有 CLAUDE.md 或 settings.json，请保留原有内容并在其后添加，不要替换。”*
 
 所有安装选项（fork / clone / cherry-pick / presets）以及验证清单，请参见 **[SETUP.md](../SETUP.md)**。
 </details>

@@ -34,9 +34,11 @@ Prêt en 60 secondes : copiez un seul fichier, puis ajoutez le reste au fil de 
 **Commencez par là.** Un seul fichier à installer, et c'est fait en 60 secondes :
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+Vous avez déjà un `CLAUDE.md` ? La commande n'y touche pas. Ouvrez [le nôtre](../CLAUDE.md) et copiez les règles voulues dans le vôtre.
 
 Claude Code hérite ainsi de quatre règles de conduite qui évitent les erreurs les plus fréquentes du code généré par IA : **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, appliquées à tous les projets de votre machine. C'est toute la première étape ; essayez-la, puis revenez pour en savoir plus. Consultez [où placer la configuration](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) si vous voulez aussi des conventions propres à un projet.
 
@@ -49,7 +51,7 @@ Une fois CLAUDE.md en place, ajoutez le reste. Le plus simple : lancez le scrip
 ./setup.sh --preset=standard
 ```
 
-Ou laissez Claude s'en charger : collez ceci dans une session Claude Code : *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+Ou laissez Claude s'en charger : collez ceci dans une session Claude Code : *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 Pour toutes les options d'installation (fork / clone / sélection de fichiers / presets) et une liste de vérification, consultez **[SETUP.md](../SETUP.md)**.
 </details>

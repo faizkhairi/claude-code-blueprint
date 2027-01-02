@@ -34,9 +34,11 @@
 **Haz esto primero.** Instala un solo archivo y listo en 60 segundos:
 
 ```bash
-# Installs globally for every project
-mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md
+# Installs globally for every project (bash or zsh)
+if [ -e ~/.claude/CLAUDE.md ]; then echo "You already have ~/.claude/CLAUDE.md. Nothing changed."; else mkdir -p ~/.claude && curl -fsSL -o ~/.claude/CLAUDE.md.part https://raw.githubusercontent.com/faizkhairi/claude-code-blueprint/main/CLAUDE.md && mv ~/.claude/CLAUDE.md.part ~/.claude/CLAUDE.md; fi
 ```
+
+¿Ya tienes un `CLAUDE.md`? El comando no lo toca. Abre [el nuestro](../CLAUDE.md) y copia en el tuyo las reglas que quieras.
 
 Eso le da a Claude Code cuatro reglas de comportamiento que evitan los errores más comunes de la programación con IA: **Verify-After-Complete** · **Diagnose-First** · **Plan-First** · **Verify-Before-Exit-Plan**, aplicadas a todos los proyectos de tu máquina. Ese es todo el primer paso; pruébalo y vuelve después por más. Consulta [dónde debe ir la configuración](../GETTING-STARTED.md#where-config-belongs-project-vs-personal) si además quieres convenciones específicas de cada proyecto.
 
@@ -49,7 +51,7 @@ Cuando CLAUDE.md ya funcione, añade el resto. El camino más fácil: ejecuta el
 ./setup.sh --preset=standard
 ```
 
-O deja que Claude lo haga por ti: pega esto en una sesión de Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step."*
+O deja que Claude lo haga por ti: pega esto en una sesión de Claude Code: *"Set up the Claude Code Blueprint. Install CLAUDE.md to ~/.claude/CLAUDE.md, set up hooks and settings in ~/.claude/. Show me each step. If I already have a CLAUDE.md or settings.json, keep what is in them and add to them; do not replace them."*
 
 Para ver todas las opciones de instalación (fork / clone / cherry-pick / presets) y una lista de verificación, consulta **[SETUP.md](../SETUP.md)**.
 </details>
