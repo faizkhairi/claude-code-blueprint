@@ -6,6 +6,9 @@
 # writes, so this is where "keep the todo list and the active plan" belongs.
 # (A prompt hook is not supported on PreCompact; only command, http and
 # mcp_tool hooks run there.)
+# Each session has its own snapshot, ~/.claude/precompact/<session id>.json. Snapshots
+# older than 14 days are removed. Without a usable session id the snapshot goes to
+# ~/.claude/precompact-state.json, which was the one path for all sessions before v1.8.0.
 #
 # Requires: python3 or python on PATH
 # Exit code: always 0 (never blocks compaction)
@@ -30,7 +33,7 @@ fi
 
 INPUT=""
 [ -t 0 ] || INPUT=$(cat)
-# The session id picks the plan below, so only plain id characters are accepted.
+# The session id picks the plan and names the snapshot below, so only plain id characters are accepted.
 HOOK_SESSION_ID=$(printf '%s' "$INPUT" | "$PYTHON" -c "
 import json, re, sys
 try:
@@ -41,7 +44,12 @@ print(sid if isinstance(sid, str) and re.fullmatch(r'[A-Za-z0-9_-]+', sid) else 
 " 2>/dev/null)
 export HOOK_SESSION_ID
 
-export HOOK_STATE_FILE="$HOME/.claude/precompact-state.json"
+SHARED_STATE_FILE="$HOME/.claude/precompact-state.json"
+HOOK_STATE_FILE="$SHARED_STATE_FILE"
+if [ -n "$HOOK_SESSION_ID" ] && mkdir -p "$HOME/.claude/precompact" 2>/dev/null; then
+  HOOK_STATE_FILE="$HOME/.claude/precompact/$HOOK_SESSION_ID.json"
+fi
+export HOOK_STATE_FILE
 HOOK_TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
 export HOOK_TIMESTAMP
 # This session's own plan. Claude Code names plan files <words>-of-<session id>.md. The newest
@@ -81,8 +89,15 @@ echo "$KEEP_LINE"
 # Name the snapshot only if this run wrote it (the old file was removed above).
 if [ -s "$HOOK_STATE_FILE" ]; then
   echo "A state snapshot (active plan file, branch, working directory) was saved to $HOOK_STATE_FILE. Name that path in the summary so it can be read back after compaction."
-  # Every session writes that one path, so the summary also carries this session's own values.
-  echo "This session's values, to keep in the summary: active plan file: ${HOOK_PLAN_FILE:-none}; branch: ${HOOK_BRANCH:-unknown}; working directory: $HOOK_CWD. If the file differs, another session wrote it later: trust the summary."
+  # The summary also carries the values themselves, so it stands on its own.
+  echo "This session's values, to keep in the summary: active plan file: ${HOOK_PLAN_FILE:-none}; branch: ${HOOK_BRANCH:-unknown}; working directory: $HOOK_CWD. If the file differs, trust the summary."
+  if [ "$HOOK_STATE_FILE" != "$SHARED_STATE_FILE" ]; then
+    # The old shared snapshot may hold another session's state, so nobody should read it now.
+    rm -f "$SHARED_STATE_FILE"
+    # Only files this hook could have written: a plain session id, .json, directly in the folder.
+    find "$HOME/.claude/precompact/" -maxdepth 1 -type f -name '*.json' ! -name '*[!A-Za-z0-9_.-]*' \
+      -mtime +14 -exec rm -f {} + 2>/dev/null
+  fi
 fi
 
 exit 0

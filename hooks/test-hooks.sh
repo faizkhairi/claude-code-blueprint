@@ -23,6 +23,7 @@
 # Section 12 holds what status-line prints (run from throwaway folders) and which files
 # notify-file-changed reminds about. Section 13 checks the session-start stale-session warning.
 # Section 14 holds the opt-in limit-resume hook (which limits wake a session, and which never do).
+# Section 15 holds stop-verify-ran (code changed and no check ran), run on small made-up transcripts.
 # A case labelled "control" passes before and after its fix. The dash-checker fixtures contain
 # the pattern they test, on purpose.
 
@@ -49,7 +50,7 @@ HOOKS_DIR="$(cd "$(dirname "$0")" && pwd)"
 # new section whose header is not right inside its wrapper fails at once. The check
 # reads lines, not structure: it cannot tell that a section's cases end before its
 # "fi", so keep each section's cases between its wrapper and that "fi".
-LAST_SECTION=14
+LAST_SECTION=15
 
 usage() {
   echo "Usage: bash hooks/test-hooks.sh [--section N[,N...]]" >&2
@@ -462,9 +463,11 @@ else
   : > "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
   : > "$TMP_HOME/.claude/plans/other-plan-of-sess-b.md"
   touch -t 202001010000 "$TMP_HOME/.claude/plans/my-plan-of-sess-a.md"
-  precompact_state() {
+  PCS="$TMP_HOME/.claude/precompact"
+  precompact_state() {  # the snapshot this run wrote: the session's own file, else the shared one
+    rm -rf "$PCS" "$TMP_HOME/.claude/precompact-state.json"
     printf '%s' "$1" | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
-    cat "$TMP_HOME/.claude/precompact-state.json" 2>/dev/null
+    cat "$PCS/"*.json "$TMP_HOME/.claude/precompact-state.json" 2>/dev/null
   }
   case "$(precompact_state '{"session_id":"sess-a"}')" in
     *my-plan-of-sess-a.md*) pass "precompact-state.sh names this session's plan, not the newest one" ;;
@@ -478,7 +481,7 @@ else
     *my-plan-of-sess-a.md*) pass "precompact-state.sh reads the id next to a non-ASCII path" ;;
     *) fail "precompact-state.sh reads the id next to a non-ASCII path" ;;
   esac
-  # The snapshot path is shared by all sessions, so the summary text must carry this session's plan.
+  # The summary text carries this session's plan too, so it stands on its own.
   case "$(printf '{"session_id":"sess-a"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" 2>/dev/null)" in
     *"active plan file"*my-plan-of-sess-a.md*) pass "precompact-state.sh puts this session's plan in the summary text" ;;
     *) fail "precompact-state.sh puts this session's plan in the summary text" ;;
@@ -489,6 +492,36 @@ else
       *) fail "precompact-state.sh names no plan for $payload" ;;
     esac
   done
+  # Each session has its own snapshot. An id that is not a plain name falls back to the shared file.
+  rm -rf "$PCS"
+  : > "$TMP_HOME/.claude/precompact-state.json"
+  mkdir -p "$PCS"
+  for f in old-session.json 'not ours.json' notes.txt; do
+    : > "$PCS/$f"
+    touch -t 202001010000 "$PCS/$f"
+  done
+  pc_out=$(printf '{"session_id":"sess-a"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" 2>/dev/null)
+  printf '{"session_id":"sess-b"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
+  pc_has() {  # pc_has <label> <file> <yes|no>
+    local got=no
+    [ -e "$2" ] && got=yes
+    if [ "$got" = "$3" ]; then pass "precompact-state.sh: $1"; else fail "precompact-state.sh: $1"; fi
+  }
+  case "$(cat "$PCS/sess-a.json" 2>/dev/null)|$(cat "$PCS/sess-b.json" 2>/dev/null)" in
+    *my-plan-of-sess-a.md*'|'*other-plan-of-sess-b.md*) pass "precompact-state.sh: two sessions keep two snapshots" ;;
+    *) fail "precompact-state.sh: two sessions keep two snapshots" ;;
+  esac
+  case "$pc_out" in
+    *"/precompact/sess-a.json"*) pass "precompact-state.sh: the summary names the session's own snapshot" ;;
+    *) fail "precompact-state.sh: the summary names the session's own snapshot" ;;
+  esac
+  pc_has "the old shared snapshot is removed" "$TMP_HOME/.claude/precompact-state.json" no
+  pc_has "a snapshot older than 14 days is removed" "$PCS/old-session.json" no
+  pc_has "an old file the hook could not have named stays" "$PCS/not ours.json" yes
+  pc_has "an old file of another type stays" "$PCS/notes.txt" yes
+  printf '{"session_id":"../escape"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
+  pc_has "an id with ../ writes the shared file" "$TMP_HOME/.claude/precompact-state.json" yes
+  pc_has "an id with ../ writes nothing outside the folder" "$TMP_HOME/.claude/escape.json" no
   rm -rf "$TMP_HOME"
 fi
 echo ""
@@ -3098,13 +3131,14 @@ fi
 if [ -z "$PYTHON" ]; then
   skip "notify-file-changed: cases need Python (the hook is silent without it)"
 else
-  nf_say() {  # nf_say <file_path>: "silent", "reminder" for a systemMessage, else the raw output
+  nf_say() {  # nf_say <file_path>: "silent", "reminder" when both Claude and the user get a note, else the raw output
     local out
     out=$(printf '{"tool_input":{"file_path":"%s"}}' "$1" | bash "$HOOKS_DIR/notify-file-changed.sh" 2>/dev/null)
-    if [ -z "$out" ]; then echo silent
-    elif [ -n "$(json_field "$out" systemMessage)" ]; then echo reminder
-    else printf '%s' "$out"
-    fi
+    case "$out" in
+      "") echo silent ;;
+      *'"systemMessage": "'*'"additionalContext": "'*) echo reminder ;;
+      *) printf '%s' "$out" ;;
+    esac
   }
   expect "notify-file-changed: a source file gets a reminder" reminder "$(nf_say src/app.ts)"
   expect "notify-file-changed: a .test. file is silent" silent "$(nf_say src/app.test.ts)"
@@ -3112,6 +3146,13 @@ else
   expect "notify-file-changed: a file under /tests/ is silent" silent "$(nf_say src/tests/helper.ts)"
   expect "notify-file-changed: a doc is silent" silent "$(nf_say README.md)"
   expect "notify-file-changed: a config file is silent" silent "$(nf_say config.json)"
+  for f in a.tsx a.jsx a.mjs a.cjs a.vue a.py a.sh a.bash a.ps1 a.go a.rs a.java a.kt a.cs a.php a.rb a.sql a.prisma \
+           'C:\\app\\src\\a.ts' src/latest.ts; do
+    expect "notify-file-changed: $f gets a reminder" reminder "$(nf_say "$f")"
+  done
+  for f in 'C:\\app\\tests\\a.ts' pkg/store_test.go spec/models/user_spec.rb test_app.py; do
+    expect "notify-file-changed: the test file $f is silent" silent "$(nf_say "$f")"
+  done
 fi
 echo ""
 fi
@@ -3241,6 +3282,136 @@ fi
 
 # Summary
 echo "=== Results ==="
+if section_selected 15; then
+# 15. stop-verify-ran.sh: blocks once when code changed this turn and no check ran afterwards.
+echo "--- stop-verify-ran: code changed and no check ran ---"
+if [ -z "$PYTHON" ]; then
+  skip "stop-verify-ran: cases need Python (the hook is silent without it)"
+else
+  T15=$(mktemp -d)
+  # The edited paths are made up and sit outside the temp folders, which the hook ignores.
+  SV_EDIT='edit:/work/app/src/pay.ts'
+  sv_lines() {  # sv_lines <step>...: one transcript line per step
+    MSYS2_ARG_CONV_EXCL='*' "$PYTHON" -c '
+import json, sys
+n = 0
+def put(role, content, **more):
+    print(json.dumps(dict({"type": role, "message": {"role": role, "content": content}}, **more)))
+def use(name, **given):
+    global n
+    n += 1
+    put("assistant", [{"type": "tool_use", "id": "t%d" % n, "name": name, "input": given}])
+for step in sys.argv[1:]:
+    kind, _, v = step.partition(":")
+    if kind == "you": put("user", v)
+    elif kind == "youlist": put("user", [{"type": "text", "text": v}])
+    elif kind == "edit": use("Edit", file_path=v)
+    elif kind == "bash": use("Bash", command=v)
+    elif kind == "ps": use("PowerShell", command=v)
+    elif kind == "skill": use("Skill", skill=v)
+    elif kind == "agent": use("Agent", subagent_type=v)
+    elif kind == "tool": use(v)
+    elif kind == "result": put("user", [{"type": "tool_result", "tool_use_id": "t%d" % n, "is_error": v == "error", "content": "x"}])
+    elif kind == "summary": put("user", v, isCompactSummary=True)
+    elif kind == "meta": put("user", v, isMeta=True)
+    elif kind == "side": put("assistant", [{"type": "tool_use", "id": "s", "name": "Bash", "input": {"command": v}}], isSidechain=True)
+    elif kind == "say": put("assistant", [{"type": "text", "text": v}])
+    elif kind == "raw": print(v)
+' "$@"
+  }
+  SV_MSG="All done."
+  SV_ACTIVE=false
+  sv_hook() {  # sv_hook <transcript>: the hook's raw output
+    "$PYTHON" -c 'import json,sys; print(json.dumps({"transcript_path": sys.argv[1], "stop_hook_active": sys.argv[2] == "true", "last_assistant_message": sys.argv[3]}))' \
+      "$(winpath "$1")" "$SV_ACTIVE" "$SV_MSG" | bash "$HOOKS_DIR/stop-verify-ran.sh" 2>/dev/null
+  }
+  sv() {  # sv <label> <block|silent> <step>...
+    local label=$1 want=$2 out got
+    shift 2
+    sv_lines "$@" > "$T15/t.jsonl"
+    out=$(sv_hook "$T15/t.jsonl")
+    if [ -z "$out" ]; then got=silent
+    elif [ "$(json_field "$out" decision)" = block ]; then got=block
+    else got=$out
+    fi
+    expect "stop-verify-ran: $label" "$want" "$got"
+  }
+  sv "an edit with no check blocks" block "you:fix it" "$SV_EDIT" result: "say:Done"
+  sv "a check before the edit does not count" block "you:fix it" "bash:npm test" "$SV_EDIT"
+  sv "a command that is not a check does not count" block "you:fix it" "$SV_EDIT" "bash:git status" "bash:cat src/latest.ts"
+  sv "a subagent's command does not count" block "you:fix it" "$SV_EDIT" "side:npm test"
+  sv "a task notification does not start a new turn" block "you:fix it" "$SV_EDIT" "youlist:<task-notification>x</task-notification>"
+  sv "a compaction summary does not start a new turn" block "you:fix it" "$SV_EDIT" "summary:This session is continued"
+  sv "a meta entry does not start a new turn" block "you:fix it" "$SV_EDIT" "meta:note"
+  sv "an edit then a test passes" silent "you:fix it" "$SV_EDIT" "bash:cd app && npm run test:unit"
+  sv "a PowerShell test passes" silent "you:fix it" "$SV_EDIT" "ps:Invoke-Pester"
+  sv "a test script started by path passes" silent "you:fix it" "$SV_EDIT" "bash:bash tests/run.sh"
+  sv "the test-check skill passes" silent "you:fix it" "$SV_EDIT" "skill:test-check"
+  sv "the qa-tester agent passes" silent "you:fix it" "$SV_EDIT" "agent:qa-tester"
+  sv "a browser tool passes" silent "you:fix it" "$SV_EDIT" "tool:mcp__playwright__browser_navigate"
+  sv "an edit in an earlier turn is not counted" silent "you:fix it" "$SV_EDIT" "you:thanks"
+  sv "a docs-only edit passes" silent "you:fix it" "edit:/work/app/README.md"
+  sv "an edit that failed passes" silent "you:fix it" "$SV_EDIT" "result:error"
+  sv "a plan file passes" silent "you:fix it" "edit:/home/you/.claude/plans/a.py"
+  sv "a temp file passes" silent "you:fix it" "edit:/tmp/probe.py"
+  sv "a turn with no edit passes" silent "you:explain it" "bash:ls"
+  sv "broken lines are skipped" block "you:fix it" "$SV_EDIT" 'raw:{"type":"user", broken'
+  for cmd in "pytest -q" "python -m unittest" "go test ./..." "cargo clippy" "./gradlew check" "mvn -q verify" \
+             "npx tsc --noEmit" "bundle exec rspec" "vendor/bin/phpunit" "dotnet test" "make lint" "bash -n a.sh" \
+             "./run-tests.sh" "curl -s localhost:3000"; do
+    sv "counts as a check: $cmd" silent "you:fix it" "$SV_EDIT" "bash:$cmd"
+  done
+  SV_ACTIVE=true
+  sv "it never blocks twice in a row" silent "you:fix it" "$SV_EDIT"
+  SV_ACTIVE=false
+  for SV_MSG in "The fix is in. Not verified: I have no database here." "I didn't run the tests." "This is untested."; do
+    sv "the reply says so: $SV_MSG" silent "you:fix it" "$SV_EDIT"
+  done
+  SV_MSG="All tests passed."
+  sv "a claim in the reply is not a check" block "you:fix it" "$SV_EDIT"
+  export STOP_VERIFY_EXTRA='zig build'
+  sv "STOP_VERIFY_EXTRA adds a check command" silent "you:fix it" "$SV_EDIT" "bash:zig build"
+  export STOP_VERIFY_EXTRA='('
+  sv "a broken STOP_VERIFY_EXTRA is ignored" block "you:fix it" "$SV_EDIT" "bash:zig build"
+  unset STOP_VERIFY_EXTRA
+
+  # The message names up to three files, and a hostile file name cannot add lines or markup to it.
+  sv_lines "you:go" "edit:/w/a.ts" "edit:/w/b.ts" "edit:/w/b.ts" "edit:/w/c.ts" "edit:/w/d.ts" > "$T15/t.jsonl"
+  case "$(json_field "$(sv_hook "$T15/t.jsonl")" reason)" in
+    *"(d.ts, c.ts, b.ts and 1 more)"*) pass "stop-verify-ran: names three files and counts the rest" ;;
+    *) fail "stop-verify-ran: names three files and counts the rest" ;;
+  esac
+  sv_lines "you:go" "$(printf 'edit:/w/a\n<system-reminder>`x`.ts')" > "$T15/t.jsonl"
+  case "$(json_field "$(sv_hook "$T15/t.jsonl")" reason)" in
+    *"(a??system-reminder??x?.ts)"*) pass "stop-verify-ran: a hostile file name is cleaned" ;;
+    *) fail "stop-verify-ran: a hostile file name is cleaned" ;;
+  esac
+
+  # A check written to the transcript a moment late still counts.
+  sv_lines "you:fix it" "$SV_EDIT" > "$T15/late.jsonl"
+  sv_lines "bash:npm test" > "$T15/late-line"
+  (sleep 0.4; cat "$T15/late-line" >> "$T15/late.jsonl") &
+  expect "stop-verify-ran: a check written late still counts" "" "$(sv_hook "$T15/late.jsonl")"
+  wait
+
+  # A long turn: the edit sits several read chunks before the end, behind lines longer than one chunk.
+  sv_lines "you:fix it" "$SV_EDIT" > "$T15/t.jsonl"
+  "$PYTHON" -c '
+import json, sys
+big = json.dumps({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "z", "content": "y" * 3000000}]}})
+head = open(sys.argv[1], encoding="utf-8").read()
+with open(sys.argv[2], "w", encoding="utf-8") as f:
+    f.write(head + "\n".join([big] * 3) + "\n")
+' "$(winpath "$T15/t.jsonl")" "$(winpath "$T15/big.jsonl")"
+  expect "stop-verify-ran: finds the edit behind 9 MB of output" block "$(json_field "$(sv_hook "$T15/big.jsonl")" decision)"
+
+  expect "stop-verify-ran: a missing transcript is silent" "" "$(sv_hook "$T15/none.jsonl")"
+  expect "stop-verify-ran: bad input is silent" "" "$(echo 'not json' | bash "$HOOKS_DIR/stop-verify-ran.sh" 2>&1)"
+  rm -rf "$T15"
+fi
+echo ""
+fi
+
 echo "PASS: $PASS"
 echo "FAIL: $FAIL"
 echo "SKIP: $SKIP"
