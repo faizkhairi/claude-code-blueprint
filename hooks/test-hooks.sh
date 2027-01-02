@@ -3381,6 +3381,7 @@ for step in sys.argv[1:]:
     *"(d.ts, c.ts, b.ts and 1 more)"*) pass "stop-verify-ran: names three files and counts the rest" ;;
     *) fail "stop-verify-ran: names three files and counts the rest" ;;
   esac
+  # shellcheck disable=SC2016  # literal backticks are the test input
   sv_lines "you:go" "$(printf 'edit:/w/a\n<system-reminder>`x`.ts')" > "$T15/t.jsonl"
   case "$(json_field "$(sv_hook "$T15/t.jsonl")" reason)" in
     *"(a??system-reminder??x?.ts)"*) pass "stop-verify-ran: a hostile file name is cleaned" ;;
