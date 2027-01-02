@@ -281,7 +281,7 @@ What happens depends on the mode. In `dontAsk`, the template's default, a matchi
 
 **To allow one for good,** move its exact rule from `ask` to `allow`. `setup.sh` adds a rule only when it is in none of your three lists, so a rule you only delete comes back on the next run.
 
-**This is not a security boundary.** It catches ordinary mistakes. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written. The list has no PowerShell rules because the template allows no PowerShell command in advance.
+**This is not a security boundary.** It catches ordinary mistakes in the usual spelling. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written. The list has no PowerShell rules because the template allows no PowerShell command in advance.
 
 ### additionalDirectories
 

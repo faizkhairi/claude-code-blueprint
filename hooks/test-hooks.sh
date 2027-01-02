@@ -496,7 +496,7 @@ else
   rm -rf "$PCS"
   : > "$TMP_HOME/.claude/precompact-state.json"
   mkdir -p "$PCS"
-  for f in old-session.json 'not ours.json' notes.txt; do
+  for f in 0a1b2c3d-0000-4000-8000-00000000abcd.json 'not ours.json' notes.txt my-notes.json; do
     : > "$PCS/$f"
     touch -t 202001010000 "$PCS/$f"
   done
@@ -516,8 +516,9 @@ else
     *) fail "precompact-state.sh: the summary names the session's own snapshot" ;;
   esac
   pc_has "the old shared snapshot is removed" "$TMP_HOME/.claude/precompact-state.json" no
-  pc_has "a snapshot older than 14 days is removed" "$PCS/old-session.json" no
+  pc_has "a snapshot older than 14 days is removed" "$PCS/0a1b2c3d-0000-4000-8000-00000000abcd.json" no
   pc_has "an old file the hook could not have named stays" "$PCS/not ours.json" yes
+  pc_has "an old file of your own with a plain name stays" "$PCS/my-notes.json" yes
   pc_has "an old file of another type stays" "$PCS/notes.txt" yes
   printf '{"session_id":"../escape"}' | HOME="$TMP_HOME" bash "$HOOKS_DIR/precompact-state.sh" >/dev/null 2>&1
   pc_has "an id with ../ writes the shared file" "$TMP_HOME/.claude/precompact-state.json" yes
@@ -3339,6 +3340,15 @@ for step in sys.argv[1:]:
   sv "an edit with no check blocks" block "you:fix it" "$SV_EDIT" result: "say:Done"
   sv "a check before the edit does not count" block "you:fix it" "bash:npm test" "$SV_EDIT"
   sv "a command that is not a check does not count" block "you:fix it" "$SV_EDIT" "bash:git status" "bash:cat src/latest.ts"
+  # All in one transcript: one wrong match would make the hook silent.
+  sv "file, git and install commands that name a test do not count" block "you:fix it" "$SV_EDIT" \
+    "bash:git add app.py tests/test_app.py" "bash:git diff app.py tests/" "bash:ls *.py tests" "bash:cat run.sh tests/notes.txt" \
+    "bash:ls ./tests && cd ./tests" "bash:rm -rf ./test; cp app.py tests/" "bash:cat jest.config.js" "bash:stat app.py tests" \
+    "bash:pip install pytest" "bash:npm install -D vitest" "bash:npm i eslint" "bash:python -m pip install pytest"
+  for c in 'npm t' 'just test' 'flutter test' 'ctest' 'cargo nextest run' 'nx test web' 'pre-commit run' 'cd build && make' \
+           'CI=1 ./tests/run.sh' './node_modules/.bin/jest --ci' 'npm install && npm test' 'python run_tests.py'; do
+    sv "counts as a check: $c" silent "you:fix it" "$SV_EDIT" "bash:$c"
+  done
   sv "a subagent's command does not count" block "you:fix it" "$SV_EDIT" "side:npm test"
   sv "a task notification does not start a new turn" block "you:fix it" "$SV_EDIT" "youlist:<task-notification>x</task-notification>"
   sv "a compaction summary does not start a new turn" block "you:fix it" "$SV_EDIT" "summary:This session is continued"
@@ -3367,6 +3377,8 @@ for step in sys.argv[1:]:
   for SV_MSG in "The fix is in. Not verified: I have no database here." "I didn't run the tests." "This is untested."; do
     sv "the reply says so: $SV_MSG" silent "you:fix it" "$SV_EDIT"
   done
+  SV_MSG="Fixed. It does not test positive as an error anymore."
+  sv "the word test after not is no admission" block "you:fix it" "$SV_EDIT"
   SV_MSG="All tests passed."
   sv "a claim in the reply is not a check" block "you:fix it" "$SV_EDIT"
   export STOP_VERIFY_EXTRA='zig build'

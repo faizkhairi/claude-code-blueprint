@@ -45,24 +45,32 @@ EDIT_TOOLS = ("Edit", "Write", "MultiEdit")
 CHUNK = 1 << 20
 MAX_READ = 64 << 20
 
-# [^\n;&|] keeps each match inside one command of a chain.
+# Commands that only read, move or install files: a test name inside them is not a check.
+NOT_RUN = re.compile(
+    r"(?:^|(?<=[\n;&|(]))\s*(git|ls|dir|cat|head|tail|less|grep|rg|echo|printf|cp|mv|rm|mkdir|touch|cd|chmod|code|sed|awk|wc|diff)\s[^\n;&|]*"
+    r"|(?<![\w.-])(npm|pnpm|yarn|bun|pip3?|uv|poetry|gem|brew|composer|cargo|apt|apt-get)\s+(-\S+\s+)*(global\s+|pip\s+)?(install|add|i|require)\s[^\n;&|]*",
+    re.I)
+# [^\n;&|] keeps each match inside one command of a chain. The look-behind in front of a name
+# skips file extensions (app.py), the look-ahead skips file names (jest.config.js).
 CHECK = re.compile(
-    r"\b(npm|yarn|pnpm|npx|bun|bunx|deno)\b[^\n;&|]*?\b(tests?|build|lint|check|type-?check|tsc|vitest|jest|mocha|cypress|playwright|biome)\b"
-    r"|\b(tsc|vue-tsc|vitest|jest|eslint|pytest|tox|nox|mypy|pyright|flake8|shellcheck|bats|rspec|rubocop|phpunit|phpstan|invoke-pester|curl)\b"
-    r"|\bprettier\b[^\n;&|]*--check|\bruff\s+(check|format\s+--check)"
-    r"|\bpy(thon[0-9.]*)?(\.exe)?\s[^\n;&|]*?-m\s*(pytest|unittest|py_compile|compileall|mypy)\b"
-    r"|\b(go|cargo|dotnet|swift)\s+(test|build|check|vet|clippy)\b"
-    r"|\b(mvn|mvnw|gradle|gradlew)\b[^\n;&|]*?\b(test|verify|check|build|compile|package|install)\b"
-    r"|\b(make|rake|rails|composer|artisan)\s+[^\n;&|]*?\b(tests?|check|lint|build|spec)\b"
-    r"|\bnode\s[^\n;&|]*?--(test|check)\b|\b(bash|sh|zsh)\s+(-[a-z]+\s+)*-n\b|\b(php|ruby)\s+-[lc]\b"
-    r"|\b(prisma|terraform)\s+validate\b"
+    r"(?<![\w.-])(npm|yarn|pnpm|npx|bun|bunx|deno|just|turbo|nx)\b[^\n;&|]*?\b(tests?|build|lint|check|type-?check|tsc|vitest|jest|mocha|cypress|playwright|biome)\b"
+    r"|(?<![\w.-])(npm|yarn|pnpm)\s+t(?![\w-])"
+    r"|(?<![\w.-])(tsc|vue-tsc|vitest|jest|eslint|pytest|tox|nox|mypy|pyright|flake8|shellcheck|bats|rspec|rubocop|phpunit|phpstan|invoke-pester|ctest|curl)(\.exe|\.cmd)?(?![\w./-])"
+    r"|(?<![\w.-])prettier\b[^\n;&|]*--check|(?<![\w.-])ruff\s+(check|format\s+--check)"
+    r"|(?<![\w.-])py(thon[0-9.]*)?(\.exe)?\s[^\n;&|]*?-m\s*(pytest|unittest|py_compile|compileall|mypy)\b"
+    r"|(?<![\w.-])(go|cargo|dotnet|swift|flutter|dart)\s+(test|build|check|vet|clippy|analyze|nextest)\b"
+    r"|(?<![\w.-])(mvn|mvnw|gradle|gradlew)\b[^\n;&|]*?\b(test|verify|check|build|compile|package|install)\b"
+    r"|(?<![\w.-])(make|rake|rails|composer|artisan)\s+[^\n;&|]*?\b(tests?|check|lint|build|spec)\b|(?<![\w.-])make\s*(?=$|[\n;&|])"
+    r"|(?<![\w.-])node\s[^\n;&|]*?--(test|check)\b|(?<![\w.-])(bash|sh|zsh)\s+(-[a-z]+\s+)*-n\b|(?<![\w.-])(php|ruby)\s+-[lc]\b"
+    r"|(?<![\w.-])(prisma|terraform)\s+validate\b|(?<![\w.-])pre-commit\s+run\b"
     # A test script started by path: bash tests/run.sh, python run_tests.py, ./test.sh
-    r"|(\b(bash|sh|zsh|pwsh|node|ruby|php|py|python[0-9.]*)\s|(^|[\s;&|(])\./)[^\n;&|]*?(?<![a-z])tests?(?![a-z])",
+    r"|((?<![\w.-])(bash|sh|zsh|pwsh|node|ruby|php|py|python[0-9.]*)\s|(^|[\n;&|(])\s*(\w+=\S*\s+|timeout\s+\S+\s+|time\s+|sudo\s+)*\./)[^\n;&|]*?(?<![a-z])tests?(?![a-z])",
     re.I)
 SAID_SO = re.compile(
     r"\bun(verified|tested)\b"
-    r"|(\bnot|n['\u2019]t)\s+(yet\s+|been\s+|be\s+)*(verified|verify|tested|test)\b"
-    r"|\b(did|have|could|can)(\s*not|n['\u2019]t)\s+(yet\s+)?run\b", re.I)
+    r"|(\bnot|n['\u2019]t)\s+(yet\s+|been\s+)*(verified|tested)\b"
+    r"|\b(did|have|could|can)(\s*not|n['\u2019]t)\s+(yet\s+|be\s+)*(verify|test|run)\b"
+    r"|\b(unable|not able)\s+to\s+(verify|test|run)\b", re.I)
 
 
 def extra_pattern():
@@ -84,7 +92,7 @@ def is_code(path):
 def is_check(name, given):
     if name in ("Bash", "PowerShell"):
         command = str(given.get("command") or "").replace("\\", "/")
-        return bool(CHECK.search(command) or (EXTRA and EXTRA.search(command)))
+        return bool(CHECK.search(NOT_RUN.sub(" ", command)) or (EXTRA and EXTRA.search(command)))
     if name == "Skill":
         return str(given.get("skill") or "").split(":")[-1] in ("test-check", "e2e-check")
     if name in ("Agent", "Task"):

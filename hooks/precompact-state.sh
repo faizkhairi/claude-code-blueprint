@@ -94,8 +94,9 @@ if [ -s "$HOOK_STATE_FILE" ]; then
   if [ "$HOOK_STATE_FILE" != "$SHARED_STATE_FILE" ]; then
     # The old shared snapshot may hold another session's state, so nobody should read it now.
     rm -f "$SHARED_STATE_FILE"
-    # Only files this hook could have written: a plain session id, .json, directly in the folder.
-    find "$HOME/.claude/precompact/" -maxdepth 1 -type f -name '*.json' ! -name '*[!A-Za-z0-9_.-]*' \
+    # Only names in the shape of a session id (8-4-4-4-12), so a file you put here yourself stays.
+    find "$HOME/.claude/precompact/" -maxdepth 1 -type f \
+      -name '????????-????-????-????-????????????.json' ! -name '*[!A-Za-z0-9-]*.json' \
       -mtime +14 -exec rm -f {} + 2>/dev/null
   fi
 fi

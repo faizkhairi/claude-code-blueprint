@@ -9,13 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [1.8.0] - 2027-01-02
 
 ### Added
-- The settings template has an `ask` list: 36 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In the template's `dontAsk` mode they are now refused; in the other modes Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
+- The settings template has an `ask` list: 44 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In the template's `dontAsk` mode they are now refused; in the other modes Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
 - `hooks/stop-verify-ran.sh`: when Claude changed a code file and ran no test, build, lint or type check after that, it is sent back once. Set `STOP_VERIFY_EXTRA` for a check command it does not know. Full preset only.
 
 ### Changed
 - **If you upgrade:** `setup.sh` adds the `ask` rules to your `settings.json`. A rule you already have in `allow`, `ask` or `deny` is left alone, but a broad rule such as `Bash(gh *)` does not count as having it. To allow one of these commands for good, move its exact rule from `ask` to `allow`. Run `./setup.sh --dry-run` first to see the changes.
 - `notify-file-changed.sh` runs in the foreground, so its reminder reaches Claude in the same turn and not one turn later. It now covers Python, shell, Go, Rust, Java, C#, PHP, Ruby, SQL and more. `setup.sh` removes `"async": true` from an existing entry, but only when the new script is installed.
-- `precompact-state.sh` writes one file for each session in `~/.claude/precompact/`, so two sessions no longer overwrite each other. Its own files there are deleted after 14 days.
+- `precompact-state.sh` writes one file for each session in `~/.claude/precompact/`, so two sessions no longer overwrite each other. Its own files there are deleted after 14 days. The old shared file, `~/.claude/precompact-state.json`, is removed after the first new snapshot, so point any hook or note of yours that reads it to the file the summary names.
 - The docs say that hooks cost almost no tokens, where they said zero. The short notes that some hooks send back do use tokens.
 
 ### Removed
