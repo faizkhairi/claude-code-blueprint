@@ -189,7 +189,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 | StopFailure (opt-in) | limit-resume.sh | 5 時間の使用量制限がリセットされた後、セッションを自動で再開する |
 | SessionEnd | session-checkpoint.sh | 保証された最終保存 |
 
-ほかにユーティリティスクリプトが 2 つあります：`verify-mcp-sync.sh`（MCP 設定チェッカー）と `status-line.sh`（ブランチ/プロジェクトステータス）、およびコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前の文章チェック）。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行して、すべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「21 hooks」の合計には含まれません。
+そのうち 2 つはユーティリティスクリプトです：`verify-mcp-sync.sh`（MCP 設定チェッカー）と `status-line.sh`（ブランチ/プロジェクトステータス）。ほかにコンパニオンツール `check-no-dash-file.py`（`no-dash-check.sh` 用の投稿前の文章チェック）もあります。ユーティリティは full プリセットでデプロイされます。フォルダ内の最後のファイルは `test-hooks.sh` で、ローカルテストハーネスとして `bash hooks/test-hooks.sh` で実行して、すべての hook を検証します。これは `~/.claude/hooks/` にデプロイされない唯一のファイルであり、「21 hooks」の合計には含まれません。
 
 すべての hook が動作することを確認するには `bash hooks/test-hooks.sh` を実行してください（1,000件を超える自動チェック）。
 

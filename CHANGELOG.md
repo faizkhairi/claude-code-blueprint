@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.9.0] - 2027-01-02
+
+### Added
+- The template's `ask` list covers deletes that Claude Code does not stop by itself: `find` with `-delete` or `-exec rm`, a recursive `rm` in your home folder, `Remove-Item -Recurse`, `rmdir`, `rd` and `del /s` through `cmd`, and `robocopy`. Plain `rm -rf node_modules` is not asked about.
+- The `ask` list has rules for the PowerShell tool. A `Bash(...)` rule does not cover it: in our test in `bypassPermissions` mode, `git reset --hard` in PowerShell ran without a question.
+- A guide: [How do I stop Claude Code from deleting my files?](docs/guides/stop-claude-code-deleting-files.md)
+- `tests/ask-rules.sh` runs in CI. Every `ask` rule must catch a real command, and everyday commands must stay free.
+- `docs/HOOK-DETAILS.md` holds what the guard hooks read and what they miss. It was one long paragraph in `hooks/README.md`.
+
+### Changed
+- **If you upgrade:** `setup.sh` adds the new `ask` rules to your `settings.json`. A rule you already have in `allow`, `ask` or `deny` is left alone. To allow one of these commands for good, move its exact rule from `ask` to `allow`. Run `./setup.sh --dry-run` first to see the changes.
+- `hooks/README.md` starts with what each hook does and what you notice, and shows how to turn one off.
+- `CLAUDE.md` tells Claude to stop and ask when a delete is refused, and not to try another command.
+
+### Fixed
+- The settings guide said that the template needs no PowerShell rules. That is true in `dontAsk` mode only.
+- The docs said that hooks never block Claude, and in another place that only one does. Seven can stop Claude or ask you.
+- The READMEs counted the 2 utility scripts on top of the 21 hooks. They are 2 of the 21.
+
 ## [1.8.1] - 2027-01-02
 
 ### Changed

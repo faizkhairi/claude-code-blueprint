@@ -189,7 +189,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 | StopFailure (opt-in) | limit-resume.sh | 5 小時用量上限重置後自動繼續工作階段 |
 | SessionEnd | session-checkpoint.sh | 保證最後一次儲存 |
 
-另外還有 2 個工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署，以及一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「21 hooks」的總數。
+其中 2 個是工具腳本：`verify-mcp-sync.sh`（MCP 設定檢查器）與 `status-line.sh`（分支/專案狀態），兩者都由 full 預設部署。另有一個配套工具 `check-no-dash-file.py`（`no-dash-check.sh` hook 用的發文前文字清理工具）。資料夾中的最後一個檔案是 `test-hooks.sh`，也就是本機測試工具，執行 `bash hooks/test-hooks.sh` 即可驗證所有 hooks。它是唯一不會部署到 `~/.claude/hooks/` 的檔案，也不計入「21 hooks」的總數。
 
 執行 `bash hooks/test-hooks.sh` 即可確認所有 hooks 都通過（超過 1,000 項自動化檢查）。
 

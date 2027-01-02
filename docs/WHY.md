@@ -54,7 +54,7 @@ Every component in this blueprint exists because something went wrong without it
 
 **What we learned:** The cheapest place to stop a leaked secret is *before* it enters history. A `.gitignore` only helps if you remember to list the file; a post-hoc scan finds the secret after it's already committed. The commit boundary is the right gate.
 
-**What we built:** A `PreToolUse` hook that runs `gitleaks protect --staged` before any `git commit` and blocks (exit 2) if a secret is detected. This is the one hook that intentionally blocks: a committed credential is worth stopping. It fails open: if gitleaks isn't installed, it warns once and allows the commit, so it never gets in your way for a missing tool.
+**What we built:** A `PreToolUse` hook that runs `gitleaks protect --staged` before any `git commit` and blocks (exit 2) if a secret is detected. Most hooks only remind Claude; this one blocks, because a committed credential is worth stopping. It fails open: if gitleaks isn't installed, it warns once and allows the commit, so it never gets in your way for a missing tool.
 
 ---
 

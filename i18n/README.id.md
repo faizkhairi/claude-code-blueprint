@@ -189,7 +189,7 @@ Lihat [skills/README.md](../skills/README.md) untuk kustomisasi dan pengaturan v
 | StopFailure (opsional) | limit-resume.sh | Melanjutkan sesi secara otomatis setelah batas pemakaian 5 jam direset |
 | SessionEnd | session-checkpoint.sh | Penyimpanan akhir yang terjamin |
 
-Ditambah 2 skrip utilitas: `verify-mcp-sync.sh` (pemeriksa konfigurasi MCP) dan `status-line.sh` (status branch/proyek), keduanya di-deploy oleh preset full, serta satu tool pendamping `check-no-dash-file.py` (pembersih gaya penulisan sebelum posting untuk hook `no-dash-check.sh`). File terakhir di folder itu adalah `test-hooks.sh`, harness pengujian lokal, dijalankan dengan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks. File ini satu-satunya yang tidak di-deploy ke `~/.claude/hooks/`, dan tidak dihitung dalam total "21 hooks".
+2 di antaranya adalah skrip utilitas: `verify-mcp-sync.sh` (pemeriksa konfigurasi MCP) dan `status-line.sh` (status branch/proyek), keduanya di-deploy oleh preset full. Ada juga satu tool pendamping `check-no-dash-file.py` (pembersih gaya penulisan sebelum posting untuk hook `no-dash-check.sh`). File terakhir di folder itu adalah `test-hooks.sh`, harness pengujian lokal, dijalankan dengan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks. File ini satu-satunya yang tidak di-deploy ke `~/.claude/hooks/`, dan tidak dihitung dalam total "21 hooks".
 
 Jalankan `bash hooks/test-hooks.sh` untuk memverifikasi semua hooks lolos (lebih dari 1000 pemeriksaan otomatis).
 

@@ -189,7 +189,7 @@ CLAUDE.md가 작동하면 나머지도 추가하세요. 가장 쉬운 방법은 
 | StopFailure (opt-in) | limit-resume.sh | 5시간 사용량 한도가 초기화되면 세션을 자동으로 이어서 실행 |
 | SessionEnd | session-checkpoint.sh | 최종 저장 보장 |
 
-유틸리티 스크립트 2개가 더 있습니다: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태), 그리고 보조 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 문장 검사). 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "21 hooks" 총합에도 포함되지 않습니다.
+그중 2개는 유틸리티 스크립트입니다: `verify-mcp-sync.sh` (MCP 설정 확인) 및 `status-line.sh` (브랜치/프로젝트 상태). 보조 도구 `check-no-dash-file.py` (`no-dash-check.sh`용 게시 전 문장 검사)도 있습니다. 유틸리티는 full 프리셋으로 배포됩니다. 폴더의 마지막 파일은 `test-hooks.sh`이며, 로컬 테스트 하네스로 `bash hooks/test-hooks.sh`로 실행하여 모든 hooks를 검증합니다. 이 파일만 `~/.claude/hooks/`에 배포되지 않으며, "21 hooks" 총합에도 포함되지 않습니다.
 
 `bash hooks/test-hooks.sh`를 실행하여 모든 hooks가 통과하는지 확인하세요 (1,000개가 넘는 자동 검사).
 
