@@ -85,9 +85,6 @@
 
       "__ ENV VARIABLES (prefix patterns) __",
       "Bash(NODE_OPTIONS *)",
-      "Bash(DATABASE_URL *)",
-      "Bash(NPM_TOKEN *)",
-      "Bash(API_KEY *)",
 
       "__ WEB ACCESS __",
       "WebFetch(domain:raw.githubusercontent.com)",
@@ -110,6 +107,59 @@
 
       "__ SKILLS __",
       "Skill(update-config)"
+    ],
+
+    "__ask_note": "These win over the allow list above, however broad it is. In dontAsk mode a match is refused; in the other interactive modes Claude asks you first. To allow one for good, move its exact rule to allow: a rule you only delete comes back the next time setup.sh runs. This catches ordinary mistakes and is not a security boundary: git -C <path> reset --hard, or a script, gets past it.",
+    "ask": [
+      "Bash(gh repo delete *)",
+      "Bash(gh repo archive *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo rename *)",
+      "Bash(gh release delete *)",
+      "Bash(gh secret set *)",
+      "Bash(gh secret delete *)",
+      "Bash(gh secret remove *)",
+      "Bash(gh auth *token*)",
+      "Bash(gh api *DELETE*)",
+
+      "Bash(git reset *--hard*)",
+      "Bash(git clean *)",
+      "Bash(git restore .)",
+      "Bash(git restore ./)",
+      "Bash(git restore :/)",
+      "Bash(git restore *--worktree* .)",
+      "Bash(git restore *--source* .)",
+      "Bash(git checkout .)",
+      "Bash(git checkout * .)",
+      "Bash(git checkout -f *)",
+      "Bash(git checkout --force *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch *--force*)",
+      "Bash(git push *--force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * -f)",
+
+      "Bash(docker system prune *)",
+      "Bash(docker volume rm *)",
+      "Bash(docker volume remove *)",
+      "Bash(docker volume prune *)",
+      "Bash(docker compose *down *-v*)",
+
+      "Bash(npm publish *)",
+      "Bash(npm unpublish *)",
+      "Bash(pnpm publish *)",
+      "Bash(pnpm -r publish *)",
+      "Bash(yarn publish *)",
+      "Bash(yarn npm publish *)",
+
+      "Bash(vercel *--prod*)",
+      "Bash(npx vercel *--prod*)",
+      "Bash(vercel promote *)",
+      "Bash(vercel remove *)",
+      "Bash(vercel rm *)",
+      "Bash(vercel env rm *)",
+
+      "Bash(chmod *777*)"
     ],
 
     "__defaultMode_options": "Options: (unset)=ask-every-time, 'dontAsk'=allow-list-only, 'auto'=AI-classifier, 'bypassPermissions'=no-checks. BEGINNERS: leave unset (delete the defaultMode line) so Claude asks permission for every action until you trust your setup.",
@@ -153,7 +203,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo 'Context was just compacted. 1) Check your todo list and resume the in-progress item. 2) Re-read the active plan file if one exists. 3) Rules from CLAUDE.md still apply; re-read it if you are unsure of one. 4) If ~/.claude/precompact-state.json or ~/.claude/session-checkpoint.txt exists (the full and standard presets write them), read it before continuing.'"
+            "command": "echo 'Context was just compacted. 1) Check your todo list and resume the in-progress item. 2) Re-read the active plan file if one exists. 3) Rules from CLAUDE.md still apply; re-read it if you are unsure of one. 4) If the summary names a state snapshot, or ~/.claude/session-checkpoint.txt exists (the full and standard presets write them), read it before continuing.'"
           }
         ]
       }
@@ -239,8 +289,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$HOME/.claude/hooks/notify-file-changed.sh\"",
-            "async": true
+            "command": "bash \"$HOME/.claude/hooks/notify-file-changed.sh\""
           },
           {
             "type": "command",
@@ -314,6 +363,11 @@
             "type": "prompt",
             "prompt": "You judge one message: the assistant's final message of this turn, given as last_assistant_message in the hook input below. You cannot see tool calls, files or earlier turns, so judge only the text of that message. Respond with JSON only: {\"ok\": true} or {\"ok\": false, \"reason\": \"concise description of the issue\"}. If the message is plain conversation or explanation, with no code and no claim that work is done, fixed, passing, deployed or verified, respond {\"ok\": true} immediately. A progress note that names work still running and calls nothing done is plain conversation. Otherwise flag ONLY these, judged from the visible text: 1) Security: code in the message with SQL injection, XSS or command injection, or a credential value (password, token, API key, private key) written out literally. Saying a credential exists is fine. 2) The message reports a git push that breaks a push policy it states or quotes (for example a direct push to a protected main branch). 3) Claim without evidence: the message says work is done, fixed, shipped, passing or verified, but does not itself carry the evidence: no command with its result, no test count or exit code, no URL or endpoint checked with what it returned, no re-read of the changed file. Evidence that appeared earlier in the turn but is not repeated in this message does not count: the final report must carry its own evidence, because it is what the user reads. A claim that a result is verified while the message also says the check is still running or pending is flagged too. Not flagged: a message that states plainly that a check could not be run and why (for example there is no test suite, or the server is unreachable), or that the work is not yet verified. If what you flag cannot be fixed by the assistant at all (it needs the user, or a system the assistant cannot reach), add \"impossible\": true so the turn can end. Anything you cannot see is not a violation; when unsure, respond {\"ok\": true}. Your answer must match your finding: if your reason would say there is no violation, respond {\"ok\": true}.",
             "model": "sonnet"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$HOME/.claude/hooks/stop-verify-ran.sh\"",
+            "timeout": 10
           },
           {
             "type": "command",

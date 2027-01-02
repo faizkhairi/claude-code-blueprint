@@ -36,7 +36,7 @@ The script will ask you to choose a preset, then install everything to `~/.claud
 | **Minimal** | 4 | CLAUDE.md + 2 hooks (config protection, edit verification) + settings.json |
 | **Standard** | 11 | + 5 more hooks, 2 agents (verify-plan, code-reviewer), settings.json |
 | **Core** | 21 | + 2 review agents, 6 universal skills, 2 path-scoped rules (curated, broadly useful) |
-| **Full** | 62 | + all 12 agents, 22 skills, 6 rules (everything in the blueprint) |
+| **Full** | 63 | + all 12 agents, 22 skills, 6 rules (everything in the blueprint) |
 
 ### Usage examples
 
@@ -53,7 +53,7 @@ The script handles: directory creation, file copying with conflict detection, se
 
 `--dry-run` prints the change it would make to `~/.claude/settings.json` as a unified diff (or says it would create the file, or that nothing changes), and writes nothing. The diff can show lines you did not edit, because the merge writes JSON back with a 2-space indent and non-ASCII characters as `\u` escapes. `--doctor` checks an install you already have: Python 3, that settings.json parses, that every script a hook or the status line runs exists, that each installed hook passes `bash -n`, and that no placeholder is left. It changes nothing and exits 1 when a check fails. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md#run-the-doctor-first).
 
-**Requirements:** Bash + standard unix tools, and Python 3. `setup.sh` runs without Python (it then leaves an existing settings.json as it is and saves the template next to it as `settings.json.blueprint-template` for you to merge by hand), but 17 of the 20 hooks use Python 3 to read their JSON input, so `--doctor` reports a missing Python 3 as a failure. Works on macOS, Linux, and Windows (Git Bash).
+**Requirements:** Bash + standard unix tools, and Python 3. `setup.sh` runs without Python (it then leaves an existing settings.json as it is and saves the template next to it as `settings.json.blueprint-template` for you to merge by hand), but 18 of the 21 hooks use Python 3 to read their JSON input, so `--doctor` reports a missing Python 3 as a failure. Works on macOS, Linux, and Windows (Git Bash).
 
 ---
 

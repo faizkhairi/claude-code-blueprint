@@ -134,7 +134,7 @@ The short answer: **barely.** Here's why:
 
 | Component | Token Cost | When It Loads |
 |-----------|-----------|---------------|
-| **Hooks** (all 20) | **Zero** | External shell scripts, never touch your token budget |
+| **Hooks** (all 21) | **Almost none** | External shell scripts; only the short notes some of them send back use tokens |
 | **CLAUDE.md** | ~3,300 tokens | Once at session start (stays in context) |
 | **Rules** | ~270-1,670 each | Only when editing matching files (path-scoped) |
 | **Skills** | ~220-2,510 each | Only when you trigger them |
@@ -274,7 +274,7 @@ Read [WHY.md](docs/WHY.md) to understand why each component exists. This is wher
 
 ### 4. Too Many Permissions
 **Mistake:** Allowing everything in `settings.json` so Claude never asks for permission.
-**Fix:** Start restrictive, add permissions as needed. Use `"defaultMode": "dontAsk"` only after you trust your hooks to catch mistakes.
+**Fix:** Start restrictive, add permissions as needed. Keep an `ask` list for commands that are hard to undo, such as `gh repo delete` or `git reset --hard`: it wins over a broad `allow` rule. The settings template has one ([how it works](docs/SETTINGS-GUIDE.md#the-ask-list)). Use `"defaultMode": "dontAsk"` only after you trust your hooks to catch mistakes.
 
 ### 5. Ignoring the Stop Hook
 **Mistake:** Not having a security check on every response.

@@ -88,6 +88,12 @@ What it does not catch:
 - **A second failure.** Claude gets one more try, not unlimited ones. That is what prevents a loop.
 - **A changed hook.** Claude can edit the script or the settings file, so look at the diff for both.
 
+### When running every test is too slow
+
+[`stop-verify-ran.sh`](../../hooks/stop-verify-ran.sh) runs nothing itself. It looks at what Claude did since your last message. If Claude changed a code file and ran no test, build, lint or type check after that, it is sent back once and told which files. Saying "not tested", with the reason, is also accepted.
+
+It cannot tell a passing test from a failing one, and it does not see files changed by a shell command or by a subagent. Use the script above when you need the tests to pass, and this one when you only want to be sure something was run. The full preset installs it. To add it by hand, copy the file to `~/.claude/hooks/` and its entry from the [settings template](../../examples/settings-template.json).
+
 ## 3. Check the claim as well as the code
 
 Tests say nothing about "I updated the docs" or "it is deployed". The [settings template](../../examples/settings-template.json) in this repo has a second kind of `Stop` hook: a prompt that reads Claude's last message and objects when it claims something is done without showing evidence.

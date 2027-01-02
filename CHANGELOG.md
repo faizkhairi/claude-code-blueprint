@@ -6,6 +6,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.8.0] - 2027-01-02
+
+### Added
+- The settings template has an `ask` list: 44 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In `dontAsk` mode and in headless runs they are now refused; otherwise Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
+- `hooks/stop-verify-ran.sh`: when Claude changed a code file and ran no test, build, lint or type check after that, it is sent back once. Set `STOP_VERIFY_EXTRA` for a check command it does not know. Full preset only.
+
+### Changed
+- **If you upgrade:** `setup.sh` adds the `ask` rules to your `settings.json`. A rule you already have in `allow`, `ask` or `deny` is left alone, but a broad rule such as `Bash(gh *)` does not count as having it. To allow one of these commands for good, move its exact rule from `ask` to `allow`. Run `./setup.sh --dry-run` first to see the changes.
+- `notify-file-changed.sh` runs in the foreground, so its reminder reaches Claude in the same turn and not one turn later. It now covers Python, shell, Go, Rust, Java, C#, PHP, Ruby, SQL and more. `setup.sh` removes `"async": true` from an existing entry, but only when the new script is installed.
+- `precompact-state.sh` writes one file for each session in `~/.claude/precompact/`, so two sessions no longer overwrite each other. Its own files there are deleted after 14 days. The old shared file, `~/.claude/precompact-state.json`, is removed after the first new snapshot, so point any hook or note of yours that reads it to the file the summary names.
+- The docs say that hooks cost almost no tokens, where they said zero. The short notes that some hooks send back do use tokens.
+- The settings guide explains that `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, which the template sets, makes `claude -p` ignore the template's `dontAsk` mode.
+
+### Removed
+- The template no longer allows commands that start with `DATABASE_URL`, `NPM_TOKEN` or `API_KEY` in advance. An upgrade does not remove them from your own file.
+
 ## [1.7.1] - 2027-01-02
 
 ### Changed
@@ -314,7 +330,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.1...v1.6.0

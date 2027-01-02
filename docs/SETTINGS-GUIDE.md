@@ -68,6 +68,8 @@ These live under the `"env"` key in `settings.json` and control Claude Code's ru
 
 **Who needs it:** Everyone running MCP servers or custom hooks. Minimal risk to enable, since your hooks and MCP servers almost never need your Anthropic API key.
 
+**Side effect in headless runs:** with this variable set, `claude -p` starts in `default` mode and ignores `defaultMode` and `--permission-mode`. We measured this on Claude Code 2.1.358, and the environment variable docs did not mention it. Your `allow` list still works. A command that would need an answer is refused, because nobody is there to give one. We did not test interactive sessions. If a pipeline needs its own permission mode, leave this variable out of the settings it uses. That also leaves your API keys visible to hooks, MCP servers and Bash commands.
+
 ### CLAUDE_CODE_NO_FLICKER
 
 ```json
@@ -199,7 +201,7 @@ The auto mode classifier (Sonnet 5 by default, configurable with `CLAUDE_CODE_AU
 **Recommendation:**
 - **New users:** Don't set this. Use the default mode until you trust your setup.
 - **Power users with hooks:** `"auto"` is the sweet spot: intelligent safety without prompt fatigue. The allow list becomes a performance optimization, not a security boundary.
-- **CI/CD pipelines:** `"dontAsk"` is still better here: predictable behavior, no classifier overhead.
+- **CI/CD pipelines:** `"dontAsk"` is still better here: predictable behavior, no classifier overhead. It has no effect in `claude -p` while [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](#claude_code_subprocess_env_scrub) is set.
 - **Teams:** See [GETTING-STARTED.md](../GETTING-STARTED.md#setting-up-for-teams).
 
 ### autoMode.environment
@@ -265,6 +267,24 @@ The `allow` list in the template is organized by category. Here's what each allo
 | **MCP Tools** | Playwright browser tools, Context7 docs | Browser automation and documentation lookup. See [GETTING-STARTED.md](../GETTING-STARTED.md#mcp-servers-giving-claude-superpowers) for setup. |
 | **Skills** | `update-config` | Allows Claude to modify settings via the update-config skill. |
 
+### The ask list
+
+The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with any arguments. The `ask` list holds the commands in there that are hard to undo. Claude Code checks [deny, then ask, then allow](https://code.claude.com/docs/en/permissions), so a narrow `ask` rule wins over a broad `allow` rule. `git reset`, `git clean` and `git push` are not in the `allow` list. Their rules are there for `auto` and `bypassPermissions`, and in case you allow git broadly yourself.
+
+| Group | Commands |
+|-------|----------|
+| **GitHub** | `gh repo delete`, `archive`, `edit` and `rename`, `gh release delete`, `gh secret set` and `delete`, `gh auth token`, `gh api` with `DELETE` |
+| **Git** | `git reset --hard`, `git clean`, `git restore .`, `git checkout .` and `-f`, `git branch -D`, a forced `git push` |
+| **Docker** | `docker system prune`, `docker volume rm` and `prune`, `docker compose down -v` |
+| **Publish and deploy** | `npm`, `pnpm` and `yarn publish`, `npm unpublish`, `vercel --prod`, `promote`, `remove` and `env rm` |
+| **Permissions** | `chmod` with `777` |
+
+What happens depends on the mode. In `dontAsk`, which the template sets, a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included. In a headless run (`claude -p`) nobody can answer, so the command is refused there too. The template's `dontAsk` does not apply in headless runs, [because of another setting](#claude_code_subprocess_env_scrub).
+
+**To allow one for good,** move its exact rule from `ask` to `allow`. `setup.sh` adds a rule only when it is in none of your three lists, so a rule you only delete comes back on the next run.
+
+**This is not a security boundary.** It catches ordinary mistakes in the usual spelling. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written. The list has no PowerShell rules because the template allows no PowerShell command in advance.
+
 ### additionalDirectories
 
 Claude Code can only read/write files in the current working directory by default. This setting grants access to additional paths, typically your `~/.claude/` directory so Claude can read/edit hooks, agents, skills, and plan files.
@@ -318,9 +338,10 @@ The template configures hooks across 8 lifecycle events. For the full lifecycle 
 | **PostToolUse** (Bash) | `post-commit-review.sh` | Auto-reviews commits for risk flags |
 | **PostToolUse** (all tools, async) | `context-budget.sh` | Warns once per climb at 60% and at 85% of `CONTEXT_BUDGET_TOKENS` (default 200000; set it for a 1M-window model), read from the transcript |
 | **PostToolUseFailure** (MCP) | `mcp-failure-hint.sh` | Guides fallback when MCP tools fail |
-| **PreCompact** | `precompact-state.sh` | Saves a working-state snapshot and prints instructions for the compaction summary |
+| **PreCompact** | `precompact-state.sh` | Saves a working-state snapshot for this session and prints instructions for the compaction summary |
 | **SessionStart** (`compact` matcher) | Inline command | Recovery steps after compaction |
 | **Stop** | Security and claim-evidence prompt (Sonnet) + `session-checkpoint.sh` + `cost-tracker.sh` | Security and evidence review, state checkpoint, cost logging |
+| **Stop** | `stop-verify-ran.sh` (full preset) | Sends Claude back once when it changed code and ran no check after that |
 | **SessionEnd** | `session-checkpoint.sh` | Final state save before process exit |
 
 `limit-resume.sh` (`StopFailure`) is not in the template. It is opt-in: see [hooks/README.md](../hooks/README.md#optional-resume-after-the-5-hour-limit).

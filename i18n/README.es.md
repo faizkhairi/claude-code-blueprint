@@ -13,7 +13,7 @@
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-compatible-blueviolet)](https://docs.anthropic.com/en/docs/claude-code)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](../CONTRIBUTING.md)
 
-**12 agents** · **22 skills** · **20 hooks** · **6 rules**, copia solo lo que necesites o instala un preset (minimal / standard / core / full)
+**12 agents** · **22 skills** · **21 hooks** · **6 rules**, copia solo lo que necesites o instala un preset (minimal / standard / core / full)
 
 <sub>[English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [简体中文](README.zh.md) · [繁體中文](README.zh-TW.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Bahasa Indonesia](README.id.md)</sub>
 
@@ -70,10 +70,10 @@ Cada archivo que copias supone un coste de contexto recurrente por sesión. Aqu�
 | **Una regla siempre activa** (session-lifecycle) | ~770 | En cada sesión |
 | **Una regla con alcance por ruta** (testing, schema, api) | ~1070-1670 | Solo al editar archivos que coinciden; si no, **cero** |
 | **Un skill** (review-full, test-check, deploy-check) | ~540-1490 | Solo cuando se usa su frase de activación |
-| **Hooks** (todos) | **Cero** | Se ejecutan fuera del contexto de Claude |
+| **Hooks** (todos) | **Casi cero** | Se ejecutan fuera del contexto de Claude; solo las notas breves que algunos devuelven consumen tokens |
 | **Un agent** (por invocación) | Ventana de contexto completa | Solo cuando lo invocas |
 
-**La economía:** los hooks cuestan cero tokens y las reglas con alcance por ruta no cuestan nada hasta que tocas un archivo que coincide. Con el preset minimal, la carga base recurrente es solo CLAUDE.md (~3300 tokens, aproximadamente el 2-7% de una sesión típica); el preset full mantiene ~6800 tokens en contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un solo ciclo de repetición evitado ahorra mucho más que eso. Consulta el [desglose completo y el cálculo del ahorro](../docs/BENCHMARKS.md#token-cost-per-component).
+**La economía:** los hooks casi no cuestan tokens y las reglas con alcance por ruta no cuestan nada hasta que tocas un archivo que coincide. Con el preset minimal, la carga base recurrente es solo CLAUDE.md (~3300 tokens, aproximadamente el 2-7% de una sesión típica); el preset full mantiene ~6800 tokens en contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Un solo ciclo de repetición evitado ahorra mucho más que eso. Consulta el [desglose completo y el cálculo del ahorro](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -163,7 +163,7 @@ Consulta [skills/README.md](../skills/README.md) para la personalización y la c
 </details>
 
 <details>
-<summary><strong>20 Hooks</strong>: automatización determinista del ciclo de vida (siempre se ejecutan, a diferencia de las reglas de CLAUDE.md, a las que el modelo puede restar prioridad)</summary>
+<summary><strong>21 Hooks</strong>: automatización determinista del ciclo de vida (siempre se ejecutan, a diferencia de las reglas de CLAUDE.md, a las que el modelo puede restar prioridad)</summary>
 
 &nbsp;
 
@@ -185,10 +185,11 @@ Consulta [skills/README.md](../skills/README.md) para la personalización y la c
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Orientación alternativa cuando falla una herramienta MCP |
 | PreCompact | precompact-state.sh | Serializar el estado a disco e indicar al resumen de compactación qué conservar |
 | Stop | comprobación de seguridad y de evidencias de las afirmaciones + cost-tracker.sh + session-checkpoint.sh | Última línea de defensa + métricas |
+| Stop | stop-verify-ran.sh | Hace volver a Claude una vez cuando cambió código y no ejecutó ninguna comprobación después |
 | StopFailure (opcional) | limit-resume.sh | Reanuda la sesión por sí sola cuando se restablece el límite de uso de 5 horas |
 | SessionEnd | session-checkpoint.sh | Guardado final garantizado |
 
-Además, 2 scripts de utilidad: `verify-mcp-sync.sh` (verificador de la configuración MCP) y `status-line.sh` (estado de rama/proyecto), ambos desplegados por el preset full, y una herramienta complementaria `check-no-dash-file.py` (un saneador de prosa previo a la publicación para el hook `no-dash-check.sh`). El último archivo de la carpeta es `test-hooks.sh`, el arnés de pruebas local, que se ejecuta con `bash hooks/test-hooks.sh` para verificar todos los hooks. Es el único que no se despliega en `~/.claude/hooks/` y no se cuenta en el total de «20 hooks».
+Además, 2 scripts de utilidad: `verify-mcp-sync.sh` (verificador de la configuración MCP) y `status-line.sh` (estado de rama/proyecto), ambos desplegados por el preset full, y una herramienta complementaria `check-no-dash-file.py` (un saneador de prosa previo a la publicación para el hook `no-dash-check.sh`). El último archivo de la carpeta es `test-hooks.sh`, el arnés de pruebas local, que se ejecuta con `bash hooks/test-hooks.sh` para verificar todos los hooks. Es el único que no se despliega en `~/.claude/hooks/` y no se cuenta en el total de «21 hooks».
 
 Ejecuta `bash hooks/test-hooks.sh` para comprobar que todos los hooks pasan (más de 1000 comprobaciones automatizadas).
 
@@ -232,7 +233,7 @@ Consulta [rules/README.md](../rules/README.md) para crear reglas personalizadas.
 
 3. **El contexto es moneda**: cada token cargado en el contexto es un token que no está disponible para tu código. Mantén MEMORY.md por debajo de 100 líneas. Extrae el resto a archivos por tema. Usa reglas con alcance por ruta para que las reglas irrelevantes no se carguen.
 
-4. **Los hooks son gratis, el contexto es barato**: los 20 scripts de hooks cuestan cero tokens (se ejecutan fuera del contexto de Claude). CLAUDE.md añade ~3300 tokens por sesión, aproximadamente el 2-7% de una sesión típica. El blueprint ahorra más tokens de los que cuesta al evitar ciclos de repetición. Consulta [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Los hooks son gratis, el contexto es barato**: los 21 scripts de hooks casi no cuestan tokens (se ejecutan fuera del contexto de Claude y solo consumen las notas breves que algunos devuelven). CLAUDE.md añade ~3300 tokens por sesión, aproximadamente el 2-7% de una sesión típica. El blueprint ahorra más tokens de los que cuesta al evitar ciclos de repetición. Consulta [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Contrastado en proyectos reales antes que teórico**: cada regla de este repositorio existe porque algo salió mal sin ella. El «por qué» importa más que el «qué».
 

@@ -662,6 +662,7 @@ stop_case() {
 }
 stop_case "invalid settings.json" '{ not json' 'not valid JSON'
 stop_case "settings.json env block of the wrong shape" '{"env": 5}' 'cannot merge into it'
+stop_case "settings.json ask list of the wrong shape" '{"permissions": {"ask": "Bash(rm *)"}}' 'cannot merge into it'
 stop_case "settings.json hook block of the wrong shape" '{"hooks": {"Stop": [{"hooks": 5}]}}' 'cannot merge into it'
 
 # 8g) A hook entry whose command is not a string (here a number) is not a blueprint
@@ -683,6 +684,109 @@ assert_no_out "real run (non-string command)" "$ERR" 'Traceback' || ok=1
 assert_out "real run (non-string command)" "$H/.claude/settings.json" '"command": 5' || ok=1
 record "settings.json hook with a non-string command: kept, no traceback" "$ok"
 rm -rf "$H" "$ERR" "$OUT"
+
+# 9) Upgrade of a v1.7.1 settings.json: the ask rules arrive without overruling the user, the edit
+#     reminder moves to the foreground only when its new script is installed, and the note after a
+#     compaction is replaced, not doubled. settings_as_171 turns today's template back into that state.
+echo ""
+echo "-- upgrade of v1.7.1 settings --"
+settings_as_171() {  # settings_as_171 <home>
+  mkdir -p "$1/.claude"
+  "$PY" - "${TEMPLATE}" "$1/.claude/settings.json" << 'PYOLD'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+p = d["permissions"]
+p.pop("ask", None)
+p["allow"] += ["Bash(npm publish *)", "Bash(mytool *)"]  # the user allows one of our ask rules, exactly
+p["deny"] = ["Bash(docker volume rm *)"]                  # and denies another
+p["ask"] = ["Bash(theirs *)"]
+for block in d["hooks"]["PostToolUse"]:
+    for h in block["hooks"]:
+        if "notify-file-changed.sh" in h["command"]:
+            h["async"] = True
+for block in d["hooks"]["SessionStart"]:
+    for h in block["hooks"]:
+        h["command"] = h["command"].replace("If the summary names a state snapshot, or ~/.claude/session-checkpoint.txt", "If ~/.claude/precompact-state.json or ~/.claude/session-checkpoint.txt")
+d["hooks"]["SessionStart"].append({"matcher": "resume", "hooks": [{"type": "command", "command": "echo 'mine: read ~/.claude/precompact-state.json'"}]})
+json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), indent=2)
+PYOLD
+}
+# settings_facts <settings.json>: one "name=value" line per fact the cases below check.
+settings_facts() {
+  "$PY" - "$1" << 'PYFACTS' | tr -d '\r'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+p = d["permissions"]
+ask, allow, deny = p.get("ask", []), p["allow"], p.get("deny", [])
+hooks = [(ev, h) for ev, bs in d["hooks"].items() for b in bs for h in b["hooks"]]
+notify = [h for _, h in hooks if "notify-file-changed.sh" in str(h.get("command"))]
+dash = [h for _, h in hooks if "post-commit-review.sh" in str(h.get("command"))]
+notes = [h["command"] for ev, h in hooks if ev == "SessionStart" and "just compacted" in str(h.get("command"))]
+print("ask_repo_delete=%d" % ask.count("Bash(gh repo delete *)"))
+print("ask_duplicates=%d" % (len(ask) - len(set(ask))))
+print("ask_keeps_theirs=%s" % ("Bash(theirs *)" in ask))
+print("allowed_by_user_not_asked=%s" % ("Bash(npm publish *)" in allow and "Bash(npm publish *)" not in ask))
+print("denied_by_user_not_asked=%s" % ("Bash(docker volume rm *)" in deny and "Bash(docker volume rm *)" not in ask))
+print("their_allow_kept=%s" % ("Bash(mytool *)" in allow))
+print("notify=%d async=%s" % (len(notify), [h.get("async") for h in notify]))
+print("other_async_kept=%s" % [h.get("async") for h in dash])
+print("notes=%d old=%d" % (len(notes), sum("precompact-state.json" in n for n in notes)))
+print("edited_note_kept=%s" % any("mine: read" in str(h.get("command")) for _, h in hooks))
+print("stop_verify=%d" % sum("stop-verify-ran.sh" in str(h.get("command")) for _, h in hooks))
+PYFACTS
+}
+if [ -z "$PY" ]; then
+  echo "  [SKIP] upgrade of v1.7.1 settings (no python)"
+else
+  # 9a) Full preset over the old settings, then the same run again.
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; settings_as_171 "$H"
+  before="$(tree_sum "$H")"; ok=0
+  run_setup "$H" "$OUT" "$ERR" --preset=full --dry-run
+  assert_exit "upgrade 1.7.1 (dry run)" 0 "$RUN_CODE" || ok=1
+  assert_unchanged "upgrade 1.7.1 (dry run)" "$before" "$(tree_sum "$H")" || ok=1
+  assert_out "upgrade 1.7.1 (dry run)" "$OUT" '^\+ +"Bash\(gh repo delete \*\)"' || ok=1
+  run_setup "$H" "$OUT" "$ERR" --preset=full --yes
+  assert_exit "upgrade 1.7.1" 0 "$RUN_CODE" || ok=1
+  settings_facts "$H/.claude/settings.json" > "$OUT"
+  for want in 'ask_repo_delete=1' 'ask_duplicates=0' 'ask_keeps_theirs=True' 'allowed_by_user_not_asked=True' \
+              'denied_by_user_not_asked=True' 'their_allow_kept=True' 'notify=1 async=\[None\]' 'other_async_kept=\[True\]' \
+              'notes=1 old=0' 'edited_note_kept=True' 'stop_verify=1'; do
+    assert_out "upgrade 1.7.1" "$OUT" "^${want}\$" || ok=1
+  done
+  cp "$H/.claude/settings.json" "$OUT.first"
+  run_setup "$H" "$OUT" "$ERR" --preset=full --yes
+  cmp -s "$OUT.first" "$H/.claude/settings.json" || { echo "  [FAIL] upgrade 1.7.1: a second run changed settings.json"; ok=1; }
+  record "upgrade of v1.7.1 settings: ask rules, foreground reminder, one note" "$ok"
+  rm -rf "$H" "$ERR" "$OUT" "$OUT.first"
+
+  # 9b) The user keeps their old reminder script (answers No): it must stay in the background.
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; settings_as_171 "$H"; ok=0
+  mkdir -p "$H/.claude/hooks"; printf '#!/bin/bash\n# mine\nexit 0\n' > "$H/.claude/hooks/notify-file-changed.sh"
+  # Without a terminal setup.sh answers Yes, so run a copy whose confirm answers No to "Overwrite?".
+  NO="$(mktemp -d)"; (cd "$REPO_ROOT" && cp -R hooks examples agents skills rules CLAUDE.md "$NO/")
+  # shellcheck disable=SC2016  # the $1 belongs to the patched copy
+  sed 's/^confirm() {$/confirm() { case "$1" in Overwrite*) return 1 ;; esac/' "$SETUP" > "$NO/setup.sh"
+  HOME="$H" bash "$NO/setup.sh" --preset=minimal < /dev/null > "$OUT" 2> "$ERR"; RUN_CODE=$?
+  assert_exit "keep old reminder" 0 "$RUN_CODE" || ok=1
+  rm -rf "$NO"
+  grep -q '^# mine' "$H/.claude/hooks/notify-file-changed.sh" || { echo "  [FAIL] keep old reminder: the script was replaced"; ok=1; }
+  settings_facts "$H/.claude/settings.json" > "$OUT"
+  assert_out "keep old reminder" "$OUT" '^notify=1 async=\[True\]$' || ok=1
+  assert_out "keep old reminder (the merge ran)" "$OUT" '^ask_repo_delete=1$' || ok=1
+  assert_out "minimal does not wire the stop hook" "$OUT" '^stop_verify=0$' || ok=1
+  record "upgrade of v1.7.1 settings: a kept old reminder stays in the background" "$ok"
+  rm -rf "$H" "$ERR" "$OUT"
+
+  # 9c) A fresh install has the rules, and no async on the reminder.
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0
+  run_setup "$H" "$OUT" "$ERR" --preset=standard --yes
+  settings_facts "$H/.claude/settings.json" > "$OUT"
+  for want in 'ask_repo_delete=1' 'notify=1 async=\[None\]' 'notes=1 old=0' 'stop_verify=0'; do
+    assert_out "fresh standard" "$OUT" "^${want}\$" || ok=1
+  done
+  record "fresh install has the ask rules" "$ok"
+  rm -rf "$H" "$ERR" "$OUT"
+fi
 
 echo ""
 echo "== results: ${PASS} passed, ${FAIL} failed =="

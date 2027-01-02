@@ -44,8 +44,7 @@ Add to your `~/.claude/settings.json`:
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"C:/Users/YourUser/.claude/hooks/notify-file-changed.sh\"",
-            "async": true
+            "command": "bash \"C:/Users/YourUser/.claude/hooks/notify-file-changed.sh\""
           }
         ]
       }
@@ -93,7 +92,7 @@ Add to your `~/.claude/settings.json`:
 Use the full [`settings-template.json`](../examples/settings-template.json) as your base. Customize:
 
 1. Replace all `YourUser` paths with your actual username (Windows: `C:/Users/YourUser/`, macOS: `/Users/youruser/`, Linux: `/home/youruser/`)
-2. Adjust the `allow` list for your stack (remove tools you don't use)
+2. Adjust the `allow` list for your stack (remove tools you don't use), and read the `ask` list: those commands need your approval, or are refused in `dontAsk` mode ([details](SETTINGS-GUIDE.md#the-ask-list))
 3. Edit `block-git-push.sh` to match your protected remote URLs
 4. Review hook paths: ensure they match your OS (forward slashes on all platforms)
 5. `block-git-push.sh` and `pre-commit-secret-scan.sh` are wired twice in the template, once under the `Bash` matcher and once under a `PowerShell` matcher, so a push or commit run through the PowerShell tool is judged the same way. If you copy only the `Bash` block, the PowerShell tool is not guarded. Both hooks read `tool_input.command`, which both tools use.
@@ -166,6 +165,7 @@ Use the full [`settings-template.json`](../examples/settings-template.json) as y
 - 22 natural-language skills (review-full, pr-review, deploy-check, test-check, sprint-plan, diagnose-before-finding, blast-radius, delivery-docs, etc.)
 - `context-budget.sh` warns once at 60% and once at 85% of a context budget (`CONTEXT_BUDGET_TOKENS`, default 200000)
 - Two guards: `agent-write-guard.sh` keeps the read-only agents read-only in every permission mode, and `guard-exit-plan.sh` holds `ExitPlanMode` until the plan carries its self-audit
+- `stop-verify-ran.sh` sends Claude back once when it changed code and ran no check after that
 - Path-scoped rules (database conventions load only when editing schema files)
 - Cross-session memory persistence via git-backed memory system
 - Full lifecycle automation from session start to session end
@@ -223,6 +223,8 @@ Use the full [`settings-template.json`](../examples/settings-template.json) as y
 - No classifier overhead (no extra token cost per action)
 - No risk of classifier blocking a legitimate CI action mid-pipeline
 - CI pipelines should be predictable; `auto` mode's contextual evaluation adds variability
+
+Do not add `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` to these settings without reading [what it does to the permission mode](SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub).
 
 ### What you don't need in CI
 

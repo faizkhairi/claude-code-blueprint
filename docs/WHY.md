@@ -24,7 +24,7 @@ Every component in this blueprint exists because something went wrong without it
 
 **What we learned:** Context compaction is aggressive. You can't rely on prompt-based reminders surviving it. The only reliable approach is to serialize critical state to disk *before* compaction happens, then read it back *after*.
 
-**What we built:** A `PreCompact` command hook (`precompact-state.sh`) that writes a JSON snapshot of working state (active plan, current branch, modified files, cwd) to a temp file and prints instructions for the compaction summary on stdout, which Claude Code uses as summary instructions. After compaction, an inline `SessionStart` hook with the `compact` matcher echoes the recovery steps, which Claude reads as context. (Prompt hooks are not supported on PreCompact or PostCompact, so neither event uses one.) State survives compaction because it's on disk, not in context.
+**What we built:** A `PreCompact` command hook (`precompact-state.sh`) that writes a JSON snapshot of working state (active plan, current branch, modified files, cwd) to `~/.claude/precompact/<session id>.json`, one file for each session, and prints instructions for the compaction summary on stdout, which Claude Code uses as summary instructions. After compaction, an inline `SessionStart` hook with the `compact` matcher echoes the recovery steps, which Claude reads as context. (Prompt hooks are not supported on PreCompact or PostCompact, so neither event uses one.) State survives compaction because it's on disk, not in context.
 
 ---
 
