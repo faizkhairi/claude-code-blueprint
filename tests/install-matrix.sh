@@ -823,6 +823,42 @@ PYASK
   rm -rf "$H" "$ERR" "$OUT" "$OUT.first"
 fi
 
+# v1.10.0: found by running the install as a new user does.
+echo ""
+echo "== v1.10.0: own CLAUDE.md, clean settings, doctor =="
+
+# Without a terminal and without --yes, a file the user wrote is kept.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0
+mkdir -p "$H/.claude"; printf 'my own rules\n' > "$H/.claude/CLAUDE.md"
+run_setup "$H" "$OUT" "$ERR" --preset=standard
+assert_exit "no terminal" 0 "$RUN_CODE" || ok=1
+[ "$(cat "$H/.claude/CLAUDE.md")" = "my own rules" ] || { echo "  [FAIL] no terminal: CLAUDE.md was replaced"; ok=1; }
+assert_out "no terminal says so" "$OUT" 'Kept your CLAUDE\.md' || ok=1
+record "no terminal, no --yes: the reader's CLAUDE.md is kept" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
+
+# A fresh install writes nothing that breaks git, refuses silently or is a placeholder.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0
+run_setup "$H" "$OUT" "$ERR" --preset=full --yes
+assert_exit "fresh full" 0 "$RUN_CODE" || ok=1
+for bad in CLAUDE_CODE_SUBPROCESS_ENV_SCRUB '"__ [A-Z]' YOUR_COMPANY YourUser '"defaultMode"' '"type": *"prompt"'; do
+  assert_no_out "fresh full settings" "$H/.claude/settings.json" "$bad" || ok=1
+done
+record "fresh full install: no env scrub, label rules, placeholders, defaultMode or prompt hook" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
+
+# The doctor names what an older install still carries. uname is faked so the
+# Linux branch runs on every CI system.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0; SHIM="$(new_home)"
+run_setup "$H" "$OUT" "$ERR" --preset=standard --yes
+printf '#!/bin/sh\necho Linux\n' > "$SHIM/uname"; chmod +x "$SHIM/uname"
+printf '{\n  "env": {\n    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1"\n  },\n  "permissions": {\n    "allow": [\n      "__ RUNTIMES __"\n    ]\n  }\n}\n' > "$H/.claude/settings.json"
+PATH="$SHIM:$PATH" run_setup "$H" "$OUT" "$ERR" --doctor
+assert_out "doctor env scrub" "$OUT" '\[WARN\].*CLAUDE_CODE_SUBPROCESS_ENV_SCRUB' || ok=1
+assert_out "doctor label rules" "$OUT" '\[WARN\].*heading lines' || ok=1
+record "doctor warns about the env scrub on Linux and about heading lines kept as rules" "$ok"
+rm -rf "$H" "$ERR" "$OUT" "$SHIM"
+
 # The Quick Start one-liner on the start pages: it installs CLAUDE.md when there is none,
 # keeps a file the reader already has, and leaves nothing behind when the download fails.
 # The command is taken from each page and run against a local web server.

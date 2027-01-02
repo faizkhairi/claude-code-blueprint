@@ -34,7 +34,7 @@ A subagent cannot answer a permission prompt, so for a subagent the two "asks" b
 
 ## Set your blocked push domains
 
-`block-git-push.sh` ships with the placeholder domain `internal.example.com`. Set your own list with the plugin's `blocked_domains` option, space separated:
+`block-git-push.sh` ships with the placeholder domain `internal.example.com`, so it blocks no push to a real server until you add your own address. Set your own list with the plugin's `blocked_domains` option, space separated:
 
 ```
 /plugin configure blueprint-guards@claude-code-blueprint

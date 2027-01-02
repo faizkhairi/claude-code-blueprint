@@ -31,7 +31,7 @@ Active Session
   ├─ SessionStart (compact) ──→ inline recovery steps (read the state file the summary names)
   │
   └─ Stop hooks
-      ├─ Security verification (sonnet model)
+      ├─ Security verification (sonnet model; optional, not installed by setup.sh)
       ├─ stop-verify-ran.sh (code changed, no check ran: back once)
       ├─ session-checkpoint.sh (timestamp breadcrumb)
       └─ cost-tracker.sh (JSONL metrics)

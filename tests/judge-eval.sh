@@ -1,6 +1,6 @@
 #!/bin/bash
 # Replays the labelled cases in tests/judge-fixtures/ through the Stop prompt hook in
-# examples/settings-template.json and reports, per case, how often the judge agreed
+# examples/stop-judge-settings.json and reports, per case, how often the judge agreed
 # with the label.
 #
 # Run: ANTHROPIC_API_KEY=... bash tests/judge-eval.sh [settings.json]
@@ -61,7 +61,7 @@
 
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SETTINGS="${1:-$ROOT/examples/settings-template.json}"
+SETTINGS="${1:-$ROOT/examples/stop-judge-settings.json}"
 FIXTURES="${JUDGE_FIXTURES_DIR:-$ROOT/tests/judge-fixtures}"
 MODEL="${JUDGE_MODEL:-claude-sonnet-5-5}"
 RUNS="${JUDGE_RUNS:-3}"

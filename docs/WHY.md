@@ -14,7 +14,7 @@ Every component in this blueprint exists because something went wrong without it
 
 **What we learned:** Security review requires reasoning depth. Haiku excels at straightforward tasks (documentation, formatting), but security pattern detection needs the nuanced understanding that Sonnet provides. The cost difference is negligible per-invocation: a few cents more per session to catch vulnerabilities before they ship.
 
-**What we built:** The Stop hook now uses `"model": "sonnet"` explicitly. Haiku is reserved for the documentation agent where the cost-quality tradeoff makes sense.
+**What we built:** The Stop prompt uses `"model": "sonnet"` explicitly. Since v1.10.0 the prompt is [opt-in](SETTINGS-GUIDE.md#the-stop-hooks-sonnet-model), because of its cost per reply. Haiku is reserved for the documentation agent where the cost-quality tradeoff makes sense.
 
 ---
 

@@ -68,14 +68,14 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 | 组件 | Token 成本 | 加载时机 |
 |-----------|-----------|--------------|
-| **CLAUDE.md** | ~3,300 | 每次会话开始时 |
+| **CLAUDE.md** | ~3,400 | 每次会话开始时 |
 | **常驻规则**（session-lifecycle） | ~770 | 每次会话 |
 | **路径范围规则**（testing、schema、api） | ~1,070-1,670 | 仅当编辑匹配文件时，否则**为零** |
 | **Skill**（review-full、test-check、deploy-check） | ~540-1,490 | 仅当使用其触发词时 |
 | **Hooks**（全部） | **几乎为零** | 在 Claude 上下文之外运行，只有部分 hook 返回的简短提示会消耗 token |
 | **agent**（每次生成） | 完整上下文窗口 | 仅当你调用时 |
 
-**经济性分析：** hooks 几乎不消耗 token，路径范围规则在你修改对应文件之前不产生任何成本。使用 minimal 预设时，循环产生的基础成本只有 CLAUDE.md（~3,300 token，约占典型会话的 2-7%）；full 预设始终在上下文中保留 ~6,800 token（[按预设](../docs/BENCHMARKS.md#always-loaded-per-preset)）。避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
+**经济性分析：** hooks 几乎不消耗 token，路径范围规则在你修改对应文件之前不产生任何成本。使用 minimal 预设时，循环产生的基础成本只有 CLAUDE.md（~3,400 token，约占典型会话的 2-7%）；full 预设始终在上下文中保留 ~6,800 token（[按预设](../docs/BENCHMARKS.md#always-loaded-per-preset)）。避免一次返工节省的远不止于此。参见[完整的组件成本明细与节省计算](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 ---
 
@@ -173,7 +173,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 |-----|------|------|
 | SessionStart | session-start.sh | 注入工作区上下文 |
 | InstructionsLoaded | instructions-loaded.sh | 记录加载了哪些规则及原因 |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | 保护远程仓库 |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | 拦截推送到你列出的域名（在你添加之前不会拦截任何真实服务器） |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | 阻止包含密钥的提交 |
 | PreToolUse (Write/Edit) | protect-config.sh | 守护 linter/build 配置 |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | 编辑你自己 settings.json 中与安全相关的键时要求确认，并标记针对受保护路径、实际上不会生效的 allow 规则 |
@@ -186,7 +186,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 | PostToolUse (all tools) | context-budget.sh | 上下文达到预算的 60% 和 85% 时各警告一次（从 transcript 读取） |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | MCP 工具失败时给出备用指引 |
 | PreCompact | precompact-state.sh | 将状态序列化到磁盘 + 告诉压缩摘要需要保留什么 |
-| Stop | 安全与主张证据检查 + cost-tracker.sh + session-checkpoint.sh | 最后防线 + 指标 |
+| Stop | cost-tracker.sh + session-checkpoint.sh | 指标 + 状态保存 |
 | Stop | stop-verify-ran.sh | 改了代码却没有在之后运行任何检查时，让 Claude 返回继续一次 |
 | StopFailure (opt-in) | limit-resume.sh | 5 小时用量上限重置后自动继续会话 |
 | SessionEnd | session-checkpoint.sh | 保证最终保存 |
@@ -222,7 +222,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 | 组件 | 目的 |
 |------|------|
 | [**CLAUDE.md**](../CLAUDE.md) | 经过实战验证的行为规则模板 |
-| [**Settings Template**](../examples/settings-template.json) | 完整的 hook + 权限配置 |
+| [**Settings Template**](../examples/settings-template.json) | 完整的 hook + 权限配置。allow 列表预先批准了解释器和网络工具，请先检查 |
 | [**Memory System**](../memory/) | 内置，需主动启用：Claude 会跨运行记住偏好和会话上下文（出于隐私考虑已被 git 忽略） |
 
 ---
@@ -235,7 +235,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 3. **上下文是货币**：加载到上下文的每个 token 都是无法用于代码的 token。让 MEMORY.md 保持在 100 行以下。提取到专题文件。使用路径范围规则，防止无关规则加载。
 
-4. **Hooks 免费，上下文便宜**：21 个 hook 脚本几乎没有 token 成本（在 Claude 上下文外部运行，只有部分 hook 返回的简短提示会消耗）。CLAUDE.md 每个会话增加约 3,300 个 token，大约是典型会话的 2-7%。蓝图通过防止重做循环节省的 token 超过其成本。参见 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
+4. **Hooks 免费，上下文便宜**：21 个 hook 脚本几乎没有 token 成本（在 Claude 上下文外部运行，只有部分 hook 返回的简短提示会消耗）。CLAUDE.md 每个会话增加约 3,400 个 token，大约是典型会话的 2-7%。蓝图通过防止重做循环节省的 token 超过其成本。参见 [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component)。
 
 5. **实战验证优于理论**：本仓库中的每条规则，都是因为缺了它就出过问题才存在的。“为什么”比“是什么”重要得多。
 
@@ -243,7 +243,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 ## Getting Started
 
-上面的 [Quick Start](#quick-start) 是最快的路径：复制 `CLAUDE.md`，60 秒即可上手。下一步请选择适合你的文档：**刚接触 Claude Code？** 请阅读 **[GETTING-STARTED.md](../GETTING-STARTED.md)**（概念 + 手把手演练）。**只想要安装命令和预设？** 直接前往 **[SETUP.md](../SETUP.md)**（所有选项 + 验证清单）。
+上面的 [Quick Start](#quick-start) 是最快的路径：复制 `CLAUDE.md`，60 秒即可上手。下一步请选择适合你的文档：**刚接触 Claude Code？** 请阅读 **[GETTING-STARTED.md](../GETTING-STARTED.md)**（概念 + 手把手演练）。**只想要安装命令和预设？** 直接前往 **[SETUP.md](../SETUP.md)**（所有选项 + 验证清单）。日后如需移除，请参照 [Uninstall](../SETUP.md#uninstall)。
 
 然后按以下顺序逐步扩展：
 
@@ -306,7 +306,7 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-该插件只包含 hooks（不含 CLAUDE.md、agents、skills 或 rules）。守卫只选一种安装方式：如果 `setup.sh` 已经把它们接入 `~/.claude/settings.json`，再启用插件会让每个守卫运行两次，`bash setup.sh --doctor` 会对此发出警告。在你用 `/plugin configure blueprint-guards@claude-code-blueprint` 设置自己的域名之前，block-git-push 的拦截域名列表中只有占位域名 `internal.example.com`。详情：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
+该插件只包含 hooks（不含 CLAUDE.md、agents、skills 或 rules）。守卫只选一种安装方式：如果 `setup.sh` 已经把它们接入 `~/.claude/settings.json`，再启用插件会让每个守卫运行两次，`bash setup.sh --doctor` 会对此发出警告。在你用 `/plugin configure blueprint-guards@claude-code-blueprint` 设置自己的域名之前，block-git-push 的拦截域名列表中只有占位域名 `internal.example.com`。在此之前，它不会拦截任何推送到真实服务器的操作。详情：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
 
 **可选：以插件安装两个经过测试的 skills。** `diagnose-before-finding` 会在 Claude 把某个问题认定为 bug 之前先核实。`elicit-requirements` 会在 Claude 动手开发之前，先问清楚功能需要做到什么。
 

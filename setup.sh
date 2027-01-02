@@ -7,7 +7,7 @@ set -euo pipefail
 # https://github.com/faizkhairi/claude-code-blueprint
 # ============================================================
 
-VERSION="1.9.2"
+VERSION="1.10.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
@@ -798,6 +798,14 @@ offer_claude_md() {
     return
   fi
 
+  # confirm() answers Yes when there is no terminal, for example when an AI agent
+  # runs the installer. A CLAUDE.md the user wrote is not replaced on that Yes.
+  local own="${CLAUDE_DIR}/CLAUDE.md"
+  if [ -e "$own" ] && [ "$AUTO_YES" != true ] && ! [ -t 0 ] && ! diff -q "${SCRIPT_DIR}/CLAUDE.md" "$own" >/dev/null 2>&1; then
+    log_skip "Kept your CLAUDE.md (no terminal to ask). Add --yes to replace it; a backup is made."
+    return
+  fi
+
   if confirm "Copy CLAUDE.md to ${CLAUDE_DIR}/CLAUDE.md (applies to every project)?"; then
     safe_copy "${SCRIPT_DIR}/CLAUDE.md" "${CLAUDE_DIR}/CLAUDE.md" "claudemd"
     log_info "CLAUDE.md is global: its four behavioral rules now apply to every project you open."
@@ -825,7 +833,7 @@ replace_placeholders() {
   echo ""
   log_info "Memory persistence is an opt-in feature."
   log_info "When enabled, Claude remembers preferences, decisions, and session"
-  log_info "context across sessions on this machine. Memory lives in ./memory/"
+  log_info "context across sessions on this machine. Memory lives in ${SCRIPT_DIR}/memory/"
   log_info "Session, reminders, and diary are git-ignored (won't leak if you push"
   log_info "your fork); preferences/identity/decisions stay tracked by default."
   echo ""
@@ -903,12 +911,6 @@ replace_placeholders() {
       sed_inplace "s|{MEMORY_MD_PATH}|${memory_md_path}|g" "$file" 2>/dev/null || true
     done
   done
-
-  # Fix settings.json paths
-  if [ -f "${CLAUDE_DIR}/settings.json" ]; then
-    sed_inplace "s|C:/Users/YourUser|${claude_config_path%/.claude}|g" "${CLAUDE_DIR}/settings.json" 2>/dev/null || true
-    sed_inplace "s|/Users/youruser|${HOME}|g" "${CLAUDE_DIR}/settings.json" 2>/dev/null || true
-  fi
 
   log_ok "Placeholder variables replaced"
 }
@@ -1117,11 +1119,29 @@ except (SyntaxError, ValueError, OSError) as e:
     fi
   fi
 
+  doctor_old_settings "${CLAUDE_DIR}/settings.json"
+
   echo ""
   echo "  Result: ${DOCTOR_FAILS} FAIL, ${DOCTOR_WARNS} WARN"
   if [ "$DOCTOR_FAILS" -gt 0 ]; then
     echo "  See TROUBLESHOOTING.md, \"Run the doctor first\", for what each FAIL means."
   fi
+}
+
+# doctor_old_settings <settings>: what an install before v1.10.0 left in settings.json.
+# A merge only adds entries, so re-running the installer does not remove these.
+doctor_old_settings() {
+  local f="$1" os
+  [ -f "$f" ] || return 0
+  os="$(detect_os)"
+  if { [ "$os" = linux ] || [ "$os" = windows-wsl ]; } &&
+    grep -qE '"CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"[[:space:]]*:[[:space:]]*"?(1|true)' "$f"; then
+    doc_warn "settings.json sets CLAUDE_CODE_SUBPROCESS_ENV_SCRUB. On Linux this can make git add -A fail, leave empty files in your project and ignore your permission mode. Remove that line unless you need it (docs/SETTINGS-GUIDE.md)."
+  fi
+  if grep -qE '^[[:space:]]*"__ [A-Z][^"]*__",?[[:space:]]*$' "$f"; then
+    doc_warn "settings.json has heading lines such as \"__ RUNTIMES __\" inside a permission list. Claude Code reads them as rules; delete those lines."
+  fi
+  return 0
 }
 
 # doctor_settings_report <settings>: one tab-separated line per finding about the

@@ -76,7 +76,7 @@ A `-c` pair from the command is not passed on to the guards' own git calls, so `
 
 ### The list of blocked domains
 
-`block-git-push.sh` blocks the domains in its `BLOCKED_DOMAINS` line. With the [guards plugin](../plugins/blueprint-guards/README.md), the `blocked_domains` option reaches the script as `CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS`. When that names at least one domain, it replaces the list.
+`block-git-push.sh` blocks the domains in its `BLOCKED_DOMAINS` line. The line ships with `internal.example.com`, so it blocks no push to a real server until you add your own. With the [guards plugin](../plugins/blueprint-guards/README.md), the `blocked_domains` option reaches the script as `CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS`. When that names at least one domain, it replaces the list.
 
 ## The read-only agent guard
 

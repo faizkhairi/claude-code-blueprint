@@ -68,14 +68,14 @@ Cada arquivo que você copia é um custo recorrente de contexto por sessão. Aqu
 
 | Componente | Custo em tokens | Quando é carregado |
 |-----------|-----------|---------------|
-| **CLAUDE.md** | ~3300 | No início de toda sessão |
+| **CLAUDE.md** | ~3400 | No início de toda sessão |
 | **Uma regra sempre ativa** (session-lifecycle) | ~770 | Em toda sessão |
 | **Uma regra com escopo de caminho** (testing, schema, api) | ~1070-1670 | Somente ao editar arquivos correspondentes, senão **zero** |
 | **Uma skill** (review-full, test-check, deploy-check) | ~540-1490 | Somente quando a frase de ativação é usada |
 | **Hooks** (todos eles) | **Quase zero** | Rodam fora do contexto do Claude; só as notas curtas que alguns devolvem consomem tokens |
 | **Um agent** (por execução) | Janela de contexto completa | Somente quando você o aciona |
 
-**A economia:** hooks quase não custam tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3300 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6800 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
+**A economia:** hooks quase não custam tokens, e regras com escopo de caminho não custam nada até você tocar em um arquivo correspondente. Com o preset minimal, a base recorrente é só o CLAUDE.md (~3400 tokens, cerca de 2-7% de uma sessão típica); o preset full mantém ~6800 tokens no contexto ([por preset](../docs/BENCHMARKS.md#always-loaded-per-preset)). Um único retrabalho evitado economiza muito mais do que isso. Veja o [detalhamento completo e a conta da economia](../docs/BENCHMARKS.md#token-cost-per-component).
 
 ---
 
@@ -173,7 +173,7 @@ Veja [skills/README.md](../skills/README.md) para personalização e configuraç
 |-------|------|---------|
 | SessionStart | session-start.sh | Injeta o contexto do workspace |
 | InstructionsLoaded | instructions-loaded.sh | Registra quais regras foram carregadas e por quê |
-| PreToolUse (Bash, PowerShell) | block-git-push.sh | Protege repositórios remotos |
+| PreToolUse (Bash, PowerShell) | block-git-push.sh | Bloqueia push para os domínios que você listar (nenhum servidor real é bloqueado até você adicionar um) |
 | PreToolUse (Bash, PowerShell) | pre-commit-secret-scan.sh | Bloqueia commits que contêm segredos |
 | PreToolUse (Write/Edit) | protect-config.sh | Protege configs de linter e de build |
 | PreToolUse (Write/Edit) | protect-claude-settings.sh | Pede confirmação para edições nas chaves de segurança do seu próprio settings.json e sinaliza regras allow sem efeito para caminhos protegidos |
@@ -186,7 +186,7 @@ Veja [skills/README.md](../skills/README.md) para personalização e configuraç
 | PostToolUse (todas as ferramentas) | context-budget.sh | Avisa uma vez em 60% e 85% do orçamento de contexto, lido a partir do transcript |
 | PostToolUseFailure (MCP) | mcp-failure-hint.sh | Orientação de fallback quando uma ferramenta MCP falha |
 | PreCompact | precompact-state.sh | Serializa o estado em disco + diz ao resumo da compactação o que manter |
-| Stop | verificação de segurança e de evidências das afirmações + cost-tracker.sh + session-checkpoint.sh | Última linha de defesa + métricas |
+| Stop | cost-tracker.sh + session-checkpoint.sh | Métricas + salvamento de estado |
 | Stop | stop-verify-ran.sh | Manda o Claude de volta uma vez quando ele alterou código e não rodou nenhuma verificação depois |
 | StopFailure (opcional) | limit-resume.sh | Retoma a sessão sozinha depois que o limite de uso de 5 horas é renovado |
 | SessionEnd | session-checkpoint.sh | Salvamento final garantido |
@@ -222,7 +222,7 @@ Veja [rules/README.md](../rules/README.md) para criar regras personalizadas.
 | Componente | Finalidade |
 |-----------|---------|
 | [**CLAUDE.md**](../CLAUDE.md) | Template de regras de comportamento validadas em projetos reais |
-| [**Template de settings**](../examples/settings-template.json) | Configuração completa de hooks + permissões |
+| [**Template de settings**](../examples/settings-template.json) | Configuração completa de hooks + permissões. A lista allow pré-aprova interpretadores e ferramentas de rede, então revise-a |
 | [**Sistema de memória**](../memory/) | Opcional e já incluído: o Claude lembra preferências e o contexto das sessões entre execuções (ignorado pelo git, por privacidade) |
 
 ---
@@ -235,7 +235,7 @@ Veja [rules/README.md](../rules/README.md) para criar regras personalizadas.
 
 3. **Contexto vale ouro**: cada token carregado no contexto é um token que não está disponível para o seu código. Mantenha o MEMORY.md abaixo de 100 linhas. Extraia o resto para arquivos de tópico. Use regras com escopo de caminho para que regras irrelevantes não sejam carregadas.
 
-4. **Hooks são de graça, contexto é barato**: os 21 scripts de hook quase não custam tokens (rodam fora do contexto do Claude, e só as notas curtas que alguns devolvem consomem algum). O CLAUDE.md adiciona ~3300 tokens por sessão, cerca de 2-7% de uma sessão típica. O blueprint economiza mais tokens do que custa, ao evitar ciclos de retrabalho. Veja [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
+4. **Hooks são de graça, contexto é barato**: os 21 scripts de hook quase não custam tokens (rodam fora do contexto do Claude, e só as notas curtas que alguns devolvem consomem algum). O CLAUDE.md adiciona ~3400 tokens por sessão, cerca de 2-7% de uma sessão típica. O blueprint economiza mais tokens do que custa, ao evitar ciclos de retrabalho. Veja [BENCHMARKS.md](../docs/BENCHMARKS.md#token-cost-per-component).
 
 5. **Prática acima da teoria**: toda regra deste repositório existe porque algo deu errado sem ela. O "porquê" importa mais do que "o quê".
 
@@ -243,7 +243,7 @@ Veja [rules/README.md](../rules/README.md) para criar regras personalizadas.
 
 ## Getting Started
 
-O [Quick Start](#quick-start) acima é o caminho rápido: copie o `CLAUDE.md` e, em 60 segundos, está tudo funcionando. Para o próximo passo, escolha o documento que combina com você: **está começando no Claude Code?** Leia o **[GETTING-STARTED.md](../GETTING-STARTED.md)** (conceitos + um passo a passo guiado). **Só quer os comandos de instalação e os presets?** Vá direto ao **[SETUP.md](../SETUP.md)** (todas as opções + uma checklist de verificação).
+O [Quick Start](#quick-start) acima é o caminho rápido: copie o `CLAUDE.md` e, em 60 segundos, está tudo funcionando. Para o próximo passo, escolha o documento que combina com você: **está começando no Claude Code?** Leia o **[GETTING-STARTED.md](../GETTING-STARTED.md)** (conceitos + um passo a passo guiado). **Só quer os comandos de instalação e os presets?** Vá direto ao **[SETUP.md](../SETUP.md)** (todas as opções + uma checklist de verificação). Para remover depois, siga [Uninstall](../SETUP.md#uninstall).
 
 Depois, avance para o resto nesta ordem:
 
@@ -306,7 +306,7 @@ Este blueprint foi pensado como uma **configuração independente**; nenhum plug
 /plugin install blueprint-guards@claude-code-blueprint
 ```
 
-O plugin traz apenas hooks: sem CLAUDE.md, agents, skills nem rules. Escolha um único caminho para as proteções: se o `setup.sh` já as ligou no `~/.claude/settings.json`, ativar também o plugin faz cada proteção rodar duas vezes, e o `bash setup.sh --doctor` avisa sobre isso. A lista de domínios bloqueados do block-git-push contém apenas o placeholder `internal.example.com` até você definir a sua com `/plugin configure blueprint-guards@claude-code-blueprint`. Detalhes: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
+O plugin traz apenas hooks: sem CLAUDE.md, agents, skills nem rules. Escolha um único caminho para as proteções: se o `setup.sh` já as ligou no `~/.claude/settings.json`, ativar também o plugin faz cada proteção rodar duas vezes, e o `bash setup.sh --doctor` avisa sobre isso. A lista de domínios bloqueados do block-git-push contém apenas o placeholder `internal.example.com` até você definir a sua com `/plugin configure blueprint-guards@claude-code-blueprint`. Até lá, ele não bloqueia nenhum push para um servidor real. Detalhes: [plugins/blueprint-guards](../plugins/blueprint-guards/README.md).
 
 **Opcional: dois skills testados como plugin.** `diagnose-before-finding` verifica um achado antes de o Claude chamá-lo de bug. `elicit-requirements` pergunta o que uma funcionalidade precisa fazer antes de o Claude construí-la.
 

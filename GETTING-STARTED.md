@@ -135,12 +135,12 @@ The short answer: **barely.** Here's why:
 | Component | Token Cost | When It Loads |
 |-----------|-----------|---------------|
 | **Hooks** (all 21) | **Almost none** | External shell scripts; only the short notes some of them send back use tokens |
-| **CLAUDE.md** | ~3,300 tokens | Once at session start (stays in context) |
+| **CLAUDE.md** | ~3,400 tokens | Once at session start (stays in context) |
 | **Rules** | ~270-1,670 each | Only when editing matching files (path-scoped) |
 | **Skills** | ~220-2,510 each | Only when you trigger them |
 | **Agents** | Varies (new context per spawn) | Only when explicitly invoked |
 
-For perspective: a typical 30-turn coding session uses 50,000-200,000+ tokens. The blueprint adds ~3,300 tokens (~2-7% overhead). Meanwhile, one prevented wrong-approach-then-redo cycle saves 5,000-20,000 tokens. **The blueprint saves more than it costs.**
+For perspective: a typical 30-turn coding session uses 50,000-200,000+ tokens. The blueprint adds ~3,400 tokens (~2-7% overhead). Meanwhile, one prevented wrong-approach-then-redo cycle saves 5,000-20,000 tokens. **The blueprint saves more than it costs.**
 
 **Subscription users (Pro, Max):** Start with CLAUDE.md + hooks (the Minimal preset). Hooks are free. CLAUDE.md is a tiny fraction of your usage. When you want more, the `core` preset is a sensible next step: a curated set of review/test/deploy skills and two path-scoped rules, without the full specialist ecosystem.
 
@@ -274,11 +274,11 @@ Read [WHY.md](docs/WHY.md) to understand why each component exists. This is wher
 
 ### 4. Too Many Permissions
 **Mistake:** Allowing everything in `settings.json` so Claude never asks for permission.
-**Fix:** Start restrictive, add permissions as needed. Keep an `ask` list for commands that are hard to undo, such as `gh repo delete` or `git reset --hard`: it wins over a broad `allow` rule. The settings template has one ([how it works](docs/SETTINGS-GUIDE.md#the-ask-list)). Use `"defaultMode": "dontAsk"` only after you trust your hooks to catch mistakes.
+**Fix:** Start restrictive, add permissions as needed. Keep an `ask` list for commands that are hard to undo, such as `gh repo delete` or `git reset --hard`: it wins over a broad `allow` rule. The settings template has one ([how it works](docs/SETTINGS-GUIDE.md#the-ask-list)). Its `allow` list pre-approves interpreters and network tools (`python3`, `node`, `curl`, `docker`, `gh`, `npx`), so trim it to what you use. The `ask` rules are a guard against mistakes, not a sandbox. Use `"defaultMode": "dontAsk"` only after you trust your hooks to catch mistakes.
 
-### 5. Ignoring the Stop Hook
-**Mistake:** Not having a security check on every response.
-**Fix:** Add the Stop hook from [settings-template.json](examples/settings-template.json). It reads the final message of each turn and flags injection in code it contains, a credential written out literally, and a claim of done or passing that the message does not back with its own evidence.
+### 5. Trusting "Done" Without a Check
+**Mistake:** Accepting "done" or "fixed" with no command and no result.
+**Fix:** Ask for the command and its output. The full preset installs `stop-verify-ran.sh`, which sends Claude back once when it changed code and ran no check after that. There is also an optional Stop judge in [examples/stop-judge-settings.json](examples/stop-judge-settings.json). It reads the final message of each turn and flags injection in code it contains, a credential written out literally, and a claim of done or passing with no evidence. It costs one Sonnet call per reply, so it is off by default.
 
 ### 6. Not Using Agents for Review
 **Mistake:** Asking Claude to review its own code in the same context window.
@@ -352,7 +352,7 @@ You type a message
   ├─ Before tool use → PreToolUse hooks fire (can block dangerous actions)
   ├─ After tool use → PostToolUse hooks fire (can remind you to verify)
   │
-  └─ After response → Stop hooks fire (security check, cost tracking)
+  └─ After response → Stop hooks fire (code-change check, cost tracking)
 ```
 
 ---
@@ -527,7 +527,7 @@ Two parts of the blueprint ship as plugins. The first is `blueprint-guards`, whi
 
 - **Pick one path.** Plugin hooks merge with the hooks in your settings files, and a plugin's copy of a hook is not deduplicated against yours. If `setup.sh` already wired a guard, enabling the plugin runs it twice. `bash setup.sh --doctor` warns when it finds both.
 - **Updates are your call.** Third-party marketplaces do not auto-update by default. When you want the latest guards, run `claude plugin marketplace update claude-code-blueprint`, then `claude plugin update blueprint-guards@claude-code-blueprint`, and restart.
-- **Blocked push domains** come from the plugin's `blocked_domains` option: `/plugin configure blueprint-guards@claude-code-blueprint`.
+- **Blocked push domains** come from the plugin's `blocked_domains` option: `/plugin configure blueprint-guards@claude-code-blueprint`. Until you set it, the guard blocks no push to a real server.
 
 See [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
 
@@ -708,7 +708,7 @@ If you're adopting this blueprint across a team (startup, company, open source p
 
 1. **Fork this blueprint** (or your team's adapted version) as a reference
 2. **Copy hooks** from the blueprint to `~/.claude/hooks/` on the developer's machine
-3. **Copy settings-template.json** to `~/.claude/settings.json` and customize paths (especially `additionalDirectories`)
+3. **Copy settings-template.json** to `~/.claude/settings.json`, trim the `allow` list, and add your own address to `BLOCKED_DOMAINS` in `block-git-push.sh` (until then it blocks no push to a real server)
 4. **Set up Claude Code access**: each developer signs in with their own Claude subscription, or sets their own Anthropic API key
 
 ### Permission Modes for Teams

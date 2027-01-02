@@ -95,7 +95,7 @@ Use `deny` in place of `ask` to refuse the usual push commands outright. Either 
 
 ## 4. Block a whole server or repository
 
-Some remotes should never get a push from Claude, for example a server where each push starts a deploy. [block-git-push.sh](../../hooks/block-git-push.sh) is a Claude Code hook for that: a script Claude Code runs before each command. It works out where a push really goes, including through `git -C`, `cd` and `bash -c`, and blocks it when the remote's address contains text on your list.
+Some remotes should never get a push from Claude, for example a server where each push starts a deploy. [block-git-push.sh](../../hooks/block-git-push.sh) is a Claude Code hook for that: a script Claude Code runs before each command. It works out where a push really goes, including through `git -C`, `cd` and `bash -c`, and blocks it when the remote's address contains text on your list. The list ships with the example `internal.example.com`, so it blocks no push to a real server until you add your own address.
 
 Install it with the [guards plugin](../../plugins/blueprint-guards/README.md), which brings three other guards with it. Skip this if you already ran this repo's `setup.sh`, and edit the `BLOCKED_DOMAINS` line in `~/.claude/hooks/block-git-push.sh` instead:
 

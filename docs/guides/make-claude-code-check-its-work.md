@@ -96,9 +96,9 @@ It cannot tell a passing test from a failing one, and it does not see files chan
 
 ## 3. Check the claim as well as the code
 
-Tests say nothing about "I updated the docs" or "it is deployed". The [settings template](../../examples/settings-template.json) in this repo has a second kind of `Stop` hook: a prompt that reads Claude's last message and objects when it claims something is done without showing evidence.
+Tests say nothing about "I updated the docs" or "it is deployed". This repo has a second kind of `Stop` hook in [stop-judge-settings.json](../../examples/stop-judge-settings.json): a prompt that reads Claude's last message and objects when it claims something is done without showing evidence. `setup.sh` does not install it.
 
-It makes one Sonnet call after every reply, so it costs usage. Start with section 2 and add this if unproven claims still get through. Copy only the entry with `"type": "prompt"` from the template's `Stop` list into the `hooks` list of your own `Stop` entry. Do not copy the whole file, which changes the permission mode and expects other scripts.
+It makes one Sonnet call after every reply, so it costs usage. Start with section 2 and add this if unproven claims still get through. Copy only the entry with `"type": "prompt"` from that file's `Stop` list into the `hooks` list of your own `Stop` entry.
 
 With both in place, the prompt can send Claude back when the tests passed. The test hook then lets Claude stop without testing what it changed after that.
 

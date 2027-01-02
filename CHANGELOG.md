@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.10.0] - 2027-01-03
+
+### Upgrade notes
+- `setup.sh` only adds to an existing `settings.json`. Yours keeps what an earlier install put there: the environment scrub, the `"__ HEADING __"` lines, the per-reply `Stop` prompt and `"defaultMode": "dontAsk"`. Delete what you do not want.
+- `./setup.sh --doctor` warns about the heading lines, and on Linux and WSL about the environment scrub. It does not warn about the `Stop` prompt or `defaultMode`.
+
+### Changed
+- `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` is opt-in. On Linux it can make `git add -A` fail and leave empty files in your project. It also makes `claude -p` ignore the permission mode. It does hide API keys from hooks and commands. See [the settings guide](docs/SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub).
+- The per-reply `Stop` prompt is opt-in. It costs one Sonnet call for each reply. Turn it on with [examples/stop-judge-settings.json](examples/stop-judge-settings.json).
+- The settings template no longer sets `defaultMode`, `autoMode` or `additionalDirectories`, so a new install asks before an action that no rule covers.
+- The `"__ HEADING __"` lines are gone from the `allow` list. Claude Code read them as rules.
+- `CLAUDE.md` says what to do when nobody can answer, as in a headless run: write the plan in the reply, carry it out, and still stop before anything that cannot be undone. The added text moves the published cost of `CLAUDE.md` from ~3,300 to ~3,400 tokens.
+
+### Added
+- [Uninstall steps](SETUP.md#uninstall).
+- [Test results against plain Claude Code](docs/BENCHMARKS.md#tests-against-plain-claude-code), measured on v1.9.2, and the jobs and a runner in [tests/trap-evals](tests/trap-evals/README.md).
+
+### Fixed
+- Run without a terminal and without `--yes`, `setup.sh` replaced your own `CLAUDE.md`. It now keeps it.
+- The installer now prints the full path of the blueprint's memory folder.
+- The overview card, the social card and the walkthrough no longer say that the project is not a plugin, and the architecture card no longer shows the `Stop` security check.
+- The docs now say that the push guard blocks no push to a real server until you add your own address, and that the `allow` list pre-approves interpreters and network tools.
+
 ## [1.9.2] - 2027-01-02
 
 ### Fixed
@@ -367,7 +390,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...v1.9.0

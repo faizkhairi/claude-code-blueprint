@@ -79,27 +79,27 @@ Add to your `~/.claude/settings.json`:
 
 | Source | Destination | Purpose |
 |--------|-------------|---------|
-| [`hooks/block-git-push.sh`](../hooks/block-git-push.sh) | `~/.claude/hooks/` | Protect specific remotes from accidental pushes |
+| [`hooks/block-git-push.sh`](../hooks/block-git-push.sh) | `~/.claude/hooks/` | Block pushes to the remotes you list (blocks no real server until you add one) |
 | [`hooks/cost-tracker.sh`](../hooks/cost-tracker.sh) | `~/.claude/hooks/` | Track token spending to JSONL |
 | [`hooks/session-checkpoint.sh`](../hooks/session-checkpoint.sh) | `~/.claude/hooks/` | Crash recovery timestamps |
 | [`hooks/post-commit-review.sh`](../hooks/post-commit-review.sh) | `~/.claude/hooks/` | Post-commit review reminders |
 | [`agents/verify-plan.md`](../agents/verify-plan.md) | `~/.claude/agents/` | 7-point mechanical plan verification |
 | [`agents/code-reviewer.md`](../agents/code-reviewer.md) | `~/.claude/agents/` | Independent code review agent |
-| [`examples/settings-template.json`](../examples/settings-template.json) | `~/.claude/settings.json` | Full settings (customize paths + permissions) |
+| [`examples/settings-template.json`](../examples/settings-template.json) | `~/.claude/settings.json` | Full settings (review the permissions) |
 
 ### Settings
 
 Use the full [`settings-template.json`](../examples/settings-template.json) as your base. Customize:
 
-1. Replace all `YourUser` paths with your actual username (Windows: `C:/Users/YourUser/`, macOS: `/Users/youruser/`, Linux: `/home/youruser/`)
-2. Adjust the `allow` list for your stack (remove tools you don't use), and read the `ask` list: those commands need your approval, or are refused in `dontAsk` mode ([details](SETTINGS-GUIDE.md#the-ask-list))
-3. Edit `block-git-push.sh` to match your protected remote URLs
+1. Hook commands use `$HOME`, so there is no username to replace
+2. Adjust the `allow` list for your stack (remove tools you don't use), and read the `ask` list: those commands need your approval, or are refused in `dontAsk` mode ([details](SETTINGS-GUIDE.md#the-ask-list)). The `allow` list pre-approves interpreters and network tools (`python3`, `node`, `curl`, `docker`, `gh`, `npx`), so the `ask` rules are a guard against mistakes, not a sandbox
+3. Add your own address to `BLOCKED_DOMAINS` in `block-git-push.sh`. Until you do, it blocks no push to a real server
 4. Review hook paths: ensure they match your OS (forward slashes on all platforms)
 5. `block-git-push.sh` and `pre-commit-secret-scan.sh` are wired twice in the template, once under the `Bash` matcher and once under a `PowerShell` matcher, so a push or commit run through the PowerShell tool is judged the same way. If you copy only the `Bash` block, the PowerShell tool is not guarded. Both hooks read `tool_input.command`, which both tools use.
 
 ### What you get (beyond Minimal)
 
-- Git push protection for specific remotes
+- Git push protection for the remotes you list
 - Token spending tracked to `~/.claude/metrics/costs.jsonl`
 - Session checkpoints for crash recovery
 - Post-commit review reminders with high-risk file detection
@@ -190,7 +190,7 @@ Use the full [`settings-template.json`](../examples/settings-template.json) as y
 | Source | Destination | Purpose |
 |--------|-------------|---------|
 | [`CLAUDE.md`](../CLAUDE.md) | Project root | Rules for the CI agent |
-| [`hooks/block-git-push.sh`](../hooks/block-git-push.sh) | CI environment | Prevent pushes to protected branches |
+| [`hooks/block-git-push.sh`](../hooks/block-git-push.sh) | CI environment | Block pushes to the servers you list in `BLOCKED_DOMAINS` (none until you add one) |
 
 ### Settings
 

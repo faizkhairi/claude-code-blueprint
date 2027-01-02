@@ -89,6 +89,8 @@ ALWAYS enter plan mode (EnterPlanMode) before making any non-trivial changes, ev
 
 If the user asks for non-trivial changes without requesting plan mode: enter plan mode proactively, design the approach, get user approval, and only then execute. The user prefers human review before execution: Plan -> Review -> Execute.
 
+When nobody can answer, as in a headless or scripted run, write the plan in your reply and carry it out. Still stop before anything that cannot be undone.
+
 ## Verify-Before-Exit-Plan (Before Exiting Plan Mode)
 
 Before calling ExitPlanMode, run these mechanical checks on your own plan. Do NOT skip them: tunnel vision during planning causes the most wasted review cycles.
