@@ -224,6 +224,8 @@ Use the full [`settings-template.json`](../examples/settings-template.json) as y
 - No risk of classifier blocking a legitimate CI action mid-pipeline
 - CI pipelines should be predictable; `auto` mode's contextual evaluation adds variability
 
+Do not add `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` to these settings without reading [what it does to the permission mode](SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub).
+
 ### What you don't need in CI
 
 - Cost tracker (use Anthropic's billing dashboard instead)

@@ -68,6 +68,8 @@ These live under the `"env"` key in `settings.json` and control Claude Code's ru
 
 **Who needs it:** Everyone running MCP servers or custom hooks. Minimal risk to enable, since your hooks and MCP servers almost never need your Anthropic API key.
 
+**Side effect in headless runs:** with this variable set, `claude -p` starts in `default` mode and ignores `defaultMode` and `--permission-mode`. We measured this on Claude Code 2.1.358, and the environment variable docs did not mention it. Your `allow` list still works. A command that would need an answer is refused, because nobody is there to give one. We did not test interactive sessions. If a pipeline needs its own permission mode, leave this variable out of the settings it uses. That also leaves your API keys visible to hooks, MCP servers and Bash commands.
+
 ### CLAUDE_CODE_NO_FLICKER
 
 ```json
@@ -199,7 +201,7 @@ The auto mode classifier (Sonnet 5 by default, configurable with `CLAUDE_CODE_AU
 **Recommendation:**
 - **New users:** Don't set this. Use the default mode until you trust your setup.
 - **Power users with hooks:** `"auto"` is the sweet spot: intelligent safety without prompt fatigue. The allow list becomes a performance optimization, not a security boundary.
-- **CI/CD pipelines:** `"dontAsk"` is still better here: predictable behavior, no classifier overhead.
+- **CI/CD pipelines:** `"dontAsk"` is still better here: predictable behavior, no classifier overhead. It has no effect in `claude -p` while [`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`](#claude_code_subprocess_env_scrub) is set.
 - **Teams:** See [GETTING-STARTED.md](../GETTING-STARTED.md#setting-up-for-teams).
 
 ### autoMode.environment
@@ -277,7 +279,7 @@ The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with a
 | **Publish and deploy** | `npm`, `pnpm` and `yarn publish`, `npm unpublish`, `vercel --prod`, `promote`, `remove` and `env rm` |
 | **Permissions** | `chmod` with `777` |
 
-What happens depends on the mode. In `dontAsk`, the template's default, a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included.
+What happens depends on the mode. In `dontAsk`, which the template sets, a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included. In a headless run (`claude -p`) nobody can answer, so the command is refused there too. The template's `dontAsk` does not apply in headless runs, [because of another setting](#claude_code_subprocess_env_scrub).
 
 **To allow one for good,** move its exact rule from `ask` to `allow`. `setup.sh` adds a rule only when it is in none of your three lists, so a rule you only delete comes back on the next run.
 

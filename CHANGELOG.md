@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [1.8.0] - 2027-01-02
 
 ### Added
-- The settings template has an `ask` list: 44 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In the template's `dontAsk` mode they are now refused; in the other modes Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
+- The settings template has an `ask` list: 44 rules for commands that are hard to undo, such as `gh repo delete`, `git restore .`, `docker volume rm` and `npm publish`. Most of them used to run without a question, because the template allows `gh`, `docker`, `npm` and several git commands with any arguments. In `dontAsk` mode and in headless runs they are now refused; otherwise Claude Code asks you first. This catches ordinary mistakes and is not a security boundary. See [the ask list](docs/SETTINGS-GUIDE.md#the-ask-list).
 - `hooks/stop-verify-ran.sh`: when Claude changed a code file and ran no test, build, lint or type check after that, it is sent back once. Set `STOP_VERIFY_EXTRA` for a check command it does not know. Full preset only.
 
 ### Changed
@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 - `notify-file-changed.sh` runs in the foreground, so its reminder reaches Claude in the same turn and not one turn later. It now covers Python, shell, Go, Rust, Java, C#, PHP, Ruby, SQL and more. `setup.sh` removes `"async": true` from an existing entry, but only when the new script is installed.
 - `precompact-state.sh` writes one file for each session in `~/.claude/precompact/`, so two sessions no longer overwrite each other. Its own files there are deleted after 14 days. The old shared file, `~/.claude/precompact-state.json`, is removed after the first new snapshot, so point any hook or note of yours that reads it to the file the summary names.
 - The docs say that hooks cost almost no tokens, where they said zero. The short notes that some hooks send back do use tokens.
+- The settings guide explains that `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`, which the template sets, makes `claude -p` ignore the template's `dontAsk` mode.
 
 ### Removed
 - The template no longer allows commands that start with `DATABASE_URL`, `NPM_TOKEN` or `API_KEY` in advance. An upgrade does not remove them from your own file.

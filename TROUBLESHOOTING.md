@@ -246,6 +246,7 @@ This rule only loads when Claude is working with files under `server/` or `prism
 - `"defaultMode": "dontAsk"` + tool in `allow` list = executes silently
 - `"defaultMode": "dontAsk"` + tool NOT in `allow` list = still blocked
 - Default mode (no `defaultMode` set) = asks for everything not in `allow` list
+- `claude -p` with `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` set = default mode, whatever `defaultMode` says ([details](docs/SETTINGS-GUIDE.md#claude_code_subprocess_env_scrub))
 
 See [SETTINGS-GUIDE.md](docs/SETTINGS-GUIDE.md#defaultmode) for the full explanation.
 
