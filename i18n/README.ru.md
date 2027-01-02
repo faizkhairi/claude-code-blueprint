@@ -309,7 +309,7 @@ mkdir -p ~/.claude && curl -o ~/.claude/CLAUDE.md https://raw.githubusercontent.
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install blueprint-skills@claude-code-blueprint
+/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
 ```
 
 Внутри только эти два skills в виде простого текста: без hooks, скриптов и серверов. Если `setup.sh` уже скопировал эти skills, не ставьте плагин, иначе Claude Code покажет каждый из них дважды. Результаты тестов: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).

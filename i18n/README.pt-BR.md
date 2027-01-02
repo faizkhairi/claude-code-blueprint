@@ -309,7 +309,7 @@ O plugin traz apenas hooks: sem CLAUDE.md, agents, skills nem rules. Escolha um 
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install blueprint-skills@claude-code-blueprint
+/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
 ```
 
 Ele contém só os dois skills em texto puro: sem hooks, scripts ou servidores. Se o `setup.sh` já copiou esses skills, não instale o plugin, ou o Claude Code vai listar cada um duas vezes. Resultados dos testes: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).

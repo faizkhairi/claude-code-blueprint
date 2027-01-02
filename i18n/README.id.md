@@ -309,7 +309,7 @@ Plugin ini hanya membawa hooks: tanpa CLAUDE.md, agents, skills, atau rules. Pil
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install blueprint-skills@claude-code-blueprint
+/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
 ```
 
 Isinya hanya kedua skill itu dalam bentuk teks biasa: tanpa hooks, skrip, atau server. Jika `setup.sh` sudah menyalin skill ini, jangan pasang pluginnya, karena Claude Code akan menampilkan masing-masing dua kali. Hasil pengujian: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md).

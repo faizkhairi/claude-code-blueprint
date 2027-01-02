@@ -203,8 +203,8 @@ def check(ok, label):
 check(mk.get("name") == "claude-code-blueprint", "marketplace.json is named claude-code-blueprint")
 entries = [p for p in mk.get("plugins", []) if isinstance(p, dict)]
 check([(p.get("name"), p.get("source")) for p in entries]
-      == [(n, "./plugins/" + n) for n in ("blueprint-guards", "blueprint-skills")],
-      "marketplace.json lists exactly blueprint-guards and blueprint-skills, each from its own folder")
+      == [("blueprint-guards", "./plugins/blueprint-guards"), ("faizkhairi-claude-code-blueprint", "./plugins/blueprint-skills")],
+      "marketplace.json lists exactly blueprint-guards and faizkhairi-claude-code-blueprint, each from its own folder")
 check(pl.get("name") == "blueprint-guards", "plugin.json is named blueprint-guards")
 opt = (pl.get("userConfig") or {}).get("blocked_domains")
 check(isinstance(opt, dict) and opt.get("type") == "string", "plugin.json declares the string option blocked_domains")
@@ -225,7 +225,7 @@ done < "$T/manifest"
 # The skills plugin must stay text only. Each case changes one thing in a copy of the repo's plugin
 # files and expects build-plugin.sh --check to fail and name it. The unchanged copy must pass first.
 echo ""
-echo "=== blueprint-skills: build-plugin.sh --check catches a change ==="
+echo "=== faizkhairi-claude-code-blueprint: build-plugin.sh --check catches a change ==="
 skills_copy() {
   C="$T/skills-copy"
   rm -rf "$C"; mkdir -p "$C/examples"
@@ -273,7 +273,7 @@ skills_src sed '$ s/$/ !`date`/' "$ROOT/$SRC"
 skills_case "skills plugin: a command that runs on load fails the check" "a command that runs when the skill loads"
 skills_copy; echo x > "$S/README.md LICENSE"
 skills_case "skills plugin: a file name made of two allowed names fails the check" "README.md LICENSE is not on the list"
-skills_copy; sed 's/"name": "blueprint-skills"/"name": "blueprint-guards"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"
+skills_copy; sed 's/"name": "faizkhairi-claude-code-blueprint"/"name": "blueprint-guards"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"
 skills_case "skills plugin: a changed plugin name fails the check" "has the name blueprint-guards"
 skills_copy; rm "$S/README.md"
 if ln -s ../../README.md "$S/README.md" 2>/dev/null && [ -L "$S/README.md" ]; then

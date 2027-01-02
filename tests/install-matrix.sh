@@ -433,7 +433,7 @@ plugin_case "guard in settings.json and the plugin enabled WARNs (double install
 plugin_case "guard in settings.json and the plugin disabled: no plugin WARN" false yes nowarn
 plugin_case "plugin enabled, no guard in settings.json: INFO, no plugin WARN" true no info
 
-# 7b3) A skill in ~/.claude/skills while the blueprint-skills plugin is enabled is listed twice: the
+# 7b3) A skill in ~/.claude/skills while the faizkhairi-claude-code-blueprint plugin is enabled is listed twice: the
 #      doctor WARNs and names it, exit 0, read-only. Controls: plugin disabled, and plugin alone.
 # skills_plugin_case <label> <enabledPlugins value> <skill installed: yes|no> <expected: warn|nowarn>
 skills_plugin_case() {
@@ -449,7 +449,7 @@ import json, sys
 p, value = sys.argv[1], sys.argv[2]
 with open(p, encoding="utf-8") as f:
     d = json.load(f)
-d["enabledPlugins"] = {"blueprint-skills@claude-code-blueprint": value == "true"}
+d["enabledPlugins"] = {"faizkhairi-claude-code-blueprint@claude-code-blueprint": value == "true"}
 with open(p, "w", encoding="utf-8", newline="\n") as f:
     json.dump(d, f, indent=2)
 PYSKILLS
@@ -461,10 +461,10 @@ PYSKILLS
   assert_stderr_clean "doctor ($label)" "$ERR" || ok=1
   assert_unchanged "doctor ($label)" "$before" "$after" || ok=1
   if [ "$want" = warn ]; then
-    assert_out "doctor ($label)" "$OUT" '\[WARN\].*blueprint-skills.*elicit-requirements' || ok=1
+    assert_out "doctor ($label)" "$OUT" '\[WARN\].*faizkhairi-claude-code-blueprint.*elicit-requirements' || ok=1
     assert_no_out "doctor ($label)" "$OUT" '\[WARN\].*diagnose-before-finding' || ok=1
   else
-    assert_no_out "doctor ($label)" "$OUT" 'blueprint-skills' || ok=1
+    assert_no_out "doctor ($label)" "$OUT" 'faizkhairi-claude-code-blueprint' || ok=1
   fi
   record "doctor: $label" "$ok"
   rm -rf "$H" "$ERR" "$OUT"
