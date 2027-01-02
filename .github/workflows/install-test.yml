@@ -13,7 +13,9 @@
 #                 line and byte limits (tests/token-budget.sh). It also checks that
 #                 both plugins match their sources
 #                 (scripts/build-plugin.sh --check) and that the guards plugin's hooks.json
-#                 commands deny and allow as the source hooks do (tests/plugin-hooks.sh).
+#                 commands deny and allow as the source hooks do (tests/plugin-hooks.sh),
+#                 and that the template's ask rules catch the commands they are for and
+#                 leave everyday ones alone (tests/ask-rules.sh).
 # judge-eval-offline
 #                 advisory: dry-runs tests/judge-eval.sh (fixture validation and request
 #                 building) and runs tests/judge-eval-test.sh (scoring of canned
@@ -27,7 +29,7 @@
 #                 marketplace and on both plugins. Not a required status check.
 # install-portability
 #                 advisory: runs install-matrix, hook-tests, count-check, the two
-#                 plugin checks and token-budget on macos-latest (the system bash
+#                 plugin checks, token-budget and ask-rules on macos-latest (the system bash
 #                 3.2 and BSD tools) and windows-latest (Git Bash, where python3
 #                 can be the Windows Store stub). The required jobs run on Linux
 #                 only. Not a required status check.
@@ -102,6 +104,10 @@ jobs:
 
       - name: Run the plugin's hooks.json commands on deny and allow fixtures
         run: bash tests/plugin-hooks.sh
+
+      # Same reason: a rule that matches nothing looks the same as one that works.
+      - name: Check the ask rules against real commands
+        run: bash tests/ask-rules.sh
 
   # Advisory, and deliberately NOT a required status check (see tests/required-checks.sh
   # ADVISORY list and docs/ROADMAP.md's "CI gates" bullet). Neither step calls the API
@@ -227,3 +233,7 @@ jobs:
       - name: Run token budget check
         if: ${{ !cancelled() }}
         run: bash tests/token-budget.sh
+
+      - name: Check the ask rules against real commands
+        if: ${{ !cancelled() }}
+        run: bash tests/ask-rules.sh

@@ -4,6 +4,7 @@ Each page answers one question about Claude Code, with steps to copy and what th
 
 - [How do I stop Claude Code from pushing to main?](stop-claude-code-pushing-to-main.md)
 - [How do I stop Claude Code from committing secrets?](stop-claude-code-committing-secrets.md)
+- [How do I stop Claude Code from deleting my files?](stop-claude-code-deleting-files.md)
 - [How do I make Claude Code check its work before saying "done"?](make-claude-code-check-its-work.md)
 - [What should I put in CLAUDE.md?](what-to-put-in-claude-md.md)
 - [Can a hidden prompt or a subagent change my files, and how do I keep an agent read-only?](keep-a-claude-code-agent-read-only.md)
