@@ -34,20 +34,20 @@ These are the questions we hear most from the community. If yours isn't here, [o
 **All plans work.** The blueprint itself is free and doesn't require any specific subscription.
 
 - **CLAUDE.md** works on every Claude Code plan. It's just a text file Claude reads.
-- **Hooks** cost zero tokens on any plan: they run outside Claude's context as shell scripts.
+- **Hooks** cost almost no tokens on any plan: they run outside Claude's context as shell scripts, and only the short notes some of them send back use any.
 - **Agents** use different models (Opus, Sonnet, Haiku). Sonnet handles 90% of tasks and is available on all plans. Opus agents (like `project-architect`) benefit from Pro or Max plans.
 - What the full preset keeps in context in every session is ~6,800 tokens, about 3-14% of a typical session. For most sessions, it's **net token-negative** because it prevents redo cycles that waste far more tokens.
 - See [BENCHMARKS.md](docs/BENCHMARKS.md#subscription-plans--the-blueprint) for a detailed plan-by-plan breakdown.
 
 ---
 
-### "12 agents, 22 skills, 20 hooks, 6 rules: I'm overwhelmed. Where do I actually start?"
+### "12 agents, 22 skills, 21 hooks, 6 rules: I'm overwhelmed. Where do I actually start?"
 
 **With one file.** The blueprint is a menu, not a mandatory checklist.
 
 - Start with [CLAUDE.md](CLAUDE.md) only: it's the single highest-impact component. Copy it to `~/.claude/CLAUDE.md`. Done.
 - Don't add anything else until you feel the need. You might never need all 12 agents.
-- When ready, add hooks next (zero token cost, automated safety). See [PRESETS.md](docs/PRESETS.md#minimal) for the minimal 3-file setup.
+- When ready, add hooks next (almost no token cost, automated safety). See [PRESETS.md](docs/PRESETS.md#minimal) for the minimal 3-file setup.
 - Then add agents one at a time. Start with `verify-plan` (catches plan mistakes) or `code-reviewer` (catches code mistakes).
 - The [recommended adoption path](README.md#recommended-adoption-path) lays out the progression in 5 steps.
 - Read [WHY.md](docs/WHY.md) to understand which components solve problems you actually have; skip the ones that don't apply.
@@ -114,7 +114,7 @@ No installation required. No dependencies. No package manager. Just one markdown
 
 **No measurable slowdown. Marginal token cost that pays for itself.**
 
-- **Hooks are free.** All 20 hooks run as shell scripts outside Claude's context: zero tokens consumed.
+- **Hooks are free.** All 21 hooks run as shell scripts outside Claude's context. Only the short notes some of them send back use tokens: the reminder after a file edit is about 45.
 - **CLAUDE.md adds ~3,300 tokens per session**, roughly 2-7% overhead. That's less than a single medium-sized source file.
 - **Net impact is token-negative** for sessions longer than a few turns. One prevented redo cycle (fixing a mistake Claude made because it didn't verify) saves 5,000-20,000 tokens, far more than the blueprint costs.
 - **Agents use model tiering** to control costs: Opus for complex planning (rare), Sonnet for most work, Haiku for docs (cheapest). The blended cost stays close to an all-Sonnet setup; current per-token rates are on the [API pricing page](https://platform.claude.com/docs/en/about-claude/pricing).

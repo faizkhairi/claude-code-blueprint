@@ -1,6 +1,6 @@
 # Hooks
 
-18 lifecycle hooks + 2 utility scripts (plus one companion tool, `check-no-dash-file.py`), covering 8 lifecycle events in the settings template. One of the 18, `limit-resume.sh`, is opt-in: it uses a ninth event, `StopFailure`, and no preset installs it. Hooks are deterministic (they fire every time) vs CLAUDE.md instructions (followed most of the time, but not guaranteed).
+19 lifecycle hooks + 2 utility scripts (plus one companion tool, `check-no-dash-file.py`), covering 8 lifecycle events in the settings template. One of the 19, `limit-resume.sh`, is opt-in: it uses a ninth event, `StopFailure`, and no preset installs it. Hooks are deterministic (they fire every time) vs CLAUDE.md instructions (followed most of the time, but not guaranteed).
 
 ## Hook Lifecycle
 
@@ -21,8 +21,9 @@
 | PostToolUse (Agent/Task) | After a subagent finishes | verify-subagent-findings.sh | Treat subagent findings as hypotheses to verify |
 | PostToolUse (all tools, async) | After any tool call | context-budget.sh | Warn once at 60% and once at 85% of the context budget |
 | PostToolUseFailure (MCP) | When an MCP tool fails | mcp-failure-hint.sh | Fallback guidance |
-| PreCompact | Before context compaction | precompact-state.sh | Serialize state to disk; its stdout tells the compaction summary what to keep |
+| PreCompact | Before context compaction | precompact-state.sh | Serialize state to disk, one file per session; its stdout tells the compaction summary what to keep |
 | Stop | After each response | security and claim-evidence check + cost-tracker.sh + session-checkpoint.sh | Last defense + metrics + crash recovery |
+| Stop | After each response | stop-verify-ran.sh | Send Claude back once when it changed code and ran no check after that |
 | StopFailure (`rate_limit`, opt-in) | The turn ends on a usage limit | limit-resume.sh | Resume the session by itself after the 5-hour limit resets |
 | SessionEnd | Session terminates | session-checkpoint.sh | Guaranteed final save |
 | CwdChanged | Working directory changes | *(not used)* | Auto-load project context on directory switch |
@@ -132,7 +133,7 @@ This matches the "exit 0 = allow/no-op" convention every hook here follows, so a
 ## Design Principles
 
 1. **Command hooks for guidance and action; prompt hooks for decisions**: a prompt hook sends its text to an evaluator model that answers `{ok, reason}`, so it fits a yes/no judgement (the Stop security check) and is the wrong tool for delivering advice. Guidance goes through a command hook's output instead (see below). PreCompact and PostCompact do not run prompt hooks at all (see [Handler types and fields](#handler-types-and-fields)).
-2. **Async for non-blocking**: Post-commit review and file notifications run async to avoid slowing Claude down.
+2. **Async for non-blocking**: Post-commit review and the prose check run async to avoid slowing Claude down. The edit reminder does not, because it has to arrive in the same turn.
 3. **Sync for critical**: SessionEnd checkpoint is synchronous to guarantee it completes before exit.
 4. **Exit 0 always**: Hook scripts should never block Claude. Even on errors, exit 0 and log the issue.
 
@@ -146,7 +147,7 @@ A hook can run perfectly and still say nothing to Claude. Where its output goes 
 | `hookSpecificOutput.additionalContext` | Added to **Claude's** context (PostToolUse, PostToolUseFailure, SessionStart, UserPromptSubmit, and others) | Delivered to Claude on the next turn |
 | Plain stdout, exit 0 | Context for Claude on SessionStart and UserPromptSubmit; **instructions for the compaction summary** on PreCompact; debug log only on most other events | Not a documented channel; return a JSON field instead |
 
-So a synchronous PostToolUse hook that wants Claude to act must return `additionalContext`. `verify-subagent-findings.sh` returns both: `additionalContext` for Claude, a short `systemMessage` so you can see it fired. `mcp-failure-hint.sh` returns `additionalContext` only. The async hooks that talk to Claude (`notify-file-changed.sh`, `no-dash-check.sh`, `post-commit-review.sh`) use `systemMessage`, which async delivery already routes to Claude. Source: the hooks reference sections on JSON output, "Add context for Claude", and "How async hooks execute".
+So a synchronous PostToolUse hook that wants Claude to act must return `additionalContext`. `verify-subagent-findings.sh` and `notify-file-changed.sh` return both: `additionalContext` for Claude, a short `systemMessage` so you can see they fired. `mcp-failure-hint.sh` returns `additionalContext` only. The async hooks that talk to Claude (`no-dash-check.sh`, `post-commit-review.sh`, `context-budget.sh`) use `systemMessage`, which async delivery already routes to Claude. Source: the hooks reference sections on JSON output, "Add context for Claude", and "How async hooks execute".
 
 ## Requirements
 
@@ -269,5 +270,8 @@ echo 'not json' | bash hooks/block-git-push.sh
 - **guard-exit-plan.sh** denies `ExitPlanMode` until the plan text contains `AUDIT CLEAN`, which the `self-audit` skill writes into the plan file, or the line `self-audit: not required (trivial)`. Install both together (full preset).
 - Both fail open: without Python they print a warning on stderr and allow the call, like every other hook here.
 - **context-budget.sh** reads the prompt size of the latest assistant turn from the transcript (`usage`: input + cache read + cache creation tokens), which is slightly under the true context, and warns once per climb at 60% and at 85% of `CONTEXT_BUDGET_TOKENS` (default 200000; a 1M-window model needs it set, for example `1000000`). It is async, so its `systemMessage` reaches Claude on the next turn, not you: the text tells Claude to tell you and to suggest `/compact`. `/compact` keeps the session id, so the levels already warned (kept in `~/.claude/context-budget/<session_id>`) are cleared when the size falls below 40% of the budget, and a dip to 45% does not re-arm them. Two parallel tool calls can both warn once. It reads the newest 64 KB of the transcript (up to 1 MB if needed) and stays silent on any error.
+- **notify-file-changed.sh** runs in the foreground, so its reminder reaches Claude in the same turn. That costs one Python start for each edit: about 0.4 seconds on a Windows laptop. Test files and docs stay silent.
+- **precompact-state.sh** writes `~/.claude/precompact/<session id>.json`, so two sessions do not overwrite each other. It deletes its own files there after 14 days. Without a usable session id it writes `~/.claude/precompact-state.json`, as before.
+- **stop-verify-ran.sh** reads the transcript from the end back to your last message. When the newest edit of a code file has no check after it, it sends Claude back once and names up to three files. A check is a test, build, lint, type-check or `curl` command, the `test-check` or `e2e-check` skill, the `qa-tester` agent, or a browser tool. It lets the turn end when the reply says the work was not verified or not tested. Set `STOP_VERIFY_EXTRA` in the `env` block of `settings.json` to a regular expression for commands it does not know, for example `mix test|zig build`. It does not see edits made through Bash or by subagents, it cannot tell a passing test from a failing one, and a command that only mentions a test can count, so treat it as a nudge and not as proof. It took under 0.5 seconds on a 627 MB transcript, plus one second before it sends Claude back, because the transcript can lag behind. Full preset only. To turn it off, delete its entry from `settings.json`.
 - **block-git-push.sh**, **pre-commit-secret-scan.sh** and **post-commit-review.sh** share one command parser (the same text between the `BEGIN SHARED CMDPARSE` and `END SHARED CMDPARSE` lines in each; hooks stay standalone, and `test-hooks.sh` diffs the copies, so edit all three together). It judges the git command that would run: parts split on `; && || |` and newlines outside quotes, `env`, `sudo`, `VAR=val`, `bash -c`, `eval` and `$(...)` unwrapped, `git` and `git.exe` with `-C`, `-c` and other global options, `cd` tracked per part. A target it cannot resolve (a variable, a missing directory, an unknown remote) blocks with a message instead of guessing, and block-git-push.sh allows with a warning when git is not on PATH. The first two are wired under both a `Bash` and a `PowerShell` matcher in `examples/settings-template.json`. The secret scan has no skip for `--no-verify` or `--amend` (those skip git's hooks, not this one); `$GITLEAKS_BIN` names the gitleaks binary. block-git-push.sh blocks the domains in its `BLOCKED_DOMAINS` line; when `CLAUDE_PLUGIN_OPTION_BLOCKED_DOMAINS` (the blueprint-guards plugin's `blocked_domains` option) names at least one domain, that list replaces it.
 - **protect-config.sh** and **protect-claude-settings.sh** normalise the file path before matching it (`\`, `//`, `/./`, `x/..`, trailing dots, case, 8.3 short names). They see the Write and Edit tools only: a shell command that writes the same file (`sed -i`, `echo >`) is out of scope for both. Guard shell writes with a Bash-side hook or the permission rules.

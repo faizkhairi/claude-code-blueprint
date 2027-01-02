@@ -27,11 +27,12 @@ Active Session
   ├─ PermissionDenied hooks (auto mode)
   │   └─ (available) ──→ log or retry after classifier blocks
   │
-  ├─ PreCompact ──→ precompact-state.sh (snapshot to disk + summary instructions)
-  ├─ SessionStart (compact) ──→ inline recovery steps (read state file)
+  ├─ PreCompact ──→ precompact-state.sh (one snapshot per session + summary instructions)
+  ├─ SessionStart (compact) ──→ inline recovery steps (read the state file the summary names)
   │
   └─ Stop hooks
       ├─ Security verification (sonnet model)
+      ├─ stop-verify-ran.sh (code changed, no check ran: back once)
       ├─ session-checkpoint.sh (timestamp breadcrumb)
       └─ cost-tracker.sh (JSONL metrics)
   │
