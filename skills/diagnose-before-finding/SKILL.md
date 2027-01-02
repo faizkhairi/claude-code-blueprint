@@ -7,7 +7,7 @@ argument-hint: "[the finding or symptom to diagnose]"
 
 # Diagnose before the finding
 
-Use this before a review verdict, before a "this is the cause" conclusion, before relaying a subagent's or reviewer's finding as real, and before any change that restores, removes or widens a guard. The failure it prevents: the evidence is real, but it was read as the wrong rule, and a confident fix ships for a bug that was not there.
+Use this before a review verdict, before a "this is the cause" conclusion, before relaying another agent's or a reviewer's finding as real, and before any change that restores, removes or widens a guard. The failure it prevents: the evidence is real, but it was read as the wrong rule, and a confident fix ships for a bug that was not there.
 
 A finding stays open until each of the four lines below has a source. "Not asked" is an allowed answer. It is not a pass.
 
@@ -40,7 +40,7 @@ If any line says "not asked" or has no source, the finding is not final: do not 
 
 ## Repro loop
 
-Before you call a cause confirmed, have one command you have already run (a test, a curl, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
+Before you call a cause confirmed, have one command you have already run (a test, a web request, a script, or a read-only query when no local repro exists) that shows the exact symptom, that would go red on this bug and green once it is fixed. "Runs without an error" is not that command.
 
 - **Shrink it.** Remove inputs, callers, config and steps one at a time until removing any remaining one turns it green. What is left is the cause's neighbourhood.
 - **One change at a time.** Test one hypothesis with the smallest change. Never stack a second fix on a failed one: revert the first.
@@ -56,7 +56,7 @@ A failed attempt is a fix after which the repro command is still red, or that ha
 
 ## Debug logs
 
-Tag every temporary log line with a unique marker, for example `[DEBUG-7f3a]` (4 random hex characters), and grep the tag to zero before calling the work done. An untagged debug line is how one ships.
+Tag every temporary log line with a unique marker, for example `[DEBUG-7f3a]` (4 random hex characters), and search for the tag until none is left before calling the work done. An untagged debug line is how one ships.
 
 ## Guards
 

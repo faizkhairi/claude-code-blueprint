@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.9.1] - 2027-01-02
+
+### Changed
+- The README and one skill of the skills plugin no longer contain install steps, shell commands or file names such as `settings.json`, because Anthropic's plugin directory refuses a plugin whose text has them. How to install the plugin is in [README.md](README.md) and [GETTING-STARTED.md](GETTING-STARTED.md). The skills do the same as before.
+- `scripts/build-plugin.sh --check` fails on such text in the skills plugin.
+
 ## [1.9.0] - 2027-01-02
 
 ### Added

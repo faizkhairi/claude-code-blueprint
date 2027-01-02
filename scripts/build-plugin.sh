@@ -209,6 +209,22 @@ for rel in texts:
             bad.append('%s has a front matter line that is not allowed: %s' % (rel, line[:60]))
     if '!`' in text or re.search(r'^\s*(```|~~~)\s*!', text, re.M):
         bad.append('%s has a command that runs when the skill loads' % rel)
+# The plugin directory refuses a plugin whose text holds install steps, shell commands, package managers,
+# variables, or names of settings, agent and hook files (v1.8.1, 2027-01-02). It matches words, harmless or not.
+WORDS = re.compile(
+    r'\b(?:install\w*|uninstall\w*|download\w*|npm|npx|pnpm|yarn|bunx?|pipx?|uvx?|brew|curl|wget|bash|sudo|chmod|grep|git clone'
+    r'|claude plugin|settings(?:\.local)?\.json|CLAUDE\.md|AGENTS\.md|SKILL\.md|hooks?|subagents?'
+    r'|SessionStart|PreToolUse|PostToolUse)\b'
+    r'|\.mcp\.json|\.env\b|\.sh\b|~/|/plugin\b|\$\{?[A-Za-z_]|(?<![\w-])--[a-z]|&#\d', re.I)
+for rel in ['README.md', '.claude-plugin/plugin.json'] + texts:
+    try:
+        with open(os.path.join(root, rel), encoding='utf-8') as f:
+            lines = f.read().split('\n')
+    except Exception:
+        continue  # a missing file is reported above
+    for n, line in enumerate(lines, 1):
+        for m in WORDS.finditer(line):
+            bad.append('%s line %d has text that the plugin directory refuses: %s' % (rel, n, m.group(0)))
 for b in bad:
     sys.stderr.write('FAIL: plugins/blueprint-skills/%s\n' % b)
 sys.exit(1 if bad else 0)
