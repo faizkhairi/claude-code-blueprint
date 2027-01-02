@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ### Fixed
 - Run without a terminal and without `--yes`, `setup.sh` replaced your own `CLAUDE.md`. It now keeps it.
-- A merge removed your own hooks when their path had a `hooks/` folder, for example a project's `.claude/hooks/format.sh`, if no script of that name was in `~/.claude/hooks/`. It now removes only entries for blueprint scripts that are not installed. Backups of an affected `settings.json` are in `~/.claude/backup/`.
+- A merge removed your own hooks when their path had a `hooks/` folder, for example a project's `.claude/hooks/format.sh`, if no script of that name was in `~/.claude/hooks/`. It now removes an entry only when the command does nothing but run a blueprint script that is not installed. Backups of an affected `settings.json` are in `~/.claude/backup/`.
 - The installer now prints the full path of the blueprint's memory folder.
 - The overview card, the social card and the walkthrough no longer say that the project is not a plugin, and the architecture card no longer shows the `Stop` security check.
 - The docs now say that the push guard blocks no push to a real server until you add your own address, and that the `allow` list pre-approves interpreters and network tools.

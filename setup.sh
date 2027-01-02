@@ -719,7 +719,9 @@ if not isinstance(hooks, dict):
 # Match a script under the user's own <claude>/hooks/ and grab its basename. A project's
 # .claude/hooks/ or any other hooks/ folder is not ours and never matches.
 ROOTS = ["$HOME/.claude", "${HOME}/.claude", "~/.claude", os.path.dirname(hooks_dir.replace("\\", "/"))]
-HOOKS_REF = re.compile(r'(?:^|[\s=;&|(])(?:%s)/hooks/([^\s/;&|()]+\.sh)' % "|".join(map(re.escape, ROOTS)))
+# The whole command must be that one script, as the template writes it. A longer command
+# is something the user put together, even when it names a blueprint script.
+HOOKS_REF = re.compile(r'\s*(?:(?:bash|sh)\s+)?(?:%s)/hooks/([^\s/;&|()<>]+\.sh)\s*' % "|".join(map(re.escape, ROOTS)))
 
 def keep(inner):
     # Keep anything without a command (prompt-type hooks have no file dependency).
@@ -727,13 +729,12 @@ def keep(inner):
     if not cmd or not isinstance(cmd, str):
         return True  # also a non-string command: not a blueprint hook path, leave it
     plain = cmd.replace("\\", "/").replace('"', "").replace("'", "")
-    for name in HOOKS_REF.findall(plain):
-        # Only a script the blueprint ships can be "not installed". Anything else is the user's.
-        if not os.path.isfile(os.path.join(shipped_dir, name)):
-            continue
-        if name not in also_present and not os.path.isfile(os.path.join(hooks_dir, name)):
-            return False
-    return True
+    m = HOOKS_REF.fullmatch(plain)
+    # Only a script the blueprint ships can be "not installed". Anything else is the user's.
+    if not m or not os.path.isfile(os.path.join(shipped_dir, m.group(1))):
+        return True
+    name = m.group(1)
+    return name in also_present or os.path.isfile(os.path.join(hooks_dir, name))
 
 # notify-file-changed.sh ran with "async": true before v1.8.0, and the merge leaves a hook that is
 # already wired as it is. The new script must run in the foreground to reach Claude in time; the old

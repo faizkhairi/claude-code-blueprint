@@ -867,12 +867,14 @@ cat > "$H/.claude/settings.json" << 'JSON'
   {"type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\""},
   {"type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""},
   {"type": "command", "command": "/opt/team/hooks/audit.sh"},
-  {"type": "command", "command": "bash \"$HOME/.claude/hooks/my-own.sh\""}
+  {"type": "command", "command": "bash \"$HOME/.claude/hooks/my-own.sh\""},
+  {"type": "command", "command": "bash ~/mine/notify.sh && bash ~/.claude/hooks/session-checkpoint.sh"},
+  {"type": "command", "command": "bash ~/.claude/hooks/cost-tracker.sh.local"}
 ]}]}}
 JSON
 run_setup "$H" "$OUT" "$ERR" --preset=minimal --yes
 assert_exit "own hooks" 0 "$RUN_CODE" || ok=1
-for own in '\.claude/hooks/format\.sh' 'CLAUDE_PROJECT_DIR/\.claude/hooks/session-start\.sh' '/opt/team/hooks/audit\.sh' '\.claude/hooks/my-own\.sh'; do
+for own in '\.claude/hooks/format\.sh' 'CLAUDE_PROJECT_DIR/\.claude/hooks/session-start\.sh' '/opt/team/hooks/audit\.sh' '\.claude/hooks/my-own\.sh' 'mine/notify\.sh' 'cost-tracker\.sh\.local'; do
   assert_out "own hooks kept" "$H/.claude/settings.json" "$own" || ok=1
 done
 assert_no_out "blueprint hooks not in the preset" "$H/.claude/settings.json" 'HOME/\.claude/hooks/cost-tracker\.sh' || ok=1
