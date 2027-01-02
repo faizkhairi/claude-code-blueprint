@@ -17,7 +17,8 @@
 # directory, a hooks.json that differs from the generated one (a matcher, an event or a command), and a
 # marketplace entry whose source is not its plugin folder. The CI count-check job runs it.
 #
-# blueprint-skills ships the skills in SKILLS below, copied from skills/. It holds no hook, script or
+# plugins/blueprint-skills/ is the plugin faizkhairi-claude-code-blueprint. Its folder keeps the short name,
+# because the listing in Anthropic's plugin directory is tied to the folder path. It ships the skills in SKILLS below, copied from skills/. It holds no hook, script or
 # server, so --check also fails on any file in that folder that is not on its list, on any plugin.json or
 # front matter key that could load one, and on a command that runs when a skill loads. Its version is the one in CITATION.cff: installed copies update only when the
 # version changes.
@@ -224,17 +225,17 @@ except Exception as e:
     sys.exit(1)
 bad = False
 names = sorted(str(p.get('name')) for p in m.get('plugins', []))
-if names != ['blueprint-guards', 'blueprint-skills']:
-    sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list exactly blueprint-guards and blueprint-skills, not: %s\n' % ', '.join(names))
+if names != ['blueprint-guards', 'faizkhairi-claude-code-blueprint']:
+    sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list exactly blueprint-guards and faizkhairi-claude-code-blueprint, not: %s\n' % ', '.join(names))
     bad = True
-for name in ('blueprint-guards', 'blueprint-skills'):
+for name, folder in (('blueprint-guards', 'blueprint-guards'), ('faizkhairi-claude-code-blueprint', 'blueprint-skills')):
     entries = [p for p in m.get('plugins', []) if p.get('name') == name]
-    if len(entries) != 1 or entries[0].get('source') != './plugins/' + name:
-        sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list %s once, with source ./plugins/%s\n' % (name, name))
+    if len(entries) != 1 or entries[0].get('source') != './plugins/' + folder:
+        sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list %s once, with source ./plugins/%s\n' % (name, folder))
         bad = True
     # A marketplace entry can carry hooks or servers too, so its keys are limited like the manifest's.
-    elif name == 'blueprint-skills' and set(entries[0]) - {'name', 'source', 'description', 'category'}:
-        sys.stderr.write('FAIL: the blueprint-skills marketplace entry has a key that is not allowed: %s\n'
+    elif name == 'faizkhairi-claude-code-blueprint' and set(entries[0]) - {'name', 'source', 'description', 'category'}:
+        sys.stderr.write('FAIL: the faizkhairi-claude-code-blueprint marketplace entry has a key that is not allowed: %s\n'
                          % ', '.join(sorted(set(entries[0]) - {'name', 'source', 'description', 'category'})))
         bad = True
 try:
@@ -243,15 +244,16 @@ try:
 except Exception as e:
     sys.stderr.write('FAIL: plugins/blueprint-skills/.claude-plugin/plugin.json cannot be read (%s)\n' % e)
     sys.exit(1)
-extra = set(manifest) - {'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords'}
+extra = set(manifest) - {'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords',
+                        'displayName', 'privacyPolicyUrl'}
 if extra:
-    sys.stderr.write('FAIL: blueprint-skills plugin.json has a key that is not allowed: %s\n' % ', '.join(sorted(extra)))
+    sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has a key that is not allowed: %s\n' % ', '.join(sorted(extra)))
     bad = True
-if manifest.get('name') != 'blueprint-skills':
-    sys.stderr.write('FAIL: blueprint-skills plugin.json has the name %s\n' % manifest.get('name'))
+if manifest.get('name') != 'faizkhairi-claude-code-blueprint':
+    sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has the name %s\n' % manifest.get('name'))
     bad = True
 if manifest.get('version') != sys.argv[3]:
-    sys.stderr.write('FAIL: blueprint-skills plugin.json has version %s, CITATION.cff has %s\n' % (manifest.get('version'), sys.argv[3]))
+    sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has version %s, CITATION.cff has %s\n' % (manifest.get('version'), sys.argv[3]))
     bad = True
 if bad:
     sys.exit(1)

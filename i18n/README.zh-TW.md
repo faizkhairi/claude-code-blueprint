@@ -309,7 +309,7 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install blueprint-skills@claude-code-blueprint
+/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
 ```
 
 內容只有這兩個純文字的 skills，沒有 hooks、指令碼或伺服器。如果 `setup.sh` 已經複製過這些 skills，就不要再安裝外掛，否則 Claude Code 會把每個 skill 列出兩次。測試結果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。

@@ -531,7 +531,7 @@ Two parts of the blueprint ship as plugins. The first is `blueprint-guards`, whi
 
 See [plugins/blueprint-guards](plugins/blueprint-guards/README.md).
 
-The second is `blueprint-skills`, with two skills: `diagnose-before-finding` and `elicit-requirements`. Install it from the same marketplace with `/plugin install blueprint-skills@claude-code-blueprint`. It holds no hooks, scripts or servers. Skip it if `setup.sh` already copied these skills, or Claude Code lists each twice. See [plugins/blueprint-skills](plugins/blueprint-skills/README.md).
+The second is `faizkhairi-claude-code-blueprint`, with two skills: `diagnose-before-finding` and `elicit-requirements`. Install it from the same marketplace with `/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint`. It holds no hooks, scripts or servers. Skip it if `setup.sh` already copied these skills, or Claude Code lists each twice. See [plugins/blueprint-skills](plugins/blueprint-skills/README.md).
 
 The rest of the blueprint stays copy-and-adapt, because a plugin cannot carry `CLAUDE.md`.
 

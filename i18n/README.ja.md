@@ -309,7 +309,7 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 ```
 /plugin marketplace add faizkhairi/claude-code-blueprint
-/plugin install blueprint-skills@claude-code-blueprint
+/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint
 ```
 
 中身はプレーンテキストの skill 2 つだけで、hook、スクリプト、サーバーは含みません。`setup.sh` でこれらの skill をコピー済みの場合、プラグインは入れないでください。Claude Code の一覧に同じ skill が 2 回表示されます。テスト結果: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
