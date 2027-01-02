@@ -200,7 +200,7 @@ skills/
 
 ### Automated checks (run these before opening a PR)
 
-The sections above cover manual testing in a live session. These six suites run in CI on every pull request and all are required checks, so a failure blocks merge:
+The sections above cover manual testing in a live session. These seven suites run in CI on every pull request and all are required checks, so a failure blocks merge:
 
 ```bash
 bash hooks/test-hooks.sh    # hook smoke suite
@@ -209,6 +209,7 @@ bash tests/pin-check.sh     # every workflow action pinned by commit SHA
 bash tests/token-budget.sh  # published token figures, CLAUDE.md size limits
 bash scripts/build-plugin.sh --check  # both plugins match their sources
 bash tests/plugin-hooks.sh  # plugin hooks.json commands on deny and allow fixtures
+bash tests/ask-rules.sh     # the template's ask rules against real commands
 ```
 
 A no-argument `bash hooks/test-hooks.sh` runs every section. To run the section you are working on, pass `--section` or set `TEST_SECTIONS`: `bash hooks/test-hooks.sh --section 9`, or `TEST_SECTIONS=9,10 bash hooks/test-hooks.sh`. `--section` may be repeated, and one value may be a comma list (`--section 9,10`). When both the option and the variable are set, the run includes every section named by either. The section numbers are the `# N.` section headers in `hooks/test-hooks.sh` (1 to `LAST_SECTION`, set near the top of the script). A new section raises `LAST_SECTION`, puts its `# N.` header on the line right after its own `if section_selected N; then`, and keeps its cases before the matching `fi`. Until the headers, the wrappers and `LAST_SECTION` agree, every run exits 2. A partial run prints a `Sections run:` line in the summary, after PASS, FAIL and SKIP. The `hook-tests` job calls the script with no selector, so that job stays a full run.

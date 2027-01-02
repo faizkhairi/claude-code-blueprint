@@ -786,6 +786,41 @@ else
   done
   record "fresh install has the ask rules" "$ok"
   rm -rf "$H" "$ERR" "$OUT"
+
+  # 9d) Upgrade from v1.8.1, which had the Bash rules only: the delete rules and the PowerShell
+  #     rules arrive, a new rule the user already allows or denies stays as it is, and so do theirs.
+  H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0; mkdir -p "$H/.claude"
+  "$PY" - "$TEMPLATE" "$H/.claude/settings.json" << 'PY181'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+p = d["permissions"]
+new = ("Bash(find ", "Bash(rm ", "Bash(cmd", "Bash(robocopy", "PowerShell(")
+p["ask"] = ["Bash(theirs *)"] + [r for r in p["ask"] if not r.startswith(new)]
+p["allow"].append("Bash(robocopy*)")
+p["deny"] = p.get("deny", []) + ["PowerShell(Remove-Item -r*)"]
+json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), indent=2)
+PY181
+  run_setup "$H" "$OUT" "$ERR" --preset=full --yes
+  assert_exit "upgrade 1.8.1" 0 "$RUN_CODE" || ok=1
+  "$PY" - "$TEMPLATE" "$H/.claude/settings.json" << 'PYASK' | tr -d '\r' > "$OUT"
+import json, sys
+t, d = [json.load(open(f, encoding="utf-8"))["permissions"] for f in sys.argv[1:3]]
+ask = d["ask"]
+print("missing=%s" % sorted(set(t["ask"]) - set(ask)))
+print("duplicates=%d" % (len(ask) - len(set(ask))))
+print("first=%s" % ask[0])
+print("find=%s ps_reset=%s" % ("Bash(find *-delete*)" in ask, "PowerShell(git reset *--hard*)" in ask))
+print("allowed=%s denied=%s" % ("Bash(robocopy*)" in d["allow"], "PowerShell(Remove-Item -r*)" in d["deny"]))
+PYASK
+  for want in "missing=\\['Bash\\(robocopy\\*\\)', 'PowerShell\\(Remove-Item -r\\*\\)'\\]" 'duplicates=0' \
+              'first=Bash\(theirs \*\)' 'find=True ps_reset=True' 'allowed=True denied=True'; do
+    assert_out "upgrade 1.8.1" "$OUT" "^${want}\$" || ok=1
+  done
+  cp "$H/.claude/settings.json" "$OUT.first"
+  run_setup "$H" "$OUT" "$ERR" --preset=full --yes
+  cmp -s "$OUT.first" "$H/.claude/settings.json" || { echo "  [FAIL] upgrade 1.8.1: a second run changed settings.json"; ok=1; }
+  record "upgrade of v1.8.1 settings: delete rules and PowerShell rules, the user's choices kept" "$ok"
+  rm -rf "$H" "$ERR" "$OUT" "$OUT.first"
 fi
 
 echo ""

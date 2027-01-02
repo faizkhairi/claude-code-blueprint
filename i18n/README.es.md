@@ -189,7 +189,7 @@ Consulta [skills/README.md](../skills/README.md) para la personalización y la c
 | StopFailure (opcional) | limit-resume.sh | Reanuda la sesión por sí sola cuando se restablece el límite de uso de 5 horas |
 | SessionEnd | session-checkpoint.sh | Guardado final garantizado |
 
-Además, 2 scripts de utilidad: `verify-mcp-sync.sh` (verificador de la configuración MCP) y `status-line.sh` (estado de rama/proyecto), ambos desplegados por el preset full, y una herramienta complementaria `check-no-dash-file.py` (un saneador de prosa previo a la publicación para el hook `no-dash-check.sh`). El último archivo de la carpeta es `test-hooks.sh`, el arnés de pruebas local, que se ejecuta con `bash hooks/test-hooks.sh` para verificar todos los hooks. Es el único que no se despliega en `~/.claude/hooks/` y no se cuenta en el total de «21 hooks».
+2 de ellos son scripts de utilidad: `verify-mcp-sync.sh` (verificador de la configuración MCP) y `status-line.sh` (estado de rama/proyecto), ambos desplegados por el preset full. Hay también una herramienta complementaria `check-no-dash-file.py` (un saneador de prosa previo a la publicación para el hook `no-dash-check.sh`). El último archivo de la carpeta es `test-hooks.sh`, el arnés de pruebas local, que se ejecuta con `bash hooks/test-hooks.sh` para verificar todos los hooks. Es el único que no se despliega en `~/.claude/hooks/` y no se cuenta en el total de «21 hooks».
 
 Ejecuta `bash hooks/test-hooks.sh` para comprobar que todos los hooks pasan (más de 1000 comprobaciones automatizadas).
 

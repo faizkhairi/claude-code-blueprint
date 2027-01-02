@@ -269,7 +269,7 @@ The `allow` list in the template is organized by category. Here's what each allo
 
 ### The ask list
 
-The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with any arguments. The `ask` list holds the commands in there that are hard to undo. Claude Code checks [deny, then ask, then allow](https://code.claude.com/docs/en/permissions), so a narrow `ask` rule wins over a broad `allow` rule. `git reset`, `git clean` and `git push` are not in the `allow` list. Their rules are there for `auto` and `bypassPermissions`, and in case you allow git broadly yourself.
+The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with any arguments. The `ask` list holds commands that are hard to undo. Claude Code checks [deny, then ask, then allow](https://code.claude.com/docs/en/permissions), so a narrow `ask` rule wins over a broad `allow` rule. Some of them, such as `git reset` and the delete commands, are not in the `allow` list. Their rules are there for `auto` and `bypassPermissions`, and in case you allow more yourself.
 
 | Group | Commands |
 |-------|----------|
@@ -278,12 +278,15 @@ The `allow` list is broad: `gh`, `docker`, `npm` and `vercel` are allowed with a
 | **Docker** | `docker system prune`, `docker volume rm` and `prune`, `docker compose down -v` |
 | **Publish and deploy** | `npm`, `pnpm` and `yarn publish`, `npm unpublish`, `vercel --prod`, `promote`, `remove` and `env rm` |
 | **Permissions** | `chmod` with `777` |
+| **Delete** | `find` with `-delete` or `-exec rm`, a recursive `rm` in your home folder, `Remove-Item -Recurse`, `rmdir`, `rd` and `del /s` through `cmd`, `robocopy`. [What these catch and what they miss](guides/stop-claude-code-deleting-files.md) |
 
 What happens depends on the mode. In `dontAsk`, which the template sets, a matching command is refused, and you can run it yourself in a terminal. In the other modes Claude Code asks you first, `auto` and `bypassPermissions` included. In a headless run (`claude -p`) nobody can answer, so the command is refused there too. The template's `dontAsk` does not apply in headless runs, [because of another setting](#claude_code_subprocess_env_scrub).
 
 **To allow one for good,** move its exact rule from `ask` to `allow`. `setup.sh` adds a rule only when it is in none of your three lists, so a rule you only delete comes back on the next run.
 
-**This is not a security boundary.** It catches ordinary mistakes in the usual spelling. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written. The list has no PowerShell rules because the template allows no PowerShell command in advance.
+**This is not a security boundary.** It catches ordinary mistakes in the usual spelling. `git -C other-repo reset --hard`, a script, or `python -c` gets past it, because the rule matches how the command is written.
+
+**PowerShell has its own copy of the rules,** because a `Bash(...)` rule does not cover the PowerShell tool. In our test in `bypassPermissions`, `git reset --hard` ran there until it had a `PowerShell(...)` rule. A few rules have no copy. The `find` and `chmod` rules are for Unix commands, and `Remove-Item` has its own rules in place of the `rm` ones. PowerShell rules also ignore upper and lower case, so a rule for `git branch -D` would ask about the safe `-d` too.
 
 ### additionalDirectories
 

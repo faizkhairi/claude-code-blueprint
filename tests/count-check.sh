@@ -98,11 +98,9 @@ N_SKILLS=$(find skills -mindepth 1 -maxdepth 1 -type d ! -name '.*' | wc -l | tr
 N_HOOKS=$(find hooks -maxdepth 1 -name '*.sh' ! -name 'test-hooks.sh' | wc -l | tr -d ' ')
 N_RULES=$(find rules -maxdepth 1 -name '*.md' ! -name 'README.md' | wc -l | tr -d ' ')
 
-# The hook total splits into lifecycle hooks (wired in settings) and utility scripts
-# (run by hand). hooks/README.md publishes the split, so derive both addends, not
-# just the total: "14 + 1" also sums to 15 while being wrong about both halves.
+# 2 of the hooks are utility scripts, run by hand and not wired as lifecycle hooks.
+# hooks/README.md and every README publish that number.
 N_UTILITY=$(find hooks -maxdepth 1 \( -name 'verify-mcp-sync.sh' -o -name 'status-line.sh' \) | wc -l | tr -d ' ')
-N_LIFECYCLE=$((N_HOOKS - N_UTILITY))
 N_STORIES=$(grep -c '^### ' docs/WHY.md | tr -d ' ')
 
 # Lifecycle events = distinct keys under "hooks" in the settings template. Counted
@@ -327,36 +325,18 @@ for f in i18n/README.zh-TW.md "${I18N_LATIN[@]}"; do
 done
 
 # ============================================================================
-# The hooks/README.md sum. This line states "13 + 2" and never the digit 15, so
-# no value binding can validate it. Check each addend against its own derived
-# value, not merely that the two sum correctly: "14 + 1" also totals 15 while
-# misstating both halves.
+# The hooks/README.md split. This line says "21 hooks, 2 of them utility scripts",
+# so check both numbers against their own derived value.
 # ============================================================================
 echo ""
-echo "--- hooks/README.md sum arithmetic ---"
-SUM_LINE=$(grep -oE '^[0-9]+ lifecycle hooks \+ [0-9]+ utility scripts' hooks/README.md)
-N_SUM_LINES=$(printf '%s' "$SUM_LINE" | grep -c .)
-if [ "$N_SUM_LINES" -gt 1 ]; then
-  # Same rule as bind() and card(): more than one match is a document the guard
-  # cannot reason about, so fail rather than pick one. Without this the two
-  # values below hold newline-joined text and bash reports "integer expression
-  # expected", which reads as a broken guard rather than a broken document.
-  fail "hooks/README.md sum line: AMBIGUOUS, anchor matched $N_SUM_LINES lines"
-elif [ -n "$SUM_LINE" ]; then
-  a=$(printf '%s' "$SUM_LINE" | grep -oE '^[0-9]+')
-  b=$(printf '%s' "$SUM_LINE" | grep -oE '\+ [0-9]+' | grep -oE '[0-9]+')
-  if [ "$a" -ne "$N_LIFECYCLE" ]; then
-    fail "hooks/README.md says $a lifecycle hooks, expected $N_LIFECYCLE"
-  elif [ "$b" -ne "$N_UTILITY" ]; then
-    fail "hooks/README.md says $b utility scripts, expected $N_UTILITY"
-  elif [ "$((a + b))" -ne "$N_HOOKS" ]; then
-    fail "hooks/README.md: $a + $b = $((a + b)), expected $N_HOOKS"
-  else
-    pass "hooks/README.md: $a + $b = $N_HOOKS"
-  fi
-else
-  fail "hooks/README.md sum line MISSING_ANCHOR (reworded?)"
-fi
+echo "--- hooks/README.md hook split ---"
+bind hooks/README.md 'This folder has ([0-9]+) hooks, [0-9]+ of them utility scripts' "$N_HOOKS"   "hooks/README total"
+bind hooks/README.md 'This folder has [0-9]+ hooks, ([0-9]+) of them utility scripts' "$N_UTILITY" "hooks/README utility scripts"
+for f in "${ALL_READMES[@]}"; do
+  # The sentence that names the two scripts starts with their number (Japanese and
+  # Korean put a word before it).
+  bind "$f" '^[^0-9]*([0-9]+)[^0-9]*.verify-mcp-sync\.sh' "$N_UTILITY" "$f utility scripts"
+done
 
 # ============================================================================
 # The "not counted in the total" explanations.

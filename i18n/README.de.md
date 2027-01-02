@@ -189,7 +189,7 @@ Anpassung und Einrichtung der Platzhaltervariablen findest du in [skills/README.
 | StopFailure (Opt-in) | limit-resume.sh | Setzt eine Sitzung nach dem Zurücksetzen des 5-Stunden-Limits selbst fort |
 | SessionEnd | session-checkpoint.sh | Garantierte abschließende Sicherung |
 
-Dazu 2 Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet, sowie ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger, der vor dem Veröffentlichen läuft, für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zur Gesamtzahl „21 hooks“.
+2 davon sind Hilfsskripte: `verify-mcp-sync.sh` (Prüfer der MCP-Konfiguration) und `status-line.sh` (Branch-/Projektstatus), beide vom Full-Preset eingerichtet. Dazu kommt ein Begleitwerkzeug `check-no-dash-file.py` (ein Prosa-Bereiniger, der vor dem Veröffentlichen läuft, für den Hook `no-dash-check.sh`). Die letzte Datei im Ordner ist `test-hooks.sh`, das lokale Test-Harness, ausgeführt per `bash hooks/test-hooks.sh`, um alle Hooks zu prüfen. Sie ist die einzige, die nicht nach `~/.claude/hooks/` ausgerollt wird, und zählt nicht zur Gesamtzahl „21 hooks“.
 
 Führe `bash hooks/test-hooks.sh` aus, um zu prüfen, dass alle Hooks die Tests bestehen (über 1000 automatisierte Prüfungen).
 
