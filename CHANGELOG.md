@@ -361,7 +361,9 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.9.0...v1.9.1
+[1.9.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...v1.9.0
 [1.8.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.0...v1.7.1
