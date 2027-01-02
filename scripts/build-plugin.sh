@@ -252,6 +252,10 @@ if extra:
 if manifest.get('name') != 'faizkhairi-claude-code-blueprint':
     sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has the name %s\n' % manifest.get('name'))
     bad = True
+# The plugin directory refuses a display name that starts with a brand of Anthropic (v1.7.1, 2027-01-02).
+if str(manifest.get('displayName', '')).lower().startswith(('claude', 'anthropic', 'the claude', 'the anthropic', 'my claude', 'my anthropic')):
+    sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has a displayName that starts with Claude or Anthropic: %s\n' % manifest.get('displayName'))
+    bad = True
 if manifest.get('version') != sys.argv[3]:
     sys.stderr.write('FAIL: faizkhairi-claude-code-blueprint plugin.json has version %s, CITATION.cff has %s\n' % (manifest.get('version'), sys.argv[3]))
     bad = True
