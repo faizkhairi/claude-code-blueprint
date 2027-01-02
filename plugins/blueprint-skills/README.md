@@ -1,4 +1,4 @@
-# Claude Code Blueprint: two skills
+# Faiz Khairi's Blueprint for Claude Code: two skills
 
 Made by Faiz Khairi. This is a community plugin, not an Anthropic product.
 

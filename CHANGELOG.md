@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.8.1] - 2027-01-02
+
+### Changed
+- The skills plugin is shown as "Faiz Khairi's Blueprint for Claude Code". Anthropic's plugin directory refuses a display name that starts with "Claude". The install name, `faizkhairi-claude-code-blueprint`, and the skills are the same.
+- `scripts/build-plugin.sh --check` fails on a display name that starts with "Claude" or "Anthropic".
+
 ## [1.8.0] - 2027-01-02
 
 ### Added
@@ -330,7 +336,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.1...HEAD
+[1.8.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.6.0...v1.7.0
