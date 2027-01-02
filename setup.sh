@@ -7,7 +7,7 @@ set -euo pipefail
 # https://github.com/faizkhairi/claude-code-blueprint
 # ============================================================
 
-VERSION="1.6.0"
+VERSION="1.7.0"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_DIR="${HOME}/.claude"
 BACKUP_DIR="${CLAUDE_DIR}/backup"
@@ -1014,6 +1014,7 @@ run_doctor() {
               fi ;;
             UNCHECKED) doc_info "settings.json: ${rest} hook command(s) use a path this check cannot resolve (a variable other than HOME, or a relative path); not checked" ;;
             PLUGIN_DOUBLE) doc_warn "The enabled blueprint-guards plugin ships ${rest}, which settings.json also wires, so each runs twice (Claude Code does not deduplicate a plugin's hook against yours). Pick one path: remove those hooks from settings.json, or disable the plugin." ;;
+            SKILL_DOUBLE) doc_warn "The enabled blueprint-skills plugin ships ${rest}, which is also in ~/.claude/skills, so Claude Code lists each twice. Keep one: delete that folder in ~/.claude/skills, or, if you changed your copy, keep it and disable the plugin." ;;
             PLUGIN)    doc_info "blueprint-guards plugin enabled; settings.json wires none of its guards" ;;
           esac
         done <<EOF
@@ -1077,10 +1078,11 @@ except (SyntaxError, ValueError, OSError) as e:
 # doctor_settings_report <settings>: one tab-separated line per finding about the
 # scripts the hooks in <settings> run. Read-only.
 #   MISSING <where and path> | BADSHAPE <what> | CHECKED <n> | UNCHECKED <n>
-#   PLUGIN_DOUBLE <guards> | PLUGIN
+#   PLUGIN_DOUBLE <guards> | PLUGIN | SKILL_DOUBLE <skills>
 # PLUGIN_DOUBLE: enabledPlugins enables blueprint-guards@claude-code-blueprint and a
 # hook here also runs one of the guards it ships, so that guard runs twice. PLUGIN:
-# the plugin is enabled and no guard is wired here.
+# the plugin is enabled and no guard is wired here. SKILL_DOUBLE: blueprint-skills is
+# enabled and a skill it ships is also installed under ~/.claude/skills.
 # A command's script is any token ending in .sh or .py. $HOME, ${HOME} and a leading
 # ~ are expanded; a token still holding a variable, or relative, cannot be resolved
 # from here and is counted as UNCHECKED rather than guessed at.
@@ -1167,6 +1169,12 @@ if isinstance(plugins, dict) and plugins.get("blueprint-guards@claude-code-bluep
         print("PLUGIN_DOUBLE\t%s" % ", ".join(g for g in GUARDS if g in wired_guards))
     else:
         print("PLUGIN\t")
+# The skills the blueprint-skills plugin ships (plugins/blueprint-skills/skills/).
+SKILLS = ("diagnose-before-finding", "elicit-requirements")
+if isinstance(plugins, dict) and plugins.get("blueprint-skills@claude-code-blueprint") is True:
+    twice = [s for s in SKILLS if os.path.isfile(os.path.join(home, ".claude", "skills", s, "SKILL.md"))]
+    if twice:
+        print("SKILL_DOUBLE\t%s" % ", ".join(twice))
 PYDOCTOR
 }
 

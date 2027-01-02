@@ -305,6 +305,15 @@ CLAUDE.md 運作正常後，再加入其餘部分。最簡單的方式是從 clo
 
 這個外掛只包含 hooks：不含 CLAUDE.md、agents、skills 或 rules。防護請只選擇一種安裝方式：如果 `setup.sh` 已經把它們接進 `~/.claude/settings.json`，再啟用外掛會讓每個防護執行兩次，`bash setup.sh --doctor` 會對此發出警告。在你用 `/plugin configure blueprint-guards@claude-code-blueprint` 設定自己的網域之前，block-git-push 的封鎖網域清單裡只有預留位置 `internal.example.com`。詳細說明：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
 
+**選用：以外掛安裝兩個經過測試的 skills。** `diagnose-before-finding` 會在 Claude 認定某個問題是 bug 之前先查證。`elicit-requirements` 會在 Claude 動手開發之前，先問清楚功能需要做到什麼。
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+內容只有這兩個純文字的 skills，沒有 hooks、指令碼或伺服器。如果 `setup.sh` 已經複製過這些 skills，就不要再安裝外掛，否則 Claude Code 會把每個 skill 列出兩次。測試結果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+
 **建議：** 如果你採用這份藍圖，請檢查已安裝的外掛，並停用符合以下任一情況的外掛：
 1. 覆寫 CLAUDE.md 或 settings.json 的 hooks
 2. 在 SessionStart 注入提示（與你的 session-lifecycle 規則衝突）

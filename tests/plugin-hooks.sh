@@ -202,9 +202,9 @@ def check(ok, label):
     print(("PASS " if ok else "FAIL ") + label)
 check(mk.get("name") == "claude-code-blueprint", "marketplace.json is named claude-code-blueprint")
 entries = [p for p in mk.get("plugins", []) if isinstance(p, dict)]
-check(len(entries) == 1 and entries[0].get("name") == "blueprint-guards"
-      and entries[0].get("source") == "./plugins/blueprint-guards",
-      "marketplace.json lists only blueprint-guards, sourced from ./plugins/blueprint-guards")
+check([(p.get("name"), p.get("source")) for p in entries]
+      == [(n, "./plugins/" + n) for n in ("blueprint-guards", "blueprint-skills")],
+      "marketplace.json lists exactly blueprint-guards and blueprint-skills, each from its own folder")
 check(pl.get("name") == "blueprint-guards", "plugin.json is named blueprint-guards")
 opt = (pl.get("userConfig") or {}).get("blocked_domains")
 check(isinstance(opt, dict) and opt.get("type") == "string", "plugin.json declares the string option blocked_domains")
@@ -221,6 +221,66 @@ while IFS= read -r line; do
   esac
 done < "$T/manifest"
 [ $_rc -eq 0 ] || fail "manifest check exited $_rc"
+
+# The skills plugin must stay text only. Each case changes one thing in a copy of the repo's plugin
+# files and expects build-plugin.sh --check to fail and name it. The unchanged copy must pass first.
+echo ""
+echo "=== blueprint-skills: build-plugin.sh --check catches a change ==="
+skills_copy() {
+  C="$T/skills-copy"
+  rm -rf "$C"; mkdir -p "$C/examples"
+  cp -R "$ROOT/scripts" "$ROOT/hooks" "$ROOT/skills" "$ROOT/plugins" "$ROOT/.claude-plugin" "$C/"
+  cp "$ROOT/examples/settings-template.json" "$C/examples/"
+  cp "$ROOT/LICENSE" "$ROOT/CITATION.cff" "$C/"
+  S="$C/plugins/blueprint-skills"
+}
+# skills_case <label> <words the failure must hold; empty when the check must pass>
+skills_case() {
+  _out=$(bash "$C/scripts/build-plugin.sh" --check 2>&1); _c=$?
+  if [ -z "$2" ]; then
+    if [ $_c -eq 0 ]; then pass "$1"; else fail "$1 (exit $_c: $_out)"; fi
+    return
+  fi
+  case "$_out" in *"$2"*) _named=1 ;; *) _named=0 ;; esac
+  if [ $_c -eq 1 ] && [ $_named = 1 ]; then pass "$1"; else fail "$1 (exit $_c: $_out)"; fi
+}
+skills_copy; skills_case "skills plugin: the unchanged copy passes" ""
+skills_copy; mkdir -p "$S/hooks"; echo '{}' > "$S/hooks/hooks.json"
+skills_case "skills plugin: an added hook file fails the check" "blueprint-skills/hooks/hooks.json is not on the list"
+skills_copy; echo 'echo hi' > "$S/skills/elicit-requirements/run.sh"
+skills_case "skills plugin: an added script fails the check" "elicit-requirements/run.sh is not on the list"
+skills_copy; echo 'x' >> "$S/skills/elicit-requirements/SKILL.md"
+skills_case "skills plugin: an edited copy fails the check" "elicit-requirements/SKILL.md is missing or differs"
+skills_copy; sed 's/^  "license"/  "mcpServers": {}, "license"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"
+skills_case "skills plugin: a server in plugin.json fails the check" "not allowed: mcpServers"
+skills_copy; sed 's/"category": "development"/"category": "development", "hooks": {}/' "$C/.claude-plugin/marketplace.json" > "$T/mj"; cat "$T/mj" > "$C/.claude-plugin/marketplace.json"
+skills_case "skills plugin: a hook in the marketplace entry fails the check" "not allowed: hooks"
+skills_copy; sed 's/^version: .*/version: "99.0.0"/' "$C/CITATION.cff" > "$T/cf"; cat "$T/cf" > "$C/CITATION.cff"
+skills_case "skills plugin: a release without a new plugin version fails the check" "CITATION.cff has 99.0.0"
+bash "$C/scripts/build-plugin.sh" >/dev/null 2>&1
+skills_case "skills plugin: a rebuild repairs the version" ""
+# These change skills/ and rebuild, so the copy matches its source and only the content check can object.
+skills_src() { skills_copy; "$@" > "$T/sk"; cat "$T/sk" > "$C/skills/elicit-requirements/SKILL.md"; bash "$C/scripts/build-plugin.sh" >/dev/null 2>&1; }
+SRC=skills/elicit-requirements/SKILL.md
+skills_src sed 's/^user-invocable: true/&\
+hooks: {}/' "$ROOT/$SRC"
+skills_case "skills plugin: hooks in a skill's front matter fail the check" "not allowed: hooks: {}"
+skills_src sed 's/^user-invocable: true/&\
+allowed-tools: Bash(*)/' "$ROOT/$SRC"
+skills_case "skills plugin: pre-approved tools in a skill fail the check" "not allowed: allowed-tools"
+# shellcheck disable=SC2016  # the backticks are text for the skill file, not a command
+skills_src sed '$ s/$/ !`date`/' "$ROOT/$SRC"
+skills_case "skills plugin: a command that runs on load fails the check" "a command that runs when the skill loads"
+skills_copy; echo x > "$S/README.md LICENSE"
+skills_case "skills plugin: a file name made of two allowed names fails the check" "README.md LICENSE is not on the list"
+skills_copy; sed 's/"name": "blueprint-skills"/"name": "blueprint-guards"/' "$S/.claude-plugin/plugin.json" > "$T/pj"; cat "$T/pj" > "$S/.claude-plugin/plugin.json"
+skills_case "skills plugin: a changed plugin name fails the check" "has the name blueprint-guards"
+skills_copy; rm "$S/README.md"
+if ln -s ../../README.md "$S/README.md" 2>/dev/null && [ -L "$S/README.md" ]; then
+  skills_case "skills plugin: a link in place of a file fails the check" "README.md is a link"
+else
+  echo "  SKIP: skills plugin: a link in place of a file (this system makes no links)"
+fi
 
 echo ""
 echo "plugin-hooks: $PASS passed, $FAIL failed"

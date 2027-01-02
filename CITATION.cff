@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/faizkhairi/claude-code-blueprint"
 url: "https://github.com/faizkhairi/claude-code-blueprint"
 license: MIT
-version: 1.6.0
+version: 1.7.0
 date-released: 2027-01-02
 keywords:
   - claude-code

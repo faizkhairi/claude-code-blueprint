@@ -1,10 +1,11 @@
 #!/bin/bash
-# Builds the blueprint-guards plugin from the repo's own hooks, or checks that it is current.
+# Builds the two plugins from the repo's own hooks and skills, or checks that they are current.
 #
-#   bash scripts/build-plugin.sh          write plugins/blueprint-guards/hooks/ from hooks/
-#   bash scripts/build-plugin.sh --check  exit 1 when the plugin differs from what this script writes
+#   bash scripts/build-plugin.sh          write plugins/blueprint-guards/hooks/ from hooks/, and the
+#                                         skills, LICENSE and version of plugins/blueprint-skills/
+#   bash scripts/build-plugin.sh --check  exit 1 when a plugin differs from what this script writes
 #
-# The plugin ships four guard hooks: block-git-push.sh, pre-commit-secret-scan.sh, protect-config.sh
+# blueprint-guards ships four guard hooks: block-git-push.sh, pre-commit-secret-scan.sh, protect-config.sh
 # and protect-claude-settings.sh. hooks/ stays the only source: the copies under
 # plugins/blueprint-guards/hooks/ are byte-identical, and hooks.json takes each guard's matchers from
 # examples/settings-template.json, with the command rewritten to
@@ -14,12 +15,19 @@
 #
 # --check fails on: a copy that differs from hooks/, a missing or extra file in the plugin's hooks/
 # directory, a hooks.json that differs from the generated one (a matcher, an event or a command), and a
-# marketplace entry whose source is not ./plugins/blueprint-guards. The CI count-check job runs it.
+# marketplace entry whose source is not its plugin folder. The CI count-check job runs it.
+#
+# blueprint-skills ships the skills in SKILLS below, copied from skills/. It holds no hook, script or
+# server, so --check also fails on any file in that folder that is not on its list, on any plugin.json or
+# front matter key that could load one, and on a command that runs when a skill loads. Its version is the one in CITATION.cff: installed copies update only when the
+# version changes.
 
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PLUGIN_DIR="$ROOT/plugins/blueprint-guards"
+SKILLS_DIR="$ROOT/plugins/blueprint-skills"
+SKILLS="diagnose-before-finding elicit-requirements"
 GUARDS="block-git-push pre-commit-secret-scan protect-config protect-claude-settings"
 MODE=build
 case "${1:-}" in
@@ -97,7 +105,33 @@ then
   exit 2
 fi
 
+VERSION=$(sed -n 's/^version: *"\{0,1\}\([0-9][0-9.]*\).*/\1/p' "$ROOT/CITATION.cff" | head -1)
+if [ -z "$VERSION" ]; then
+  echo "build-plugin: CITATION.cff has no version" >&2
+  exit 2
+fi
+for s in $SKILLS; do
+  if [ ! -f "$ROOT/skills/$s/SKILL.md" ]; then
+    echo "build-plugin: skills/$s/SKILL.md is missing" >&2
+    exit 2
+  fi
+done
+
 if [ "$MODE" = build ]; then
+  if [ ! -f "$SKILLS_DIR/.claude-plugin/plugin.json" ]; then
+    echo "build-plugin: plugins/blueprint-skills/.claude-plugin/plugin.json is missing" >&2
+    exit 2
+  fi
+  rm -rf "$SKILLS_DIR/skills"
+  for s in $SKILLS; do
+    mkdir -p "$SKILLS_DIR/skills/$s"
+    cp "$ROOT/skills/$s/SKILL.md" "$SKILLS_DIR/skills/$s/SKILL.md"
+  done
+  cp "$ROOT/LICENSE" "$SKILLS_DIR/LICENSE"
+  sed "s/^  \"version\": \"[^\"]*\"/  \"version\": \"$VERSION\"/" "$SKILLS_DIR/.claude-plugin/plugin.json" > "$OUT.json" &&
+    cat "$OUT.json" > "$SKILLS_DIR/.claude-plugin/plugin.json"
+  rm -f "$OUT.json"
+  echo "build-plugin: wrote plugins/blueprint-skills/ (skills, LICENSE, version $VERSION)"
   mkdir -p "$PLUGIN_DIR/hooks"
   # The hooks directory holds only generated files: anything else in it is removed.
   for f in "$PLUGIN_DIR"/hooks/* "$PLUGIN_DIR"/hooks/.[!.]*; do
@@ -128,9 +162,59 @@ for f in "$PLUGIN_DIR"/hooks/* "$PLUGIN_DIR"/hooks/.[!.]*; do
   name=$(basename "$f")
   [ -e "$OUT/$name" ] || { echo "FAIL: plugins/blueprint-guards/hooks/$name is not a generated file" >&2; FAIL=1; }
 done
+# The skills plugin: the files it must hold.
+for s in $SKILLS; do
+  if ! cmp -s "$ROOT/skills/$s/SKILL.md" "$SKILLS_DIR/skills/$s/SKILL.md"; then
+    echo "FAIL: plugins/blueprint-skills/skills/$s/SKILL.md is missing or differs from skills/$s/SKILL.md" >&2; FAIL=1
+  fi
+done
+if ! cmp -s "$ROOT/LICENSE" "$SKILLS_DIR/LICENSE"; then
+  echo "FAIL: plugins/blueprint-skills/LICENSE is missing or differs from LICENSE" >&2; FAIL=1
+fi
+for f in .claude-plugin/plugin.json .claude-plugin/icon.png README.md; do
+  [ -f "$SKILLS_DIR/$f" ] || { echo "FAIL: plugins/blueprint-skills/$f is missing" >&2; FAIL=1; }
+done
+# Anything else in that folder is a failure, and so is a link, a front matter key that can run or approve
+# something (hooks, allowed-tools), and the inline form that runs a command when the skill loads.
+# shellcheck disable=SC2086
+"$PYTHON" - "$(pypath "$SKILLS_DIR")" $SKILLS <<'PYEOF' || FAIL=1
+import os, re, sys
+root, skills = sys.argv[1], sys.argv[2:]
+texts = ['skills/%s/SKILL.md' % s for s in skills]
+allowed = set(['.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'README.md', 'LICENSE'] + texts)
+bad = []
+for folder, dirs, files in os.walk(root):
+    for name in dirs + files:
+        path = os.path.join(folder, name)
+        rel = os.path.relpath(path, root).replace(os.sep, '/')
+        if os.path.islink(path):
+            bad.append('%s is a link, not a real file' % rel)
+        elif name in files and rel not in allowed:
+            bad.append('%s is not on the list of files this plugin may hold' % rel)
+KEYS = ('name', 'description', 'user-invocable', 'argument-hint')
+for rel in texts:
+    try:
+        with open(os.path.join(root, rel), encoding='utf-8') as f:
+            text = f.read()
+    except Exception:
+        continue  # a missing copy is reported above
+    parts = re.match(r'---\n(.*?)\n---\n', text, re.S)
+    if not parts:
+        bad.append('%s does not start with front matter' % rel)
+        continue
+    for line in parts.group(1).split('\n'):
+        key = re.match(r'([A-Za-z_-]+):( |$)', line)
+        if not key or key.group(1) not in KEYS:
+            bad.append('%s has a front matter line that is not allowed: %s' % (rel, line[:60]))
+    if '!`' in text or re.search(r'^\s*(```|~~~)\s*!', text, re.M):
+        bad.append('%s has a command that runs when the skill loads' % rel)
+for b in bad:
+    sys.stderr.write('FAIL: plugins/blueprint-skills/%s\n' % b)
+sys.exit(1 if bad else 0)
+PYEOF
 # The marketplace entry must point at the plugin directory: a source of ./ would load the whole repo
 # (its skills/ directory included), and a path outside the plugin cannot be reached once it is cached.
-if ! "$PYTHON" - "$(pypath "$ROOT/.claude-plugin/marketplace.json")" <<'PYEOF'
+if ! "$PYTHON" - "$(pypath "$ROOT/.claude-plugin/marketplace.json")" "$(pypath "$SKILLS_DIR/.claude-plugin/plugin.json")" "$VERSION" <<'PYEOF'
 import json, sys
 try:
     with open(sys.argv[1], encoding='utf-8') as f:
@@ -138,17 +222,46 @@ try:
 except Exception as e:
     sys.stderr.write('FAIL: .claude-plugin/marketplace.json cannot be read (%s)\n' % e)
     sys.exit(1)
-entries = [p for p in m.get('plugins', []) if p.get('name') == 'blueprint-guards']
-if len(entries) != 1 or entries[0].get('source') != './plugins/blueprint-guards':
-    sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list blueprint-guards once, with source ./plugins/blueprint-guards\n')
+bad = False
+names = sorted(str(p.get('name')) for p in m.get('plugins', []))
+if names != ['blueprint-guards', 'blueprint-skills']:
+    sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list exactly blueprint-guards and blueprint-skills, not: %s\n' % ', '.join(names))
+    bad = True
+for name in ('blueprint-guards', 'blueprint-skills'):
+    entries = [p for p in m.get('plugins', []) if p.get('name') == name]
+    if len(entries) != 1 or entries[0].get('source') != './plugins/' + name:
+        sys.stderr.write('FAIL: .claude-plugin/marketplace.json must list %s once, with source ./plugins/%s\n' % (name, name))
+        bad = True
+    # A marketplace entry can carry hooks or servers too, so its keys are limited like the manifest's.
+    elif name == 'blueprint-skills' and set(entries[0]) - {'name', 'source', 'description', 'category'}:
+        sys.stderr.write('FAIL: the blueprint-skills marketplace entry has a key that is not allowed: %s\n'
+                         % ', '.join(sorted(set(entries[0]) - {'name', 'source', 'description', 'category'})))
+        bad = True
+try:
+    with open(sys.argv[2], encoding='utf-8') as f:
+        manifest = json.load(f)
+except Exception as e:
+    sys.stderr.write('FAIL: plugins/blueprint-skills/.claude-plugin/plugin.json cannot be read (%s)\n' % e)
+    sys.exit(1)
+extra = set(manifest) - {'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords'}
+if extra:
+    sys.stderr.write('FAIL: blueprint-skills plugin.json has a key that is not allowed: %s\n' % ', '.join(sorted(extra)))
+    bad = True
+if manifest.get('name') != 'blueprint-skills':
+    sys.stderr.write('FAIL: blueprint-skills plugin.json has the name %s\n' % manifest.get('name'))
+    bad = True
+if manifest.get('version') != sys.argv[3]:
+    sys.stderr.write('FAIL: blueprint-skills plugin.json has version %s, CITATION.cff has %s\n' % (manifest.get('version'), sys.argv[3]))
+    bad = True
+if bad:
     sys.exit(1)
 PYEOF
 then
   FAIL=1
 fi
 if [ $FAIL -ne 0 ]; then
-  echo "build-plugin --check: FAIL. Run: bash scripts/build-plugin.sh" >&2
+  echo "build-plugin --check: FAIL. Run: bash scripts/build-plugin.sh. It does not remove an extra file or key named above; do that by hand." >&2
   exit 1
 fi
-echo "build-plugin --check: OK (4 hook copies, hooks.json and the marketplace entry match)"
+echo "build-plugin --check: OK (4 hook copies, hooks.json, 2 skill copies and both marketplace entries match)"
 exit 0

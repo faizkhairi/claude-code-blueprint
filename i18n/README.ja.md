@@ -305,6 +305,15 @@ CLAUDE.md が機能したら、残りを追加しましょう。最も簡単な�
 
 このプラグインに含まれるのは hook だけです（CLAUDE.md、agents、skills、rules は含みません）。ガードの導入方法は 1 つに絞ってください。`setup.sh` で `~/.claude/settings.json` にすでに設定済みの状態でプラグインも有効にすると、各ガードが 2 回実行され、`bash setup.sh --doctor` が警告します。block-git-push のブロック対象ドメインの一覧は、`/plugin configure blueprint-guards@claude-code-blueprint` で独自のドメインを設定するまで、プレースホルダーのドメイン `internal.example.com` だけです。詳細：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
 
+**任意: テスト済みの skill 2 つをプラグインで導入。** `diagnose-before-finding` は、Claude がバグと断定する前に指摘を検証します。`elicit-requirements` は、Claude が機能を作る前に、その機能に必要なことを質問します。
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+中身はプレーンテキストの skill 2 つだけで、hook、スクリプト、サーバーは含みません。`setup.sh` でこれらの skill をコピー済みの場合、プラグインは入れないでください。Claude Code の一覧に同じ skill が 2 回表示されます。テスト結果: [plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+
 **推奨事項：** このブループリントを導入する場合、インストール済みプラグインを監査して、以下を実行するプラグインを無効にしてください：
 1. CLAUDE.md または settings.json hook をオーバーライド
 2. SessionStart にプロンプト注入（セッションライフサイクルルールと競合）

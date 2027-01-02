@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ## [Unreleased]
 
+## [1.7.0] - 2027-01-02
+
+### Added
+- `blueprint-skills`, an optional plugin with two skills, `diagnose-before-finding` and `elicit-requirements`. It holds no hooks, scripts or servers. Install it with `/plugin install blueprint-skills@claude-code-blueprint`, and only if `setup.sh` has not already copied these skills. Its README shows how they scored with and without the plugin, and what they still miss.
+- `tests/skill-evals/`: the 17 test cases behind those scores, and how to run them.
+- `setup.sh --doctor` warns when a skill is installed twice, by the plugin and in `~/.claude/skills`.
+- `scripts/build-plugin.sh --check` fails when a file that is not on its list, such as a hook or a script, is added to the skills plugin.
+
+### Changed
+- `diagnose-before-finding` also starts for raised limits, timeouts and retry counts, flaky tests, and two numbers that should match. The code change no longer comes first in its reply, even when you ask for it. When two numbers disagree it says what each one counts. It stays quiet when you change a setting and nothing is failing.
+
 ## [1.6.0] - 2027-01-02
 
 ### Added
@@ -295,7 +306,8 @@ Initial public release.
 - A beginner guide, cross-tool guide, FAQ, troubleshooting guide, and four framework-specific CLAUDE.md examples.
 - Battle-story documentation (`docs/WHY.md`) explaining the reasoning behind each component.
 
-[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/faizkhairi/claude-code-blueprint/compare/v1.4.0...v1.5.0

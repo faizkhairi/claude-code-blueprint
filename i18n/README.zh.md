@@ -305,6 +305,15 @@ CLAUDE.md 生效后，再添加其余部分。最简单的方法是从克隆或 
 
 该插件只包含 hooks（不含 CLAUDE.md、agents、skills 或 rules）。守卫只选一种安装方式：如果 `setup.sh` 已经把它们接入 `~/.claude/settings.json`，再启用插件会让每个守卫运行两次，`bash setup.sh --doctor` 会对此发出警告。在你用 `/plugin configure blueprint-guards@claude-code-blueprint` 设置自己的域名之前，block-git-push 的拦截域名列表中只有占位域名 `internal.example.com`。详情：[plugins/blueprint-guards](../plugins/blueprint-guards/README.md)。
 
+**可选：以插件安装两个经过测试的 skills。** `diagnose-before-finding` 会在 Claude 把某个问题认定为 bug 之前先核实。`elicit-requirements` 会在 Claude 动手开发之前，先问清楚功能需要做到什么。
+
+```
+/plugin marketplace add faizkhairi/claude-code-blueprint
+/plugin install blueprint-skills@claude-code-blueprint
+```
+
+内容只有这两个纯文本的 skills，没有 hooks、脚本或服务器。如果 `setup.sh` 已经复制过这些 skills，就不要再安装插件，否则 Claude Code 会把每个 skill 列出两次。测试结果：[plugins/blueprint-skills](../plugins/blueprint-skills/README.md)。
+
 **建议：** 如果采用此蓝图，审计已安装的插件并禁用符合以下任一情况的插件：
 1. 覆盖 CLAUDE.md 或 settings.json hooks
 2. 在 SessionStart 上注入提示（与你的 session-lifecycle 规则冲突）
