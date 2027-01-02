@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [1.10.0] - 2027-01-03
 
 ### Upgrade notes
-- `setup.sh` only adds to an existing `settings.json`. Yours keeps what an earlier install put there: the environment scrub, the `"__ HEADING __"` lines, the per-reply `Stop` prompt and `"defaultMode": "dontAsk"`. Delete what you do not want.
+- `setup.sh` does not take these out of an existing `settings.json`. Yours keeps what an earlier install put there: the environment scrub, the `"__ HEADING __"` lines, the per-reply `Stop` prompt and `"defaultMode": "dontAsk"`. Delete what you do not want.
 - `./setup.sh --doctor` warns about the heading lines, and on Linux and WSL about the environment scrub. It does not warn about the `Stop` prompt or `defaultMode`.
 
 ### Changed
@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ### Fixed
 - Run without a terminal and without `--yes`, `setup.sh` replaced your own `CLAUDE.md`. It now keeps it.
+- A merge removed your own hooks when their path had a `hooks/` folder, for example a project's `.claude/hooks/format.sh`, if no script of that name was in `~/.claude/hooks/`. It now removes only entries for blueprint scripts that are not installed. Backups of an affected `settings.json` are in `~/.claude/backup/`.
 - The installer now prints the full path of the blueprint's memory folder.
 - The overview card, the social card and the walkthrough no longer say that the project is not a plugin, and the architecture card no longer shows the `Stop` security check.
 - The docs now say that the push guard blocks no push to a real server until you add your own address, and that the `allow` list pre-approves interpreters and network tools.

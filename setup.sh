@@ -701,10 +701,10 @@ prune_settings_to_installed_hooks() {
   [ $# -ge 2 ] && mode="preview"
   find_python
   [ -n "$PY_BIN" ] || return 0
-  "$PY_BIN" -I - "$settings" "${CLAUDE_DIR}/hooks" "$mode" "$present" << 'PYPRUNE'
+  "$PY_BIN" -I - "$settings" "${CLAUDE_DIR}/hooks" "$mode" "$present" "${SCRIPT_DIR}/hooks" << 'PYPRUNE'
 import json, os, re, sys
 
-settings_path, hooks_dir, mode, present = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+settings_path, hooks_dir, mode, present, shipped_dir = sys.argv[1:6]
 also_present = {n for n in present.split(",") if n}
 try:
     with open(settings_path, encoding="utf-8-sig") as f:
@@ -716,18 +716,24 @@ hooks = data.get("hooks")
 if not isinstance(hooks, dict):
     sys.exit(0)
 
-# Match a hook script path that lives under <claude>/hooks/ and grab its basename.
-HOOKS_REF = re.compile(r'/hooks/([^"\'\s]+\.sh)')
+# Match a script under the user's own <claude>/hooks/ and grab its basename. A project's
+# .claude/hooks/ or any other hooks/ folder is not ours and never matches.
+ROOTS = ["$HOME/.claude", "${HOME}/.claude", "~/.claude", os.path.dirname(hooks_dir.replace("\\", "/"))]
+HOOKS_REF = re.compile(r'(?:^|[\s=;&|(])(?:%s)/hooks/([^\s/;&|()]+\.sh)' % "|".join(map(re.escape, ROOTS)))
 
 def keep(inner):
     # Keep anything without a command (prompt-type hooks have no file dependency).
     cmd = inner.get("command") if isinstance(inner, dict) else None
     if not cmd or not isinstance(cmd, str):
         return True  # also a non-string command: not a blueprint hook path, leave it
-    m = HOOKS_REF.search(cmd)
-    if not m:
-        return True  # command points somewhere else (user's own hook), leave it
-    return m.group(1) in also_present or os.path.isfile(os.path.join(hooks_dir, m.group(1)))
+    plain = cmd.replace("\\", "/").replace('"', "").replace("'", "")
+    for name in HOOKS_REF.findall(plain):
+        # Only a script the blueprint ships can be "not installed". Anything else is the user's.
+        if not os.path.isfile(os.path.join(shipped_dir, name)):
+            continue
+        if name not in also_present and not os.path.isfile(os.path.join(hooks_dir, name)):
+            return False
+    return True
 
 # notify-file-changed.sh ran with "async": true before v1.8.0, and the merge leaves a hook that is
 # already wired as it is. The new script must run in the foreground to reach Claude in time; the old
@@ -793,16 +799,25 @@ offer_claude_md() {
   # CLAUDE.md installs globally to ~/.claude/CLAUDE.md so its behavioral rules
   # apply to every project on this machine. If one already exists (e.g. your own
   # customized rules), safe_copy shows the diff, prompts, and backs it up first.
+  # confirm() answers Yes when there is no terminal, for example when an AI agent
+  # runs the installer. A CLAUDE.md the user wrote is not replaced on that Yes.
+  local own="${CLAUDE_DIR}/CLAUDE.md" keep_own=false
+  if [ -e "$own" ] && [ "$AUTO_YES" != true ] && ! [ -t 0 ] && ! diff -q "${SCRIPT_DIR}/CLAUDE.md" "$own" >/dev/null 2>&1; then
+    keep_own=true
+  fi
+
   if [ "$DRY_RUN" = true ]; then
-    log_dry "Would copy CLAUDE.md to ${CLAUDE_DIR}/CLAUDE.md (applies to every project)"
+    if [ "$keep_own" = true ]; then
+      log_dry "Would keep your CLAUDE.md (no terminal to ask). --yes replaces it after a backup."
+    else
+      log_dry "Would copy CLAUDE.md to ${CLAUDE_DIR}/CLAUDE.md (applies to every project)"
+    fi
     return
   fi
 
-  # confirm() answers Yes when there is no terminal, for example when an AI agent
-  # runs the installer. A CLAUDE.md the user wrote is not replaced on that Yes.
-  local own="${CLAUDE_DIR}/CLAUDE.md"
-  if [ -e "$own" ] && [ "$AUTO_YES" != true ] && ! [ -t 0 ] && ! diff -q "${SCRIPT_DIR}/CLAUDE.md" "$own" >/dev/null 2>&1; then
+  if [ "$keep_own" = true ]; then
     log_skip "Kept your CLAUDE.md (no terminal to ask). Add --yes to replace it; a backup is made."
+    SKIPPED=$((SKIPPED + 1))
     return
   fi
 

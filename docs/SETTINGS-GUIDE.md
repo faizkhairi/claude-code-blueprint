@@ -75,7 +75,7 @@ Users have reported related problems upstream: [#116898](https://github.com/anth
 
 **Who may want it:** it does hide API keys from hooks and commands. Turn it on if that matters more to you than the side effects, and try `git add -A` in your project afterwards.
 
-**If you installed before v1.10.0,** your `settings.json` still has it, because a merge never removes entries. Delete the line to turn it off. On Linux and WSL, `bash setup.sh --doctor` warns about it.
+**If you installed before v1.10.0,** your `settings.json` still has it, because a merge does not remove `env` values. Delete the line to turn it off. On Linux and WSL, `bash setup.sh --doctor` warns about it.
 
 ### CLAUDE_CODE_NO_FLICKER
 

@@ -859,6 +859,37 @@ assert_out "doctor label rules" "$OUT" '\[WARN\].*heading lines' || ok=1
 record "doctor warns about the env scrub on Linux and about heading lines kept as rules" "$ok"
 rm -rf "$H" "$ERR" "$OUT" "$SHIM"
 
+# A reader's own hooks are not the installer's to remove, wherever they live.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0
+mkdir -p "$H/.claude"
+cat > "$H/.claude/settings.json" << 'JSON'
+{"hooks": {"PostToolUse": [{"matcher": "Write", "hooks": [
+  {"type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/format.sh\""},
+  {"type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""},
+  {"type": "command", "command": "/opt/team/hooks/audit.sh"},
+  {"type": "command", "command": "bash \"$HOME/.claude/hooks/my-own.sh\""}
+]}]}}
+JSON
+run_setup "$H" "$OUT" "$ERR" --preset=minimal --yes
+assert_exit "own hooks" 0 "$RUN_CODE" || ok=1
+for own in '\.claude/hooks/format\.sh' 'CLAUDE_PROJECT_DIR/\.claude/hooks/session-start\.sh' '/opt/team/hooks/audit\.sh' '\.claude/hooks/my-own\.sh'; do
+  assert_out "own hooks kept" "$H/.claude/settings.json" "$own" || ok=1
+done
+assert_no_out "blueprint hooks not in the preset" "$H/.claude/settings.json" 'HOME/\.claude/hooks/cost-tracker\.sh' || ok=1
+record "a merge keeps the reader's own hooks and still prunes uninstalled blueprint hooks" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
+
+# A dry run says what the real run will do with the reader's CLAUDE.md.
+H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"; ok=0
+mkdir -p "$H/.claude"; printf 'my own rules\n' > "$H/.claude/CLAUDE.md"
+run_setup "$H" "$OUT" "$ERR" --preset=standard --dry-run
+assert_out "dry run keeps" "$OUT" 'Would keep your CLAUDE\.md' || ok=1
+assert_no_out "dry run keeps" "$OUT" 'Would copy CLAUDE\.md' || ok=1
+run_setup "$H" "$OUT" "$ERR" --preset=standard
+assert_out "kept file is counted" "$OUT" 'Skipped: +[1-9]' || ok=1
+record "dry run and summary match what happens to the reader's CLAUDE.md" "$ok"
+rm -rf "$H" "$ERR" "$OUT"
+
 # The Quick Start one-liner on the start pages: it installs CLAUDE.md when there is none,
 # keeps a file the reader already has, and leaves nothing behind when the download fails.
 # The command is taken from each page and run against a local web server.

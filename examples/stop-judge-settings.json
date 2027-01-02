@@ -1,5 +1,5 @@
 {
-  "__what": "Optional Stop hook, not installed by setup.sh. To turn it on, add the object under hooks.Stop to the hooks.Stop array of ~/.claude/settings.json.",
+  "__what": "Optional Stop hook, not installed by setup.sh. To turn it on, add the object under hooks.Stop to the hooks.Stop array of ~/.claude/settings.json. If yours has no Stop list, copy the whole Stop key into hooks.",
   "__judge_note": "One Sonnet call per response checks security and that a done/fixed/verified claim carries its own evidence. Labelled cases: tests/judge-fixtures/, replayed by tests/judge-eval.sh (manual, needs an API key).",
   "__cost_note": "This Stop hook runs Sonnet on EVERY response. In a 50-response session, this adds ~50 Sonnet calls (cost impact: see TROUBLESHOOTING.md#cost-is-higher-than-expected). Remove if cost is a concern.",
   "hooks": {

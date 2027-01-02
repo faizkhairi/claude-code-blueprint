@@ -141,7 +141,7 @@ There is no uninstall command, so you remove the parts by hand. **Do not delete 
 
 - If you had no `settings.json` before `setup.sh` and have added nothing to it, delete `~/.claude/settings.json`.
 - If you had one, `setup.sh` copied it to `~/.claude/backup/settings.json.<date>-<time>` before each merge. If you have not changed your settings since the first install, copy the oldest backup back. Open it first and check that it has no blueprint entries.
-- Otherwise edit the file by hand. A merge only adds hook entries, `env` values, `statusLine`, and `allow` and `ask` rules. Compare with [examples/settings-template.json](examples/settings-template.json) and remove what you did not have before.
+- Otherwise edit the file by hand. A merge adds hook entries, `env` values, `statusLine`, and `allow` and `ask` rules. Compare with [examples/settings-template.json](examples/settings-template.json) and remove what you did not have before.
 - Delete `~/.claude/settings.json.blueprint-template` if it exists.
 
 **3. Hooks, agents, rules and skills.** Run this in your clone. It only prints the installed files that share a name with a blueprint file. It deletes nothing.
@@ -157,7 +157,7 @@ Delete the ones that came from the blueprint, then any skill folder left empty. 
 
 **4. CLAUDE.md.** If `setup.sh` replaced yours, copy back `~/.claude/backup/CLAUDE.md.<date>-<time>`. If you had none before and have added nothing to it, delete `~/.claude/CLAUDE.md`.
 
-**5. Files the hooks and agents wrote.** These hold your own data. Delete them if you do not want them: `metrics/`, `logs/instructions-loaded.log`, `logs/limit-resume*`, `precompact/`, `precompact-state.json`, `context-budget/`, `session-checkpoint.txt`, `agent-memory/` and `.memory-disabled`, all under `~/.claude/`. Delete `backup/` last, once you have what you need from it.
+**5. Files the hooks and agents wrote.** These hold your own data. Delete them if you do not want them: `metrics/`, `logs/instructions-loaded.log`, `logs/limit-resume*`, `precompact/`, `precompact-state.json`, `context-budget/`, `session-checkpoint.txt`, `memory-health-<date>.md`, `agent-memory/` and `.memory-disabled`, all under `~/.claude/`. Delete `backup/` last, once you have what you need from it.
 
 **6. Memory and the clone.** The blueprint's memory files are in the `memory/` folder of your clone. Copy anything you want to keep before you delete the clone. Claude Code's own auto memory under `~/.claude/projects/` is not part of the blueprint.
 
@@ -165,7 +165,7 @@ Delete the ones that came from the blueprint, then any skill folder left empty. 
 
 ## Upgrading from 1.2
 
-The installer merges into `~/.claude/settings.json` and never removes entries, so remove these by hand (see [CHANGELOG.md](CHANGELOG.md) for why):
+The installer merges into `~/.claude/settings.json` and does not remove old rules or values, so remove these by hand (see [CHANGELOG.md](CHANGELOG.md) for why):
 
 - The `PreCompact` entry of type `prompt` (keep the `precompact-state.sh` command entry)
 - The whole `PostCompact` block
