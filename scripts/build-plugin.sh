@@ -18,7 +18,7 @@
 # marketplace entry whose source is not its plugin folder. The CI count-check job runs it.
 #
 # plugins/blueprint-skills/ is the plugin faizkhairi-claude-code-blueprint. Its folder keeps the short name,
-# because the directory listing is tied to the folder. It ships the skills in SKILLS below, copied from skills/. It holds no hook, script or
+# because the listing in Anthropic's plugin directory is tied to the folder path. It ships the skills in SKILLS below, copied from skills/. It holds no hook, script or
 # server, so --check also fails on any file in that folder that is not on its list, on any plugin.json or
 # front matter key that could load one, and on a command that runs when a skill loads. Its version is the one in CITATION.cff: installed copies update only when the
 # version changes.

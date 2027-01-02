@@ -9,7 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 ## [1.7.1] - 2027-01-02
 
 ### Changed
-- The skills plugin is now called `faizkhairi-claude-code-blueprint`. Anthropic's plugin directory refuses `blueprint-skills`, because it is too close to another listing. If you installed it from v1.7.0, run `/plugin uninstall blueprint-skills@claude-code-blueprint`, then `/plugin marketplace update claude-code-blueprint` and `/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint`. The skills are the same.
+- The skills plugin is now called `faizkhairi-claude-code-blueprint`. Anthropic's plugin directory refuses `blueprint-skills`, because it is too close to another listing. If you installed `blueprint-skills`, run `/plugin uninstall blueprint-skills@claude-code-blueprint`, then `/plugin marketplace update claude-code-blueprint` and `/plugin install faizkhairi-claude-code-blueprint@claude-code-blueprint`. The skills are the same.
 
 ### Added
 - `PRIVACY.md`: the skills plugin collects and sends nothing.

@@ -29,7 +29,7 @@ In a Claude Code session:
 
 ## What it reads and sends
 
-The plugin is two skills written as plain text. It has no hooks, scripts or servers, and it sends nothing anywhere itself. The skills tell Claude to read the code in your project that the question is about. Claude Code's own permission prompts apply as usual. `elicit-requirements` saves the summary only after you confirm it. See the [privacy page](https://github.com/faizkhairi/claude-code-blueprint/blob/main/PRIVACY.md).
+The plugin is two skills written as plain text. It has no hooks, scripts or servers, and it sends nothing anywhere itself. The skills tell Claude to read the code in your project that the question is about. `diagnose-before-finding` can also have Claude run a test, a web request or a read-only query to check a finding. Claude Code's own permission settings apply as usual. `elicit-requirements` saves the summary only after you confirm it. The full privacy page is `PRIVACY.md` in the [blueprint repository](https://github.com/faizkhairi/claude-code-blueprint).
 
 ## Does it help?
 

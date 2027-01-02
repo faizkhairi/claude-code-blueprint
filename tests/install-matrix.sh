@@ -435,21 +435,21 @@ plugin_case "plugin enabled, no guard in settings.json: INFO, no plugin WARN" tr
 
 # 7b3) A skill in ~/.claude/skills while the faizkhairi-claude-code-blueprint plugin is enabled is listed twice: the
 #      doctor WARNs and names it, exit 0, read-only. Controls: plugin disabled, and plugin alone.
-# skills_plugin_case <label> <enabledPlugins value> <skill installed: yes|no> <expected: warn|nowarn>
+# skills_plugin_case <label> <enabledPlugins value> <skill installed: yes|no> <expected: warn|nowarn> [plugin name]
 skills_plugin_case() {
-  local label="$1" value="$2" installed="$3" want="$4"
+  local label="$1" value="$2" installed="$3" want="$4" name="${5:-faizkhairi-claude-code-blueprint}"
   H="$(new_home)"; ERR="$(mktemp)"; OUT="$(mktemp)"
   HOME="$H" bash "$SETUP" --preset=minimal --yes >/dev/null 2>&1
   if [ "$installed" = yes ]; then
     mkdir -p "$H/.claude/skills/elicit-requirements"
     cp "$(dirname "$SETUP")/skills/elicit-requirements/SKILL.md" "$H/.claude/skills/elicit-requirements/SKILL.md"
   fi
-  "$PY" - "$H/.claude/settings.json" "$value" << 'PYSKILLS'
+  "$PY" - "$H/.claude/settings.json" "$value" "$name" << 'PYSKILLS'
 import json, sys
-p, value = sys.argv[1], sys.argv[2]
+p, value, name = sys.argv[1:4]
 with open(p, encoding="utf-8") as f:
     d = json.load(f)
-d["enabledPlugins"] = {"faizkhairi-claude-code-blueprint@claude-code-blueprint": value == "true"}
+d["enabledPlugins"] = {name + "@claude-code-blueprint": value == "true"}
 with open(p, "w", encoding="utf-8", newline="\n") as f:
     json.dump(d, f, indent=2)
 PYSKILLS
@@ -472,6 +472,7 @@ PYSKILLS
 skills_plugin_case "skill installed and the skills plugin enabled WARNs (listed twice)" true yes warn
 skills_plugin_case "skill installed and the skills plugin disabled: no WARN" false yes nowarn
 skills_plugin_case "skills plugin enabled, skill not installed: no WARN" true no nowarn
+skills_plugin_case "skill installed and the plugin enabled under its v1.7.0 name WARNs" true yes warn blueprint-skills
 
 # 7c) gitleaks missing is a WARN, not a FAIL: a full install (which installs
 #     pre-commit-secret-scan.sh) checked with every PATH entry holding gitleaks removed.

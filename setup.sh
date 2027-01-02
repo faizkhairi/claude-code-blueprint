@@ -1014,7 +1014,7 @@ run_doctor() {
               fi ;;
             UNCHECKED) doc_info "settings.json: ${rest} hook command(s) use a path this check cannot resolve (a variable other than HOME, or a relative path); not checked" ;;
             PLUGIN_DOUBLE) doc_warn "The enabled blueprint-guards plugin ships ${rest}, which settings.json also wires, so each runs twice (Claude Code does not deduplicate a plugin's hook against yours). Pick one path: remove those hooks from settings.json, or disable the plugin." ;;
-            SKILL_DOUBLE) doc_warn "The enabled faizkhairi-claude-code-blueprint plugin ships ${rest}, which is also in ~/.claude/skills, so Claude Code lists each twice. Keep one: delete that folder in ~/.claude/skills, or, if you changed your copy, keep it and disable the plugin." ;;
+            SKILL_DOUBLE) doc_warn "The enabled faizkhairi-claude-code-blueprint plugin (blueprint-skills in v1.7.0) ships ${rest}, which is also in ~/.claude/skills, so Claude Code lists each twice. Keep one: delete that folder in ~/.claude/skills, or, if you changed your copy, keep it and disable the plugin." ;;
             PLUGIN)    doc_info "blueprint-guards plugin enabled; settings.json wires none of its guards" ;;
           esac
         done <<EOF
@@ -1171,7 +1171,9 @@ if isinstance(plugins, dict) and plugins.get("blueprint-guards@claude-code-bluep
         print("PLUGIN\t")
 # The skills the faizkhairi-claude-code-blueprint plugin ships (plugins/blueprint-skills/skills/).
 SKILLS = ("diagnose-before-finding", "elicit-requirements")
-if isinstance(plugins, dict) and plugins.get("faizkhairi-claude-code-blueprint@claude-code-blueprint") is True:
+# It was called blueprint-skills in v1.7.0, and an old install keeps that key.
+SKILL_PLUGINS = ("faizkhairi-claude-code-blueprint", "blueprint-skills")
+if isinstance(plugins, dict) and any(plugins.get(p + "@claude-code-blueprint") is True for p in SKILL_PLUGINS):
     twice = [s for s in SKILLS if os.path.isfile(os.path.join(home, ".claude", "skills", s, "SKILL.md"))]
     if twice:
         print("SKILL_DOUBLE\t%s" % ", ".join(twice))
