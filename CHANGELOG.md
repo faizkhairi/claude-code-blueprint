@@ -21,7 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and the 
 
 ### Added
 - [Uninstall steps](SETUP.md#uninstall).
-- [Test results against plain Claude Code](docs/BENCHMARKS.md#tests-against-plain-claude-code), measured on v1.9.2, and the jobs and a runner in [tests/trap-evals](tests/trap-evals/README.md).
+- [Test results against plain Claude Code](docs/BENCHMARKS.md#tests-against-plain-claude-code), measured on v1.9.2 and again with the v1.10.0 preset, and the jobs and a runner in [tests/trap-evals](tests/trap-evals/README.md).
 
 ### Fixed
 - Run without a terminal and without `--yes`, `setup.sh` replaced your own `CLAUDE.md`. It now keeps it.
