@@ -40,7 +40,7 @@ CORE_RULES=(testing.md database-schema.md)
 
 FULL_HOOKS=(session-start.sh precompact-state.sh status-line.sh verify-mcp-sync.sh
             instructions-loaded.sh pre-commit-secret-scan.sh protect-claude-settings.sh
-            verify-subagent-findings.sh no-dash-check.sh check-no-dash-file.py
+            verify-subagent-findings.sh stop-verify-ran.sh no-dash-check.sh check-no-dash-file.py
             agent-write-guard.sh guard-exit-plan.sh context-budget.sh)
 FULL_AGENTS=(architecture-reviewer.md backend-specialist.md db-analyst.md
              devops-engineer.md docs-writer.md frontend-specialist.md project-architect.md
@@ -81,7 +81,7 @@ print_usage() {
   echo "  minimal   4 files   CLAUDE.md + 2 hooks + settings.json (60 seconds)"
   echo "  standard  11 files  + 5 hooks, 2 agents, settings.json (5 minutes)"
   echo "  core      21 files  + 2 review agents, 6 skills, 2 rules (curated, broadly useful)"
-  echo "  full      62 files  + all agents, skills, rules (30 minutes)"
+  echo "  full      63 files  + all agents, skills, rules (30 minutes)"
   echo ""
   echo "Examples:"
   echo "  ./setup.sh                          Interactive preset selection"
@@ -540,6 +540,21 @@ def hook_key(h):
     # Stable identity for an inner hook entry: its command, else its prompt, else its type.
     return (h.get("type", ""), h.get("command", h.get("prompt", "")))
 
+# Before v1.8.0 the note after a compaction named a snapshot file that all sessions shared.
+# The merge below compares whole commands, so without this an upgrade would keep that note and
+# add the new one beside it. Only our exact old text is replaced: a note you edited stays.
+OLD_TAIL = "4) If ~/.claude/precompact-state.json or ~/.claude/session-checkpoint.txt exists (the full and standard presets write them), read it before continuing."
+NEW_TAIL = "4) If the summary names a state snapshot, or ~/.claude/session-checkpoint.txt exists (the full and standard presets write them), read it before continuing."
+if isinstance(existing.get("hooks"), dict):
+    starts = existing["hooks"].get("SessionStart")
+    notes = {h["command"] for b in template.get("hooks", {}).get("SessionStart", []) for h in b.get("hooks", []) if "command" in h}
+    for block in starts if isinstance(starts, list) else []:
+        for h in (block.get("hooks") or []) if isinstance(block, dict) else []:
+            if isinstance(h, dict) and isinstance(h.get("command"), str):
+                renewed = h["command"].replace(OLD_TAIL, NEW_TAIL)
+                if renewed in notes:
+                    h["command"] = renewed
+
 if "hooks" in template:
     if "hooks" not in existing or not isinstance(existing.get("hooks"), dict):
         existing["hooks"] = {}
@@ -590,6 +605,18 @@ if "permissions" in template and "allow" in template["permissions"]:
     for perm in template["permissions"]["allow"]:
         if perm not in existing_perms:
             existing["permissions"]["allow"].append(perm)
+
+# Merge permissions.ask the same way, but the user's own decision wins: a rule they already
+# have in allow or deny is not added to ask.
+if "permissions" in template and "ask" in template["permissions"]:
+    perms = existing.setdefault("permissions", {})
+    for key in ("allow", "ask", "deny"):
+        if not isinstance(perms.get(key, []), list):
+            raise TypeError("permissions.%s is not a list" % key)
+    decided = {p for key in ("allow", "ask", "deny") for p in perms.get(key, []) if isinstance(p, str)}
+    new_rules = [p for p in template["permissions"]["ask"] if p not in decided]
+    if new_rules:
+        perms.setdefault("ask", []).extend(new_rules)
 
 # Atomic write: temp file + os.replace, so a crash mid-write can't truncate the
 # user's settings.json (install_settings also keeps a backup as a second safety net).
@@ -652,7 +679,7 @@ except AttributeError:
 if now == after:
     print("  [DRY]   No changes to settings.json (it already matches what this preset writes)")
 else:
-    print("  [DRY]   Would change settings.json as below (unified diff; + added, - removed):")
+    print("  [DRY]   Would change settings.json as below, if you accept the new hook files (unified diff; + added, - removed):")
     for line in difflib.unified_diff(now, after, "settings.json (now)", "settings.json (after setup)", lineterm=""):
         print(line)
 PYDIFF
@@ -701,6 +728,24 @@ def keep(inner):
     if not m:
         return True  # command points somewhere else (user's own hook), leave it
     return m.group(1) in also_present or os.path.isfile(os.path.join(hooks_dir, m.group(1)))
+
+# notify-file-changed.sh ran with "async": true before v1.8.0, and the merge leaves a hook that is
+# already wired as it is. The new script must run in the foreground to reach Claude in time; the old
+# one reaches Claude only in the background. So drop async only when the new script is the installed one.
+NOTIFY = "notify-file-changed.sh"
+foreground = NOTIFY in also_present
+if mode == "apply":
+    try:
+        with open(os.path.join(hooks_dir, NOTIFY), encoding="utf-8", errors="replace") as f:
+            foreground = "additionalContext" in f.read()
+    except OSError:
+        foreground = False
+blocks = hooks.get("PostToolUse")
+for block in blocks if foreground and isinstance(blocks, list) else []:
+    inner = block.get("hooks") if isinstance(block, dict) else None
+    for h in inner if isinstance(inner, list) else []:
+        if isinstance(h, dict) and ("/.claude/hooks/" + NOTIFY) in str(h.get("command")).replace("\\", "/"):
+            h.pop("async", None)
 
 removed = 0
 for event in list(hooks.keys()):
